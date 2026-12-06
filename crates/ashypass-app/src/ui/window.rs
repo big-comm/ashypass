@@ -85,6 +85,8 @@ struct MainWindowInner {
     pages: gtk::Stack,
     current: Cell<&'static str>,
     pending_page: Cell<Option<&'static str>>,
+    /// Settings asked for while the vault was locked, opened once it unlocks.
+    pending_settings: Cell<Option<settings_dialog::Page>>,
     /// A password created on the generator page while the vault was locked,
     /// waiting for the unlock to open the entry form.
     pending_password: RefCell<Option<Zeroizing<String>>>,
@@ -345,6 +347,7 @@ impl MainWindow {
             pages,
             current: Cell::new("vault"),
             pending_page: Cell::new(None),
+            pending_settings: Cell::new(None),
             pending_password: RefCell::new(None),
             banner_timer: RefCell::new(None),
             unlock_view: unlock_view.clone(),
@@ -782,6 +785,7 @@ impl MainWindowInner {
     }
 
     fn show_page(self: &Rc<Self>, page: &'static str) {
+        self.pending_settings.set(None);
         self.current.set(page);
         self.highlight_nav(page);
         self.pages.set_visible_child_name(page);
@@ -821,6 +825,7 @@ impl MainWindowInner {
         self.backups_view.on_unlocked();
         self.auto_sync.on_vault_unlocked();
         self.folder_sync.on_vault_unlocked();
+        let settings = self.pending_settings.take();
         let target = self.pending_page.take().unwrap_or(self.current.get());
         self.show_page(target);
         self.refresh_first_steps();
@@ -830,6 +835,9 @@ impl MainWindowInner {
         if let Some(password) = self.pending_password.borrow_mut().take() {
             self.show_page("vault");
             self.vault_view.show_add_dialog(Some(password));
+        }
+        if let Some(page) = settings {
+            self.open_settings_page(page);
         }
     }
 
@@ -1020,6 +1028,17 @@ impl MainWindowInner {
     fn open_settings_page(self: &Rc<Self>, page: settings_dialog::Page) {
         // Ctrl+, twice, or over the entry form, must not stack dialogs.
         if self.window.visible_dialog().is_some() {
+            return;
+        }
+        // Settings can weaken the vault's protection: they open only after
+        // the same unlock as the vault.
+        if !self.unlocked() {
+            if self.gate.visible_child_name().as_deref() != Some("unlock") {
+                self.unlock_view.refresh();
+            }
+            self.gate.set_visible_child_name("unlock");
+            self.unlock_view.focus();
+            self.pending_settings.set(Some(page));
             return;
         }
         let dialog = settings_dialog::present(

@@ -11,8 +11,6 @@ pub(super) fn populate_audit(
     state: SharedState,
     settings: Rc<RefCell<Settings>>,
     toast: Toaster,
-    parent: gtk::Widget,
-    dialog_slot: DialogSlot,
 ) {
     let duplicates = build_duplicates_group(state.clone(), toast.clone());
     let opts_group = adw::PreferencesGroup::builder()
@@ -78,11 +76,6 @@ pub(super) fn populate_audit(
     let run_spinner_cl = run_spinner.clone();
     let run_arrow_cl = run_arrow.clone();
     run_row.connect_activated(move |trigger| {
-        if !state.vault.borrow().is_unlocked() {
-            show_toast(&toast, tr!("Unlock the vault first"));
-            show_settings_unlock_dialog(&parent, state.clone(), toast.clone(), dialog_slot.clone());
-            return;
-        }
         let state = state.clone();
         let toast = toast.clone();
         let findings_group = findings_group_cl.clone();
@@ -213,10 +206,6 @@ fn build_duplicates_group(state: SharedState, toast: Toaster) -> adw::Preference
         .build();
     row.add_suffix(&gtk::Image::from_icon_name("go-next-symbolic"));
     row.connect_activated(move |row| {
-        if !state.vault.borrow().is_unlocked() {
-            show_toast(&toast, tr!("Unlock the vault first"));
-            return;
-        }
         let found = ashypass_core::duplicates::find_duplicates(&state.vault.borrow());
         match found {
             Ok(groups) if groups.is_empty() => show_toast(&toast, tr!("No duplicate items")),

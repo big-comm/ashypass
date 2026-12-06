@@ -69,22 +69,7 @@ where
     row
 }
 
-pub(super) fn populate_protection(
-    page: &adw::PreferencesPage,
-    state: SharedState,
-    toast: Toaster,
-    parent: gtk::Widget,
-    dialog_slot: DialogSlot,
-) {
-    let unlocked = state.vault.borrow().is_unlocked();
-    if !unlocked {
-        page.add(&locked_notice_group(
-            state.clone(),
-            toast.clone(),
-            parent,
-            dialog_slot,
-        ));
-    }
+pub(super) fn populate_protection(page: &adw::PreferencesPage, state: SharedState, toast: Toaster) {
     let settings = state.settings();
 
     // --- Master password -------------------------------------------------
@@ -97,7 +82,6 @@ pub(super) fn populate_protection(
     let change_row = adw::ActionRow::builder()
         .title(tr!("Change master password…"))
         .activatable(true)
-        .sensitive(unlocked)
         .build();
     change_row.add_suffix(&gtk::Image::from_icon_name("go-next-symbolic"));
     {
@@ -114,7 +98,7 @@ pub(super) fn populate_protection(
     master_group.add(&change_row);
     // Recovery that really exists: the PIN of this computer already opens
     // the vault, so it can authorise a new master password.
-    if unlocked && pin_record(&state).is_some() {
+    if pin_record(&state).is_some() {
         let reset_row = adw::ActionRow::builder()
             .title(tr!("Forgot the master password…"))
             .subtitle(tr!("Set a new one using the PIN of this computer"))
@@ -215,7 +199,7 @@ pub(super) fn populate_protection(
     clip_group.add(&history_row);
     page.add(&clip_group);
 
-    page.add(&pin_group(&state, &toast, unlocked));
+    page.add(&pin_group(&state, &toast));
     page.add(&keyring_group(&state, &toast));
 
     // --- Technical details ----------------------------------------------
@@ -610,7 +594,7 @@ fn change_master_page(
         .build()
 }
 
-fn pin_group(state: &SharedState, toast: &Toaster, unlocked: bool) -> adw::PreferencesGroup {
+fn pin_group(state: &SharedState, toast: &Toaster) -> adw::PreferencesGroup {
     let group = adw::PreferencesGroup::builder()
         .title(tr!("PIN on this computer"))
         .description(tr!(
@@ -645,9 +629,7 @@ fn pin_group(state: &SharedState, toast: &Toaster, unlocked: bool) -> adw::Prefe
     group.add(&status_row);
 
     let pin_row = big_gtk_kit::password::password_row(
-        adw::PasswordEntryRow::builder()
-            .title(tr!("New PIN (at least 4 characters)"))
-            .sensitive(unlocked),
+        adw::PasswordEntryRow::builder().title(tr!("New PIN (at least 4 characters)")),
     );
     group.add(&pin_row);
 
@@ -659,7 +641,6 @@ fn pin_group(state: &SharedState, toast: &Toaster, unlocked: bool) -> adw::Prefe
         .build();
     let disable = gtk::Button::with_label(tr!("Turn off"));
     let enable = gtk::Button::with_label(tr!("Set PIN"));
-    enable.set_sensitive(unlocked);
     buttons.append(&disable);
     buttons.append(&enable);
     group.add(&buttons);
@@ -1090,7 +1071,6 @@ fn strong_key_row(state: &SharedState) -> adw::ActionRow {
         .activatable_widget(&switch)
         .build();
     row.add_suffix(&switch);
-    row.set_sensitive(state.vault.borrow().is_unlocked());
     let state = state.clone();
     // Set while the code moves the switch, so that is not taken as a request.
     let by_code = Rc::new(std::cell::Cell::new(false));

@@ -204,10 +204,6 @@ fn show_connect_page(dialog: &adw::PreferencesDialog, state: SharedState, toast:
         PROVIDER_LOCAL, PROVIDER_WEBDAV,
     };
     use ashypass_core::sync::folder_cloud::{dropbox_app_key, DropboxAuth};
-    if !state.vault.borrow().is_unlocked() {
-        show_toast(&toast, tr!("Unlock the vault first"));
-        return;
-    }
     let needs_master = folder::needs_master_password(&state.vault.borrow()).unwrap_or(true);
 
     // Service: (id, name, kind). WebDAV ones differ in the fields asked.

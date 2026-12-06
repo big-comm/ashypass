@@ -82,49 +82,22 @@ pub fn present(
         .content_width(760)
         .content_height(680)
         .build();
-    // Sub-dialogs and the legacy unlock prompt reach the settings window
-    // through this slot to close or re-open it (weakly: the rows that hold
-    // the slot sit inside the dialog).
-    let dialog_slot: DialogSlot =
-        Rc::new(RefCell::new(dialog.upcast_ref::<adw::Dialog>().downgrade()));
     // Toasts raised from inside the dialog must show over it.
     let toast = Toaster::Dialog(dialog.downgrade(), window_toast);
-    // Sub-dialogs present on the main window (shown over these settings):
-    // the dialog itself, held by its own rows, would never be freed.
-    let parent_widget: gtk::Widget = parent.as_ref().clone();
 
     let protection = adw::PreferencesPage::builder()
         .title(tr!("Protection"))
         .icon_name("security-high-symbolic")
         .build();
-    populate_protection(
-        &protection,
-        state.clone(),
-        toast.clone(),
-        parent_widget.clone(),
-        dialog_slot.clone(),
-    );
+    populate_protection(&protection, state.clone(), toast.clone());
     let settings = Rc::new(RefCell::new(Settings::load()));
-    populate_audit(
-        &protection,
-        state.clone(),
-        settings.clone(),
-        toast.clone(),
-        parent_widget.clone(),
-        dialog_slot.clone(),
-    );
+    populate_audit(&protection, state.clone(), settings.clone(), toast.clone());
 
     let sync = adw::PreferencesPage::builder()
         .title(tr!("Synchronization"))
         .icon_name("emblem-synchronizing-symbolic")
         .build();
-    populate_sync(
-        &sync,
-        state.clone(),
-        toast.clone(),
-        parent_widget.clone(),
-        dialog_slot.clone(),
-    );
+    populate_sync(&sync, state.clone(), toast.clone());
 
     let browser = adw::PreferencesPage::builder()
         .title(tr!("Browser"))
@@ -163,10 +136,6 @@ pub fn present(
     dialog
 }
 
-/// The open settings dialog, for sub-dialogs that close or reopen it; weak,
-/// because the rows holding it sit inside it.
-pub(crate) type DialogSlot = Rc<RefCell<glib::WeakRef<adw::Dialog>>>;
-
 /// Where a settings page sends its toasts: the preferences dialog itself, or
 /// an overlay when a section is shown in another dialog or page.
 #[derive(Clone)]
@@ -178,14 +147,6 @@ pub enum Toaster {
 }
 
 impl Toaster {
-    /// The main window's overlay (or the overlay itself), for a dialog that
-    /// is reopened after this one closed.
-    pub fn window_overlay(&self) -> adw::ToastOverlay {
-        match self {
-            Self::Overlay(overlay) | Self::Dialog(_, overlay) => overlay.clone(),
-        }
-    }
-
     pub fn add_toast(&self, toast: adw::Toast) {
         // Messages carry file names, entry titles and server errors: show
         // them as plain text, never as Pango markup.
@@ -311,214 +272,6 @@ fn nextcloud_phase_label(phase: ashypass_core::sync::NextcloudSyncPhase) -> &'st
         NextcloudSyncPhase::PullingRemote => tr!("Downloading remote changes"),
         NextcloudSyncPhase::Finishing => tr!("Finishing synchronization"),
     }
-}
-
-fn locked_notice_group(
-    state: SharedState,
-    toast: Toaster,
-    parent: gtk::Widget,
-    dialog_slot: DialogSlot,
-) -> adw::PreferencesGroup {
-    let group = adw::PreferencesGroup::new();
-    let row = adw::ActionRow::builder()
-        .title(tr!("Vault must be unlocked to configure"))
-        .subtitle(tr!("Unlock Vault"))
-        .activatable(true)
-        .build();
-    row.add_prefix(&gtk::Image::from_icon_name("system-lock-screen-symbolic"));
-    row.add_suffix(&gtk::Image::from_icon_name("go-next-symbolic"));
-    row.connect_activated(move |_| {
-        show_settings_unlock_dialog(&parent, state.clone(), toast.clone(), dialog_slot.clone());
-    });
-    group.add(&row);
-    group
-}
-
-fn show_settings_unlock_dialog(
-    parent: &gtk::Widget,
-    state: SharedState,
-    toast: Toaster,
-    dialog_slot: DialogSlot,
-) {
-    let has_master = state.vault.borrow().has_master_password().unwrap_or(false);
-    let dialog = big_gtk_kit::alert::Alert::builder(Some(parent))
-        .heading(if has_master {
-            tr!("Unlock Vault")
-        } else {
-            tr!("Create Master Password")
-        })
-        .default_response("unlock")
-        .close_response("cancel")
-        .build();
-    dialog.add_response("cancel", tr!("Cancel"));
-    dialog.add_response(
-        "unlock",
-        if has_master {
-            tr!("Unlock Vault")
-        } else {
-            tr!("Save")
-        },
-    );
-    dialog.set_response_appearance("unlock", adw::ResponseAppearance::Suggested);
-
-    let password_row = big_gtk_kit::password::password_row(
-        adw::PasswordEntryRow::builder().title(tr!("Master Password")),
-    );
-    let confirm_row = big_gtk_kit::password::password_row(
-        adw::PasswordEntryRow::builder()
-            .title(tr!("Confirm Password"))
-            .visible(!has_master),
-    );
-    let list = gtk::ListBox::builder()
-        .selection_mode(gtk::SelectionMode::None)
-        .build();
-    list.add_css_class("boxed-list");
-    list.append(&password_row);
-    if !has_master {
-        list.append(&confirm_row);
-    }
-    dialog.set_extra_child(Some(&list));
-
-    let password_row_focus = password_row.clone();
-    {
-        let parent = parent.clone();
-        let state = state.clone();
-        let toast = toast.clone();
-        let dialog_slot = dialog_slot.clone();
-        dialog.connect_response(None, move |dlg, response| {
-            if response != "unlock" {
-                return;
-            }
-            let password = password_row.text().to_string();
-            if password.is_empty() {
-                password_row.add_css_class("error");
-                return;
-            }
-
-            if !has_master {
-                if password.chars().count() < MIN_MASTER_PASSWORD_LENGTH {
-                    show_toast(&toast, tr!("Password too short"));
-                    return;
-                }
-                if password != confirm_row.text().as_str() {
-                    show_toast(&toast, tr!("Passwords do not match"));
-                    return;
-                }
-            }
-            // The settings dialog closes on success; reopen it over the main
-            // window, which stays rooted.
-            let anchor: gtk::Widget = parent
-                .root()
-                .map(|root| root.upcast())
-                .unwrap_or_else(|| parent.clone());
-            let state = state.clone();
-            let toast = toast.clone();
-            let dialog_slot = dialog_slot.clone();
-            let dlg = dlg.clone();
-            let finish_state = state.clone();
-            let finish = move |result: ashypass_core::Result<()>| match result {
-                Ok(()) => {
-                    if !has_master {
-                        if let Err(e) = state.update_settings(|s| s.quick_unlock = None) {
-                            log::warn!("could not save settings: {e}");
-                        }
-                    }
-                    SessionManager::login(&state.session);
-                    // The main window must leave its unlock screen too.
-                    state.events.emit(crate::events::AppEvent::VaultUnlocked);
-                    state.events.emit(crate::events::AppEvent::VaultChanged);
-                    dlg.close();
-                    // Take before closing: `close()` can run handlers that
-                    // reach for the same slot, and holding the RefMut across
-                    // that would panic.
-                    let open_settings = dialog_slot.borrow().upgrade();
-                    if let Some(settings_dialog) = open_settings {
-                        settings_dialog.close();
-                    }
-                    present(
-                        &anchor,
-                        state.clone(),
-                        toast.window_overlay(),
-                        Page::Protection,
-                    );
-                }
-                Err(ashypass_core::Error::InvalidMasterPassword) => {
-                    show_toast(&toast, tr!("Incorrect master password"));
-                }
-                Err(e) => {
-                    show_toast(
-                        &toast,
-                        &format!(
-                            "{}: {}",
-                            tr!("Failed to unlock vault"),
-                            crate::ui::errors::describe(&e)
-                        ),
-                    );
-                }
-            };
-            // Argon2 runs on a worker; the vault is updated back here.
-            let password = zeroize::Zeroizing::new(password);
-            if !has_master {
-                run_background(
-                    move || {
-                        ashypass_core::db::vault::prepare_rekey(
-                            &password,
-                            ashypass_core::db::vault::KeyFormat::Compatible,
-                        )
-                    },
-                    move |prepared| {
-                        let result = prepared.and_then(|p| {
-                            finish_state.vault.borrow_mut().install_master_password(p)
-                        });
-                        finish(result);
-                    },
-                );
-                return;
-            }
-            let inputs = finish_state.vault.borrow().unlock_inputs();
-            match inputs {
-                Ok(Some(inputs)) => {
-                    let worker_inputs = inputs.clone();
-                    let worker_password = password.clone();
-                    run_background(
-                        move || {
-                            ashypass_core::db::vault::derive_unlock_key(
-                                &worker_password,
-                                &worker_inputs,
-                            )
-                        },
-                        move |key| {
-                            let result = key.and_then(|key| {
-                                let installed = finish_state
-                                    .vault
-                                    .borrow_mut()
-                                    .unlock_with_key(&inputs, key);
-                                match installed {
-                                    // The master row changed meanwhile, or the
-                                    // verifier needs repair: the full path.
-                                    Err(ashypass_core::Error::KeyMismatch) => {
-                                        finish_state.vault.borrow_mut().unlock(&password)
-                                    }
-                                    other => other,
-                                }
-                            });
-                            finish(result);
-                        },
-                    );
-                }
-                // A v1 vault migrates through the synchronous path.
-                Ok(None) => {
-                    let result = finish_state.vault.borrow_mut().unlock(&password);
-                    finish(result);
-                }
-                Err(e) => finish(Err(e)),
-            }
-        });
-    }
-    dialog.present();
-    glib::idle_add_local_once(move || {
-        password_row_focus.grab_focus();
-    });
 }
 
 fn is_database_backup_name(name: &str) -> bool {
