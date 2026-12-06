@@ -93,7 +93,7 @@ Nothing leaves your machine unless you turn on a sync or backup service. The vau
 - **External drives** (*Tools → External drives*): list removable drives and encrypt them with LUKS2 through a polkit-protected helper, with the device identity checked before any destructive step.
 - **Command line:** `ashypass-cli` shares the vault and keyring with the desktop app.
 - **Adaptive layout** from narrow to wide windows, keyboard shortcuts, and accessible names on icon buttons.
-- **29 languages:** bg, cs, da, de, el, en, es, et, fi, fr, he, hr, hu, is, it, ja, ko, nl, no, pl, pt, pt_BR, ro, ru, sk, sv, tr, uk, zh.
+- **29 languages** besides English: bg, cs, da, de, el, es, et, fi, fr, he, hr, hu, is, it, ja, ko, nb, nl, pl, pt, pt_BR, ro, ru, sk, sv, tr, uk, zh_CN, zh_TW.
 - **Browser extension** for [Chrome, Brave, Edge and Vivaldi](https://chromewebstore.google.com/detail/ashy-pass/aaffaajejkomddnihpblnkolkhcgaoom) and [Firefox and LibreWolf](https://addons.mozilla.org/firefox/addon/ashy-pass/); then *Settings → Browser → Connect* in Ashy Pass.
 
 ## Not available yet
