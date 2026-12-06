@@ -156,7 +156,6 @@ checksum = "7c02d123df017efcdfbd739ef81735b36c5ba83ec3c59c80a9d7ecc718f92e50"
 name = "ashypass-app"
 version = "3.0.0"
 dependencies = [
- "anyhow",
  "ashypass-core",
  "ashypass-drives",
  "big-gtk-kit",
@@ -202,7 +201,6 @@ version = "3.0.0"
 dependencies = [
  "aes 0.8.4",
  "aes-gcm",
- "anyhow",
  "argon2",
  "base32",
  "base64",
@@ -257,7 +255,6 @@ dependencies = [
 name = "ashypass-drives-helper"
 version = "3.0.0"
 dependencies = [
- "anyhow",
  "ashypass-drives",
  "libc",
  "serde",
