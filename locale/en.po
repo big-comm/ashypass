@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ashypass\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-31 15:37-0300\n"
+"POT-Creation-Date: 2026-12-06 17:26-0300\n"
 "PO-Revision-Date: 2026-07-09 21:42-0300\n"
 "Last-Translator: Ashy Pass contributors\n"
 "Language-Team: English\n"
@@ -174,6 +174,9 @@ msgstr "Allow TRIM through encrypted mapping"
 
 msgid "Allow the browser extension"
 msgstr "Allow the browser extension"
+
+msgid "Also in the file manager"
+msgstr "Also in the file manager"
 
 msgid ""
 "Another device deleted them from the encrypted sync folder. If that was you, "
@@ -432,6 +435,13 @@ msgid "Choose a backup"
 msgstr "Choose a backup"
 
 msgid ""
+"Choose a folder and Ashy Pass encrypts what is in it. It opens when you "
+"unlock the vault and locks with it."
+msgstr ""
+"Choose a folder and Ashy Pass encrypts what is in it. It opens when you "
+"unlock the vault and locks with it."
+
+msgid ""
 "Choose a master password. It protects everything you keep in Ashy Pass on "
 "this computer."
 msgstr ""
@@ -582,10 +592,6 @@ msgstr "Confirm"
 
 msgid "Confirm Device"
 msgstr "Confirm Device"
-
-# File: usr/share/ashypass/ui/vault_view.py, line: 106
-msgid "Confirm Password"
-msgstr "Confirm Password"
 
 msgid "Confirm master password"
 msgstr "Confirm master password"
@@ -788,10 +794,6 @@ msgstr "Could not unlock the vault"
 msgid "Create"
 msgstr "Create"
 
-# File: usr/share/ashypass/ui/vault_view.py, line: 191
-msgid "Create Master Password"
-msgstr "Create Master Password"
-
 msgid "Create backup"
 msgstr "Create backup"
 
@@ -894,6 +896,10 @@ msgstr "Device"
 msgid "Device path"
 msgstr "Device path"
 
+#, rust-format
+msgid "Did not work: {reason}"
+msgstr "Did not work: {reason}"
+
 # File: usr/share/ashypass/ui/vault_view.py, line: 606
 msgid "Digits"
 msgstr "Digits"
@@ -930,6 +936,13 @@ msgstr "Drive locked"
 
 msgid "Duplicate items"
 msgstr "Duplicate items"
+
+msgid ""
+"Each folder has its own key, kept in your vault. It comes along in vault "
+"backups."
+msgstr ""
+"Each folder has its own key, kept in your vault. It comes along in vault "
+"backups."
 
 msgid ""
 "Each icon is downloaded from the site itself, which sees your internet "
@@ -974,6 +987,9 @@ msgstr "Encrypt KeePass export"
 
 msgid "Encrypt again"
 msgstr "Encrypt again"
+
+msgid "Encrypt the files of a folder"
+msgstr "Encrypt the files of a folder"
 
 msgid "Encrypted as"
 msgstr "Encrypted as"
@@ -1141,14 +1157,14 @@ msgstr "FIDO2 keyslot added"
 msgid "FIDO2 vault protection unavailable"
 msgstr "FIDO2 vault protection unavailable"
 
+msgid "FOLDER"
+msgstr "FOLDER"
+
 msgid "Failed"
 msgstr "Failed"
 
 msgid "Failed to scan drives"
 msgstr "Failed to scan drives"
-
-msgid "Failed to unlock vault"
-msgstr "Failed to unlock vault"
 
 msgid "Favorite"
 msgstr "Favorite"
@@ -1361,6 +1377,9 @@ msgstr ""
 msgid "History cleared"
 msgstr "History cleared"
 
+msgid "How it works"
+msgstr "How it works"
+
 msgid "How the master password becomes the encryption key"
 msgstr "How the master password becomes the encryption key"
 
@@ -1479,6 +1498,9 @@ msgstr "Internal error: the drive was not checked"
 msgid "It can be restored from Deleted items."
 msgstr "It can be restored from Deleted items."
 
+msgid "It is empty: what you put in it from now on is encrypted."
+msgstr "It is empty: what you put in it from now on is encrypted."
+
 msgid ""
 "It opens the vault on this computer. Nobody can recover it for you — not "
 "even Ashy Pass."
@@ -1492,8 +1514,29 @@ msgstr "Italic (Ctrl+I)"
 msgid "Items stay here and in the folder; connecting again merges them"
 msgstr "Items stay here and in the folder; connecting again merges them"
 
+msgid ""
+"Its files are decrypted back into the folder, readable by any program, and "
+"the hidden encrypted folder is deleted."
+msgstr ""
+"Its files are decrypted back into the folder, readable by any program, and "
+"the hidden encrypted folder is deleted."
+
 msgid "Its user, password and other details appear here."
 msgstr "Its user, password and other details appear here."
+
+#, rust-format
+msgid ""
+"Its {count} file ({size}) moves into the encrypted area, on the same disk. "
+"Leave it alone until it finishes."
+msgid_plural ""
+"Its {count} files ({size}) move into the encrypted area, on the same disk. "
+"Leave them alone until it finishes."
+msgstr[0] ""
+"Its {count} file ({size}) moves into the encrypted area, on the same disk. "
+"Leave it alone until it finishes."
+msgstr[1] ""
+"Its {count} files ({size}) move into the encrypted area, on the same disk. "
+"Leave them alone until it finishes."
 
 msgid "KeePass export complete"
 msgstr "KeePass export complete"
@@ -1598,14 +1641,35 @@ msgstr "Light"
 msgid "Lock"
 msgstr "Lock"
 
+msgid "Lock a protected folder"
+msgstr "Lock a protected folder"
+
 msgid "Lock after inactivity"
 msgstr "Lock after inactivity"
+
+msgid "Lock all"
+msgstr "Lock all"
 
 msgid "Lock the vault now (Ctrl+L)"
 msgstr "Lock the vault now (Ctrl+L)"
 
 msgid "Lock when the screen locks or the computer sleeps"
 msgstr "Lock when the screen locks or the computer sleeps"
+
+msgid "Lock with Ashy Pass"
+msgstr "Lock with Ashy Pass"
+
+msgid "Locked"
+msgstr "Locked"
+
+msgid "Locked folder - open it with Ashy Pass.txt"
+msgstr "Locked folder - open it with Ashy Pass.txt"
+
+msgid "Locked · opens with Ashy Pass"
+msgstr "Locked · opens with Ashy Pass"
+
+msgid "Locked, nobody can read them"
+msgstr "Locked, nobody can read them"
 
 msgid "Login name"
 msgstr "Login name"
@@ -1650,10 +1714,6 @@ msgstr "Main menu"
 msgid "Make a backup"
 msgstr "Make a backup"
 
-# File: usr/share/ashypass/ui/vault_view.py, line: 100
-msgid "Master Password"
-msgstr "Master Password"
-
 msgid "Master password"
 msgstr "Master password"
 
@@ -1692,6 +1752,9 @@ msgstr "Modern password generator and encrypted password vault"
 msgid "Monochrome"
 msgstr "Monochrome"
 
+msgid "More"
+msgstr "More"
+
 msgid "More actions"
 msgstr "More actions"
 
@@ -1704,11 +1767,24 @@ msgstr "Move to Deleted items"
 msgid "Moved to Deleted items"
 msgstr "Moved to Deleted items"
 
+#, rust-format
+msgid "Moving files: {done} of {total}"
+msgid_plural "Moving files: {done} of {total}"
+msgstr[0] "Moving files: {done} of {total}"
+msgstr[1] "Moving files: {done} of {total}"
+
 msgid "My passwords"
 msgstr "My passwords"
 
 msgid "Name"
 msgstr "Name"
+
+msgid ""
+"Names and contents are encrypted, in a hidden folder next to the protected "
+"one. Copying it to a backup or a cloud keeps it encrypted."
+msgstr ""
+"Names and contents are encrypted, in a hidden folder next to the protected "
+"one. Copying it to a backup or a cloud keeps it encrypted."
 
 msgid "Names, accounts and sites were searched."
 msgstr "Names, accounts and sites were searched."
@@ -1801,6 +1877,9 @@ msgstr "No duplicate items"
 msgid "No external drives detected"
 msgstr "No external drives detected"
 
+msgid "No extra password"
+msgstr "No extra password"
+
 msgid "No file chosen"
 msgstr "No file chosen"
 
@@ -1821,6 +1900,9 @@ msgstr "No passwords found for"
 
 msgid "No previous passwords"
 msgstr "No previous passwords"
+
+msgid "No protected folders"
+msgstr "No protected folders"
 
 msgid "No security key or recovery phrase changes can be made in this version."
 msgstr ""
@@ -1938,6 +2020,15 @@ msgid "On"
 msgstr "On"
 
 msgid ""
+"On an SSD, traces of the original files can stay on the disk until they are "
+"overwritten. For real secrets, protect an empty folder and put the files in "
+"afterwards."
+msgstr ""
+"On an SSD, traces of the original files can stay on the disk until they are "
+"overwritten. For real secrets, protect an empty folder and put the files in "
+"afterwards."
+
+msgid ""
 "On the site you want to protect, open the two-step verification settings and "
 "choose an authenticator app. Read the QR code it shows, or copy the setup "
 "key (the letters and numbers shown under the QR code, often behind “Can't "
@@ -1982,11 +2073,21 @@ msgstr ""
 "you copied afterwards in another app is kept. Clipboard history managers may "
 "keep copies that Ashy Pass cannot remove."
 
+msgid ""
+"Only folders protected by Ashy Pass open and lock with it. Right-click it "
+"and choose Protect with Ashy Pass to protect it."
+msgstr ""
+"Only folders protected by Ashy Pass open and lock with it. Right-click it "
+"and choose Protect with Ashy Pass to protect it."
+
 msgid "Only needed when a site has specific rules"
 msgstr "Only needed when a site has specific rules"
 
 msgid "Only when some entries come from Nextcloud Passwords and others do not"
 msgstr "Only when some entries come from Nextcloud Passwords and others do not"
+
+msgid "Open"
+msgstr "Open"
 
 msgid "Open Dropbox"
 msgstr "Open Dropbox"
@@ -1996,6 +2097,9 @@ msgstr "Open Dropbox, allow Ashy Pass and paste the code it shows"
 
 msgid "Open a password and mark the star to find it faster."
 msgstr "Open a password and mark the star to find it faster."
+
+msgid "Open a protected folder"
+msgstr "Open a protected folder"
 
 msgid "Open automatically at login"
 msgstr "Open automatically at login"
@@ -2012,6 +2116,9 @@ msgstr "Open image…"
 msgid "Open in the store"
 msgstr "Open in the store"
 
+msgid "Open or lock it from this page or from the file manager."
+msgstr "Open or lock it from this page or from the file manager."
+
 msgid "Open the encrypted volume"
 msgstr "Open the encrypted volume"
 
@@ -2020,6 +2127,12 @@ msgstr "Open the website"
 
 msgid "Open website"
 msgstr "Open website"
+
+msgid "Open when Ashy Pass unlocks"
+msgstr "Open when Ashy Pass unlocks"
+
+msgid "Open with Ashy Pass"
+msgstr "Open with Ashy Pass"
 
 msgid "Open your browser once, then connect"
 msgstr "Open your browser once, then connect"
@@ -2142,9 +2255,6 @@ msgstr "Password of the backup"
 msgid "Password of the backup file"
 msgstr "Password of the backup file"
 
-msgid "Password too short"
-msgstr "Password too short"
-
 msgid "Password-protected .kdbx database"
 msgstr "Password-protected .kdbx database"
 
@@ -2207,11 +2317,30 @@ msgstr "Preparing…"
 msgid "Previous passwords kept by Ashy Pass when this one was changed."
 msgstr "Previous passwords kept by Ashy Pass when this one was changed."
 
+msgid "Protect"
+msgstr "Protect"
+
+msgid "Protect a folder"
+msgstr "Protect a folder"
+
+msgid "Protect a folder…"
+msgstr "Protect a folder…"
+
+msgid "Protect with Ashy Pass"
+msgstr "Protect with Ashy Pass"
+
+#, rust-format
+msgid "Protect “{name}”?"
+msgstr "Protect “{name}”?"
+
 msgid "Protected by a password you choose"
 msgstr "Protected by a password you choose"
 
 msgid "Protected by a password. Opens in KeePass, KeePassXC and other apps"
 msgstr "Protected by a password. Opens in KeePass, KeePassXC and other apps"
+
+msgid "Protected folders"
+msgstr "Protected folders"
 
 msgid "Protection"
 msgstr "Protection"
@@ -2250,6 +2379,13 @@ msgstr "Recommended for accounts you keep in the vault."
 msgid "Reconciled items"
 msgstr "Reconciled items"
 
+#, rust-format
+msgid "Recovery key of “{name}”"
+msgstr "Recovery key of “{name}”"
+
+msgid "Recovery key…"
+msgstr "Recovery key…"
+
 msgid "Refresh listing"
 msgstr "Refresh listing"
 
@@ -2287,11 +2423,21 @@ msgstr "Remove folder"
 msgid "Remove from favorites"
 msgstr "Remove from favorites"
 
+msgid "Remove protection"
+msgstr "Remove protection"
+
+msgid "Remove protection…"
+msgstr "Remove protection…"
+
 msgid "Remove table"
 msgstr "Remove table"
 
 msgid "Remove the old copy?"
 msgstr "Remove the old copy?"
+
+#, rust-format
+msgid "Remove the protection of “{name}”?"
+msgstr "Remove the protection of “{name}”?"
 
 msgid "Remove the verification code from"
 msgstr "Remove the verification code from"
@@ -2355,6 +2501,11 @@ msgstr "Restoring the copy…"
 
 msgid "Retention"
 msgstr "Retention"
+
+msgid ""
+"Right-click a folder in Files, Dolphin or Nemo to protect, open or lock it."
+msgstr ""
+"Right-click a folder in Files, Dolphin or Nemo to protect, open or lock it."
 
 msgid "Rose"
 msgstr "Rose"
@@ -2562,6 +2713,9 @@ msgstr "Show favicons"
 msgid "Show icons beside the codes"
 msgstr "Show icons beside the codes"
 
+msgid "Show in file manager"
+msgstr "Show in file manager"
+
 msgid "Show only favorites"
 msgstr "Show only favorites"
 
@@ -2628,6 +2782,13 @@ msgstr "Step 2 of 3"
 
 msgid "Step 3 of 3"
 msgstr "Step 3 of 3"
+
+msgid "Still open: files in it are in use"
+msgstr "Still open: files in it are in use"
+
+#, rust-format
+msgid "Still open: in use by {programs}"
+msgstr "Still open: in use by {programs}"
 
 # File: usr/share/ashypass/ui/generator_view.py, line: 68
 msgid "Strength"
@@ -2806,6 +2967,9 @@ msgstr ""
 msgid "The folder is empty."
 msgstr "The folder is empty."
 
+msgid "The folder was not protected"
+msgstr "The folder was not protected"
+
 msgid ""
 "The image is read on this computer only. A screen capture is deleted right "
 "after reading."
@@ -2948,6 +3112,13 @@ msgid_plural ""
 msgstr[0] "The {} password in it stays in the vault and moves to “No folder”."
 msgstr[1] "The {} passwords in it stay in the vault and move to “No folder”."
 
+msgid ""
+"Their files stay encrypted on the disk. They open when you unlock Ashy Pass "
+"and lock with it."
+msgstr ""
+"Their files stay encrypted on the disk. They open when you unlock Ashy Pass "
+"and lock with it."
+
 msgid "There is no PIN on this computer. Nothing was changed."
 msgstr "There is no PIN on this computer. Nothing was changed."
 
@@ -3037,6 +3208,15 @@ msgid "This folder is empty"
 msgstr "This folder is empty"
 
 msgid ""
+"This folder is protected by Ashy Pass. Its files are encrypted in the hidden "
+"folder next to it. Unlock Ashy Pass, or right-click the folder and choose "
+"Open with Ashy Pass, to see them."
+msgstr ""
+"This folder is protected by Ashy Pass. Its files are encrypted in the hidden "
+"folder next to it. Unlock Ashy Pass, or right-click the folder and choose "
+"Open with Ashy Pass, to see them."
+
+msgid ""
 "This image could not be opened. Use a PNG, JPEG or WebP picture of up to 20 "
 "MB."
 msgstr ""
@@ -3106,6 +3286,9 @@ msgstr "Trash is empty."
 msgid "Trashed entries"
 msgstr "Trashed entries"
 
+msgid "Try again"
+msgstr "Try again"
+
 msgid "Turn off"
 msgstr "Turn off"
 
@@ -3164,11 +3347,6 @@ msgstr "Unlock"
 msgid "Unlock Drive"
 msgstr "Unlock Drive"
 
-# File: usr/share/ashypass/ui/vault_view.py, line: 121
-# File: usr/share/ashypass/ui/vault_view.py, line: 188
-msgid "Unlock Vault"
-msgstr "Unlock Vault"
-
 msgid "Unlock the vault first"
 msgstr "Unlock the vault first"
 
@@ -3195,6 +3373,9 @@ msgstr "Unlock with the master password of the copy."
 
 msgid "Unlock your vault"
 msgstr "Unlock your vault"
+
+msgid "Unlocked"
+msgstr "Unlocked"
 
 msgid "Unlocked at"
 msgstr "Unlocked at"
@@ -3335,9 +3516,6 @@ msgid "Vault locked. Open windows were closed; unsaved changes were discarded."
 msgstr ""
 "Vault locked. Open windows were closed; unsaved changes were discarded."
 
-msgid "Vault must be unlocked to configure"
-msgstr "Vault must be unlocked to configure"
-
 msgid "Vendor"
 msgstr "Vendor"
 
@@ -3441,6 +3619,16 @@ msgstr "Wipe device"
 
 msgid "Wiping device"
 msgstr "Wiping device"
+
+#, rust-format
+msgid ""
+"With this key and the hidden folder “{folder}”, the files open even without "
+"Ashy Pass, using the gocryptfs program. Keep it somewhere safe, away from "
+"this computer."
+msgstr ""
+"With this key and the hidden folder “{folder}”, the files open even without "
+"Ashy Pass, using the gocryptfs program. Keep it somewhere safe, away from "
+"this computer."
 
 msgid ""
 "With two-step verification on, pCloud e-mails you about the new sign-in: "
@@ -3546,6 +3734,12 @@ msgid_plural "entries synchronized"
 msgstr[0] "entry synchronized"
 msgstr[1] "entries synchronized"
 
+msgid "files in the folder are still open in:"
+msgstr "files in the folder are still open in:"
+
+msgid "files in the folder are still open; close them and try again"
+msgstr "files in the folder are still open; close them and try again"
+
 msgid "flash storage"
 msgstr "flash storage"
 
@@ -3554,6 +3748,9 @@ msgstr "free"
 
 msgid "free of"
 msgstr "free of"
+
+msgid "gocryptfs is not installed; install the gocryptfs package"
+msgstr "gocryptfs is not installed; install the gocryptfs package"
 
 msgid "high"
 msgstr "high"
@@ -3638,6 +3835,9 @@ msgstr "the disk is full"
 
 msgid "the file or folder does not exist"
 msgstr "the file or folder does not exist"
+
+msgid "the saved key does not open this folder"
+msgstr "the saved key does not open this folder"
 
 msgid "the vault is locked; unlock it and try again"
 msgstr "the vault is locked; unlock it and try again"
@@ -3789,6 +3989,14 @@ msgid "{} word"
 msgid_plural "{} words"
 msgstr[0] "{} word"
 msgstr[1] "{} words"
+
+#, rust-format
+msgid "“{name}” is not protected"
+msgstr "“{name}” is not protected"
+
+#, rust-format
+msgid "“{name}” is protected already"
+msgstr "“{name}” is protected already"
 
 #, rust-format
 msgid "“{}” is deleted for good. This cannot be undone."

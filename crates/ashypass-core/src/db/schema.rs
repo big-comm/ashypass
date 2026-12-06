@@ -172,6 +172,20 @@ CREATE TABLE IF NOT EXISTS folders (
 )
 "#;
 
+/// Folders whose files gocryptfs encrypts (`crate::protected_folder`).
+/// Paths are stored as their bytes; `secrets_encrypted` is the
+/// `aes_gcm_v2` envelope of the folder's `FolderSecrets` as JSON.
+pub const CREATE_PROTECTED_FOLDERS: &str = r#"
+CREATE TABLE IF NOT EXISTS protected_folders (
+    id                 INTEGER PRIMARY KEY AUTOINCREMENT,
+    mount              BLOB    NOT NULL UNIQUE,
+    cipher             BLOB    NOT NULL,
+    secrets_encrypted  BLOB    NOT NULL,
+    open_with_vault    INTEGER NOT NULL DEFAULT 1,
+    created_at         INTEGER NOT NULL
+)
+"#;
+
 /// Encrypted file attachments. The blob is the standard `aes_gcm_v2` envelope
 /// (version byte + nonce + AES-GCM ciphertext). `size_bytes` is the plaintext
 /// length, kept for UI display without needing to decrypt.
@@ -336,6 +350,7 @@ const SETUP_STATEMENTS: &[&str] = &[
     CREATE_ENTRY_TAGS,
     CREATE_ENTRY_TAGS_INDEX,
     CREATE_FOLDERS,
+    CREATE_PROTECTED_FOLDERS,
     CREATE_ATTACHMENTS,
     CREATE_ATTACHMENTS_INDEX,
     CREATE_SYNC_META,
@@ -393,6 +408,7 @@ const REQUIRED_TABLES: &[&str] = &[
     "tags",
     "entry_tags",
     "folders",
+    "protected_folders",
     "attachments",
     "sync_meta",
     "nextcloud_mapping",

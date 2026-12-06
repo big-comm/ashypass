@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ashypass\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-31 15:37-0300\n"
+"POT-Creation-Date: 2026-12-06 17:26-0300\n"
 "PO-Revision-Date: 2026-05-12 19:39\n"
 "Last-Translator: Translation Automator <auto@translator.ai>\n"
 "Language-Team: Norwegian <no@li.org>\n"
@@ -171,6 +171,9 @@ msgstr "Tillat TRIM gjennom kryptert tilordning"
 
 msgid "Allow the browser extension"
 msgstr "Tillat nettleserutvidelsen"
+
+msgid "Also in the file manager"
+msgstr "Også i filbehandleren"
 
 msgid ""
 "Another device deleted them from the encrypted sync folder. If that was you, "
@@ -427,6 +430,13 @@ msgid "Choose a backup"
 msgstr "Velg en sikkerhetskopi"
 
 msgid ""
+"Choose a folder and Ashy Pass encrypts what is in it. It opens when you "
+"unlock the vault and locks with it."
+msgstr ""
+"Velg en mappe, så krypterer Ashy Pass innholdet. Den åpnes når du låser opp "
+"hvelvet, og låses sammen med det."
+
+msgid ""
 "Choose a master password. It protects everything you keep in Ashy Pass on "
 "this computer."
 msgstr ""
@@ -577,9 +587,6 @@ msgstr "Bekreft"
 
 msgid "Confirm Device"
 msgstr "Bekreft enhet"
-
-msgid "Confirm Password"
-msgstr "Bekreft passord"
 
 msgid "Confirm master password"
 msgstr "Bekreft hovedpassord"
@@ -782,9 +789,6 @@ msgstr "Kunne ikke låse opp hvelvet"
 msgid "Create"
 msgstr "Opprett"
 
-msgid "Create Master Password"
-msgstr "Opprett hovedpassord"
-
 msgid "Create backup"
 msgstr "Opprett sikkerhetskopi"
 
@@ -887,6 +891,10 @@ msgstr "Enhet"
 msgid "Device path"
 msgstr "Enhetsbane"
 
+#, rust-format
+msgid "Did not work: {reason}"
+msgstr "Det fungerte ikke: {reason}"
+
 msgid "Digits"
 msgstr "Sifre"
 
@@ -922,6 +930,13 @@ msgstr "Stasjon låst"
 
 msgid "Duplicate items"
 msgstr "Dupliserte elementer"
+
+msgid ""
+"Each folder has its own key, kept in your vault. It comes along in vault "
+"backups."
+msgstr ""
+"Hver mappe har sin egen nøkkel, som oppbevares i hvelvet. Den følger med i "
+"sikkerhetskopier av hvelvet."
 
 msgid ""
 "Each icon is downloaded from the site itself, which sees your internet "
@@ -965,6 +980,9 @@ msgstr "Krypter KeePass-eksport"
 
 msgid "Encrypt again"
 msgstr "Krypter på nytt"
+
+msgid "Encrypt the files of a folder"
+msgstr "Krypter filene i en mappe"
 
 msgid "Encrypted as"
 msgstr "Kryptert som"
@@ -1135,14 +1153,14 @@ msgstr "FIDO2-nøkkellomme lagt til"
 msgid "FIDO2 vault protection unavailable"
 msgstr "FIDO2-beskyttelse for hvelvet er ikke tilgjengelig"
 
+msgid "FOLDER"
+msgstr "MAPPE"
+
 msgid "Failed"
 msgstr "Mislyktes"
 
 msgid "Failed to scan drives"
 msgstr "Kunne ikke skanne stasjoner"
-
-msgid "Failed to unlock vault"
-msgstr "Klarte ikke å låse opp hvelvet"
 
 msgid "Favorite"
 msgstr "Favoritt"
@@ -1357,6 +1375,9 @@ msgstr ""
 msgid "History cleared"
 msgstr "Historikk tømt"
 
+msgid "How it works"
+msgstr "Slik fungerer det"
+
 msgid "How the master password becomes the encryption key"
 msgstr "Hvordan hovedpassordet blir krypteringsnøkkelen"
 
@@ -1475,6 +1496,9 @@ msgstr "Intern feil: stasjonen ble ikke kontrollert"
 msgid "It can be restored from Deleted items."
 msgstr "Den kan gjenopprettes fra Slettede elementer."
 
+msgid "It is empty: what you put in it from now on is encrypted."
+msgstr "Den er tom: det du legger i den fra nå av, blir kryptert."
+
 msgid ""
 "It opens the vault on this computer. Nobody can recover it for you — not "
 "even Ashy Pass."
@@ -1489,8 +1513,29 @@ msgid "Items stay here and in the folder; connecting again merges them"
 msgstr ""
 "Elementene blir liggende her og i mappen; å koble til igjen slår dem sammen"
 
+msgid ""
+"Its files are decrypted back into the folder, readable by any program, and "
+"the hidden encrypted folder is deleted."
+msgstr ""
+"Filene dekrypteres tilbake til mappen, der alle programmer kan lese dem, og "
+"den skjulte krypterte mappen slettes."
+
 msgid "Its user, password and other details appear here."
 msgstr "Brukeren, passordet og andre detaljer vises her."
+
+#, rust-format
+msgid ""
+"Its {count} file ({size}) moves into the encrypted area, on the same disk. "
+"Leave it alone until it finishes."
+msgid_plural ""
+"Its {count} files ({size}) move into the encrypted area, on the same disk. "
+"Leave them alone until it finishes."
+msgstr[0] ""
+"Mappens {count} fil ({size}) flyttes til det krypterte området, på samme "
+"disk. La den være i fred til det er ferdig."
+msgstr[1] ""
+"Mappens {count} filer ({size}) flyttes til det krypterte området, på samme "
+"disk. La dem være i fred til det er ferdig."
 
 msgid "KeePass export complete"
 msgstr "KeePass-eksport fullført"
@@ -1590,14 +1635,35 @@ msgstr "Lys"
 msgid "Lock"
 msgstr "Lås"
 
+msgid "Lock a protected folder"
+msgstr "Lås en beskyttet mappe"
+
 msgid "Lock after inactivity"
 msgstr "Lås etter inaktivitet"
+
+msgid "Lock all"
+msgstr "Lås alle"
 
 msgid "Lock the vault now (Ctrl+L)"
 msgstr "Lås hvelvet nå (Ctrl+L)"
 
 msgid "Lock when the screen locks or the computer sleeps"
 msgstr "Lås når skjermen låses eller datamaskinen går i hvilemodus"
+
+msgid "Lock with Ashy Pass"
+msgstr "Lås med Ashy Pass"
+
+msgid "Locked"
+msgstr "Låst"
+
+msgid "Locked folder - open it with Ashy Pass.txt"
+msgstr "Låst mappe - åpne den med Ashy Pass.txt"
+
+msgid "Locked · opens with Ashy Pass"
+msgstr "Låst · åpnes med Ashy Pass"
+
+msgid "Locked, nobody can read them"
+msgstr "Låst, ingen kan lese dem"
 
 msgid "Login name"
 msgstr "Påloggingsnavn"
@@ -1643,9 +1709,6 @@ msgstr "Hovedmeny"
 msgid "Make a backup"
 msgstr "Ta en sikkerhetskopi"
 
-msgid "Master Password"
-msgstr "Hovedpassord"
-
 msgid "Master password"
 msgstr "Masterpassord"
 
@@ -1683,6 +1746,9 @@ msgstr "Moderne passordgenerator og kryptert passordhvelv"
 msgid "Monochrome"
 msgstr "Monokrom"
 
+msgid "More"
+msgstr "Mer"
+
 msgid "More actions"
 msgstr "Flere handlinger"
 
@@ -1695,11 +1761,25 @@ msgstr "Flytt til Slettede elementer"
 msgid "Moved to Deleted items"
 msgstr "Flyttet til Slettede elementer"
 
+#, rust-format
+msgid "Moving files: {done} of {total}"
+msgid_plural "Moving files: {done} of {total}"
+msgstr[0] "Flytter filer: {done} av {total}"
+msgstr[1] "Flytter filer: {done} av {total}"
+
 msgid "My passwords"
 msgstr "Mine passord"
 
 msgid "Name"
 msgstr "Navn"
+
+msgid ""
+"Names and contents are encrypted, in a hidden folder next to the protected "
+"one. Copying it to a backup or a cloud keeps it encrypted."
+msgstr ""
+"Navn og innhold krypteres, i en skjult mappe ved siden av den beskyttede. "
+"Hvis du kopierer den til en sikkerhetskopi eller en sky, forblir den "
+"kryptert."
 
 msgid "Names, accounts and sites were searched."
 msgstr "Det ble søkt i navn, kontoer og nettsteder."
@@ -1792,6 +1872,9 @@ msgstr "Ingen dupliserte elementer"
 msgid "No external drives detected"
 msgstr "Ingen eksterne stasjoner oppdaget"
 
+msgid "No extra password"
+msgstr "Ikke noe ekstra passord"
+
 msgid "No file chosen"
 msgstr "Ingen fil valgt"
 
@@ -1812,6 +1895,9 @@ msgstr "Ingen passord funnet for"
 
 msgid "No previous passwords"
 msgstr "Ingen tidligere passord"
+
+msgid "No protected folders"
+msgstr "Ingen beskyttede mapper"
 
 msgid "No security key or recovery phrase changes can be made in this version."
 msgstr ""
@@ -1925,6 +2011,15 @@ msgid "On"
 msgstr "På"
 
 msgid ""
+"On an SSD, traces of the original files can stay on the disk until they are "
+"overwritten. For real secrets, protect an empty folder and put the files in "
+"afterwards."
+msgstr ""
+"På en SSD kan spor av originalfilene bli liggende på disken til de "
+"overskrives. For ekte hemmeligheter: beskytt en tom mappe og legg filene inn "
+"etterpå."
+
+msgid ""
 "On the site you want to protect, open the two-step verification settings and "
 "choose an authenticator app. Read the QR code it shows, or copy the setup "
 "key (the letters and numbers shown under the QR code, often behind “Can't "
@@ -1970,11 +2065,21 @@ msgstr ""
 "kopierte, så tekst du kopierte senere i en annen app, beholdes. Programmer "
 "med utklippshistorikk kan beholde kopier som Ashy Pass ikke kan fjerne."
 
+msgid ""
+"Only folders protected by Ashy Pass open and lock with it. Right-click it "
+"and choose Protect with Ashy Pass to protect it."
+msgstr ""
+"Bare mapper som er beskyttet av Ashy Pass, åpnes og låses med programmet. "
+"Høyreklikk på mappen og velg Beskytt med Ashy Pass for å beskytte den."
+
 msgid "Only needed when a site has specific rules"
 msgstr "Bare nødvendig når et nettsted har spesielle regler"
 
 msgid "Only when some entries come from Nextcloud Passwords and others do not"
 msgstr "Bare når noen oppføringer kommer fra Nextcloud Passwords og andre ikke"
+
+msgid "Open"
+msgstr "Åpne"
 
 msgid "Open Dropbox"
 msgstr "Åpne Dropbox"
@@ -1984,6 +2089,9 @@ msgstr "Åpne Dropbox, tillat Ashy Pass og lim inn koden som vises"
 
 msgid "Open a password and mark the star to find it faster."
 msgstr "Åpne et passord og merk stjernen for å finne det raskere."
+
+msgid "Open a protected folder"
+msgstr "Åpne en beskyttet mappe"
 
 msgid "Open automatically at login"
 msgstr "Åpne automatisk ved pålogging"
@@ -2000,6 +2108,9 @@ msgstr "Åpne bilde…"
 msgid "Open in the store"
 msgstr "Åpne i butikken"
 
+msgid "Open or lock it from this page or from the file manager."
+msgstr "Åpne eller lås den fra denne siden eller fra filbehandleren."
+
 msgid "Open the encrypted volume"
 msgstr "Åpne det krypterte volumet"
 
@@ -2008,6 +2119,12 @@ msgstr "Åpne nettstedet"
 
 msgid "Open website"
 msgstr "Åpne nettsted"
+
+msgid "Open when Ashy Pass unlocks"
+msgstr "Åpne når Ashy Pass låses opp"
+
+msgid "Open with Ashy Pass"
+msgstr "Åpne med Ashy Pass"
 
 msgid "Open your browser once, then connect"
 msgstr "Åpne nettleseren én gang, og koble til etterpå"
@@ -2115,9 +2232,6 @@ msgstr "Sikkerhetskopiens passord"
 msgid "Password of the backup file"
 msgstr "Passord til sikkerhetskopifilen"
 
-msgid "Password too short"
-msgstr "Passordet er for kort"
-
 msgid "Password-protected .kdbx database"
 msgstr "Passordbeskyttet .kdbx-database"
 
@@ -2180,11 +2294,30 @@ msgstr "Forbereder…"
 msgid "Previous passwords kept by Ashy Pass when this one was changed."
 msgstr "Tidligere passord som Ashy Pass beholdt da dette ble endret."
 
+msgid "Protect"
+msgstr "Beskytt"
+
+msgid "Protect a folder"
+msgstr "Beskytt en mappe"
+
+msgid "Protect a folder…"
+msgstr "Beskytt en mappe…"
+
+msgid "Protect with Ashy Pass"
+msgstr "Beskytt med Ashy Pass"
+
+#, rust-format
+msgid "Protect “{name}”?"
+msgstr "Beskytte «{name}»?"
+
 msgid "Protected by a password you choose"
 msgstr "Beskyttet med et passord du velger"
 
 msgid "Protected by a password. Opens in KeePass, KeePassXC and other apps"
 msgstr "Beskyttet av et passord. Åpnes i KeePass, KeePassXC og andre apper"
+
+msgid "Protected folders"
+msgstr "Beskyttede mapper"
 
 msgid "Protection"
 msgstr "Beskyttelse"
@@ -2221,6 +2354,13 @@ msgstr "Anbefales for kontoer du oppbevarer i hvelvet."
 
 msgid "Reconciled items"
 msgstr "Avstemte elementer"
+
+#, rust-format
+msgid "Recovery key of “{name}”"
+msgstr "Gjenopprettingsnøkkel for «{name}»"
+
+msgid "Recovery key…"
+msgstr "Gjenopprettingsnøkkel…"
 
 msgid "Refresh listing"
 msgstr "Oppdater liste"
@@ -2260,11 +2400,21 @@ msgstr "Fjern mappe"
 msgid "Remove from favorites"
 msgstr "Fjern fra favoritter"
 
+msgid "Remove protection"
+msgstr "Fjern beskyttelse"
+
+msgid "Remove protection…"
+msgstr "Fjern beskyttelse…"
+
 msgid "Remove table"
 msgstr "Fjern tabell"
 
 msgid "Remove the old copy?"
 msgstr "Fjerne den gamle kopien?"
+
+#, rust-format
+msgid "Remove the protection of “{name}”?"
+msgstr "Fjerne beskyttelsen av «{name}»?"
 
 msgid "Remove the verification code from"
 msgstr "Fjern bekreftelseskoden fra"
@@ -2330,6 +2480,12 @@ msgstr "Gjenoppretter kopien…"
 
 msgid "Retention"
 msgstr "Oppbevaring"
+
+msgid ""
+"Right-click a folder in Files, Dolphin or Nemo to protect, open or lock it."
+msgstr ""
+"Høyreklikk på en mappe i Filer, Dolphin eller Nemo for å beskytte, åpne "
+"eller låse den."
 
 msgid "Rose"
 msgstr "Rose"
@@ -2530,6 +2686,9 @@ msgstr "Vis favikoner"
 msgid "Show icons beside the codes"
 msgstr "Vis ikoner ved kodene"
 
+msgid "Show in file manager"
+msgstr "Vis i filbehandleren"
+
 msgid "Show only favorites"
 msgstr "Vis bare favoritter"
 
@@ -2595,6 +2754,13 @@ msgstr "Steg 2 av 3"
 
 msgid "Step 3 of 3"
 msgstr "Steg 3 av 3"
+
+msgid "Still open: files in it are in use"
+msgstr "Fortsatt åpen: filer i den er i bruk"
+
+#, rust-format
+msgid "Still open: in use by {programs}"
+msgstr "Fortsatt åpen: i bruk av {programs}"
 
 msgid "Strength"
 msgstr "Styrke"
@@ -2775,6 +2941,9 @@ msgstr ""
 msgid "The folder is empty."
 msgstr "Mappen er tom."
 
+msgid "The folder was not protected"
+msgstr "Mappen ble ikke beskyttet"
+
 msgid ""
 "The image is read on this computer only. A screen capture is deleted right "
 "after reading."
@@ -2917,6 +3086,13 @@ msgid_plural ""
 msgstr[0] "Det {} passordet i den blir i hvelvet og flyttes til «Ingen mappe»."
 msgstr[1] "De {} passordene i den blir i hvelvet og flyttes til «Ingen mappe»."
 
+msgid ""
+"Their files stay encrypted on the disk. They open when you unlock Ashy Pass "
+"and lock with it."
+msgstr ""
+"Filene deres forblir kryptert på disken. De åpnes når du låser opp Ashy "
+"Pass, og låses sammen med programmet."
+
 msgid "There is no PIN on this computer. Nothing was changed."
 msgstr "Det finnes ingen PIN-kode på denne datamaskinen. Ingenting ble endret."
 
@@ -3008,6 +3184,15 @@ msgid "This folder is empty"
 msgstr "Denne mappen er tom"
 
 msgid ""
+"This folder is protected by Ashy Pass. Its files are encrypted in the hidden "
+"folder next to it. Unlock Ashy Pass, or right-click the folder and choose "
+"Open with Ashy Pass, to see them."
+msgstr ""
+"Denne mappen er beskyttet av Ashy Pass. Filene er kryptert i den skjulte "
+"mappen ved siden av. Lås opp Ashy Pass, eller høyreklikk på mappen og velg "
+"Åpne med Ashy Pass, for å se dem."
+
+msgid ""
 "This image could not be opened. Use a PNG, JPEG or WebP picture of up to 20 "
 "MB."
 msgstr ""
@@ -3077,6 +3262,9 @@ msgstr "Papirkurven er tom."
 msgid "Trashed entries"
 msgstr "Oppføringer i papirkurven"
 
+msgid "Try again"
+msgstr "Prøv igjen"
+
 msgid "Turn off"
 msgstr "Slå av"
 
@@ -3136,9 +3324,6 @@ msgstr "Lås opp"
 msgid "Unlock Drive"
 msgstr "Lås opp stasjon"
 
-msgid "Unlock Vault"
-msgstr "Lås opp hvelv"
-
 msgid "Unlock the vault first"
 msgstr "Lås opp hvelvet først"
 
@@ -3165,6 +3350,9 @@ msgstr "Lås opp med kopiens hovedpassord."
 
 msgid "Unlock your vault"
 msgstr "Lås opp hvelvet ditt"
+
+msgid "Unlocked"
+msgstr "Låst opp"
 
 msgid "Unlocked at"
 msgstr "Låst opp kl."
@@ -3303,9 +3491,6 @@ msgstr ""
 "Hvelvet er låst. Åpne vinduer ble lukket, og ulagrede endringer ble "
 "forkastet."
 
-msgid "Vault must be unlocked to configure"
-msgstr "Hvelvet må låses opp for å konfigurere"
-
 msgid "Vendor"
 msgstr "Leverandør"
 
@@ -3406,6 +3591,16 @@ msgstr "Slett enhet"
 
 msgid "Wiping device"
 msgstr "Sletter enhet"
+
+#, rust-format
+msgid ""
+"With this key and the hidden folder “{folder}”, the files open even without "
+"Ashy Pass, using the gocryptfs program. Keep it somewhere safe, away from "
+"this computer."
+msgstr ""
+"Med denne nøkkelen og den skjulte mappen «{folder}» kan filene åpnes selv "
+"uten Ashy Pass, med programmet gocryptfs. Oppbevar den et trygt sted, borte "
+"fra denne datamaskinen."
 
 msgid ""
 "With two-step verification on, pCloud e-mails you about the new sign-in: "
@@ -3511,6 +3706,12 @@ msgid_plural "entries synchronized"
 msgstr[0] "oppføring synkronisert"
 msgstr[1] "oppføringer synkronisert"
 
+msgid "files in the folder are still open in:"
+msgstr "filer i mappen er fortsatt åpne i:"
+
+msgid "files in the folder are still open; close them and try again"
+msgstr "filer i mappen er fortsatt åpne; lukk dem og prøv igjen"
+
 msgid "flash storage"
 msgstr "flash-lagring"
 
@@ -3519,6 +3720,9 @@ msgstr "ledig"
 
 msgid "free of"
 msgstr "ledig av"
+
+msgid "gocryptfs is not installed; install the gocryptfs package"
+msgstr "gocryptfs er ikke installert; installer pakken gocryptfs"
 
 msgid "high"
 msgstr "høy"
@@ -3603,6 +3807,9 @@ msgstr "disken er full"
 
 msgid "the file or folder does not exist"
 msgstr "filen eller mappen finnes ikke"
+
+msgid "the saved key does not open this folder"
+msgstr "den lagrede nøkkelen åpner ikke denne mappen"
 
 msgid "the vault is locked; unlock it and try again"
 msgstr "hvelvet er låst; lås det opp og prøv igjen"
@@ -3754,6 +3961,14 @@ msgid "{} word"
 msgid_plural "{} words"
 msgstr[0] "{} ord"
 msgstr[1] "{} ord"
+
+#, rust-format
+msgid "“{name}” is not protected"
+msgstr "«{name}» er ikke beskyttet"
+
+#, rust-format
+msgid "“{name}” is protected already"
+msgstr "«{name}» er allerede beskyttet"
 
 #, rust-format
 msgid "“{}” is deleted for good. This cannot be undone."

@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ashypass\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-31 15:37-0300\n"
+"POT-Creation-Date: 2026-12-06 17:26-0300\n"
 "PO-Revision-Date: 2026-05-12 19:19\n"
 "Last-Translator: Translation Automator <auto@translator.ai>\n"
 "Language-Team: Bulgarian <bg@li.org>\n"
@@ -173,6 +173,9 @@ msgstr "Разрешаване на TRIM през криптираното ка�
 
 msgid "Allow the browser extension"
 msgstr "Разрешаване на разширението за браузър"
+
+msgid "Also in the file manager"
+msgstr "Също и във файловия мениджър"
 
 msgid ""
 "Another device deleted them from the encrypted sync folder. If that was you, "
@@ -429,6 +432,13 @@ msgid "Choose a backup"
 msgstr "Изберете копие"
 
 msgid ""
+"Choose a folder and Ashy Pass encrypts what is in it. It opens when you "
+"unlock the vault and locks with it."
+msgstr ""
+"Изберете папка и Ashy Pass ще шифрова съдържанието ѝ. Папката се отваря, "
+"когато отключите хранилището, и се заключва заедно с него."
+
+msgid ""
 "Choose a master password. It protects everything you keep in Ashy Pass on "
 "this computer."
 msgstr ""
@@ -579,9 +589,6 @@ msgstr "Потвърждаване"
 
 msgid "Confirm Device"
 msgstr "Потвърдете устройството"
-
-msgid "Confirm Password"
-msgstr "Потвърдете паролата"
 
 msgid "Confirm master password"
 msgstr "Потвърдете главната парола"
@@ -784,9 +791,6 @@ msgstr "Хранилището не може да бъде отключено"
 msgid "Create"
 msgstr "Създаване"
 
-msgid "Create Master Password"
-msgstr "Създаване на главна парола"
-
 msgid "Create backup"
 msgstr "Създаване на резервно копие"
 
@@ -890,6 +894,10 @@ msgstr "Устройство"
 msgid "Device path"
 msgstr "Път до устройството"
 
+#, rust-format
+msgid "Did not work: {reason}"
+msgstr "Неуспешно: {reason}"
+
 msgid "Digits"
 msgstr "Цифри"
 
@@ -925,6 +933,13 @@ msgstr "Устройството е заключено"
 
 msgid "Duplicate items"
 msgstr "Дублирани елементи"
+
+msgid ""
+"Each folder has its own key, kept in your vault. It comes along in vault "
+"backups."
+msgstr ""
+"Всяка папка има собствен ключ, който се пази във вашето хранилище. Той се "
+"включва в резервните копия на хранилището."
 
 msgid ""
 "Each icon is downloaded from the site itself, which sees your internet "
@@ -968,6 +983,9 @@ msgstr "Криптиране на KeePass експорт"
 
 msgid "Encrypt again"
 msgstr "Шифроване отново"
+
+msgid "Encrypt the files of a folder"
+msgstr "Шифроване на файловете в папка"
 
 msgid "Encrypted as"
 msgstr "Криптирано като"
@@ -1137,14 +1155,14 @@ msgstr "FIDO2 ключовият слот е добавен"
 msgid "FIDO2 vault protection unavailable"
 msgstr "FIDO2 защитата на хранилището не е налична"
 
+msgid "FOLDER"
+msgstr "ПАПКА"
+
 msgid "Failed"
 msgstr "Неуспешно"
 
 msgid "Failed to scan drives"
 msgstr "Неуспешно сканиране на устройства"
-
-msgid "Failed to unlock vault"
-msgstr "Неуспешно отключване на хранилището"
 
 msgid "Favorite"
 msgstr "Любими"
@@ -1362,6 +1380,9 @@ msgstr ""
 msgid "History cleared"
 msgstr "Историята е изчистена"
 
+msgid "How it works"
+msgstr "Как работи"
+
 msgid "How the master password becomes the encryption key"
 msgstr "Как главната парола се превръща в ключ за шифроване"
 
@@ -1479,6 +1500,10 @@ msgstr "Вътрешна грешка: устройството не е пров
 msgid "It can be restored from Deleted items."
 msgstr "Може да бъде възстановен от „Изтрити елементи“."
 
+msgid "It is empty: what you put in it from now on is encrypted."
+msgstr ""
+"Тя е празна: всичко, което поставите в нея отсега нататък, ще бъде шифровано."
+
 msgid ""
 "It opens the vault on this computer. Nobody can recover it for you — not "
 "even Ashy Pass."
@@ -1492,8 +1517,29 @@ msgstr "Курсив (Ctrl+I)"
 msgid "Items stay here and in the folder; connecting again merges them"
 msgstr "Елементите остават тук и в папката; повторното свързване ги слива"
 
+msgid ""
+"Its files are decrypted back into the folder, readable by any program, and "
+"the hidden encrypted folder is deleted."
+msgstr ""
+"Файловете ѝ се дешифрират обратно в папката и стават достъпни за всяка "
+"програма, а скритата шифрована папка се изтрива."
+
 msgid "Its user, password and other details appear here."
 msgstr "Тук се показват потребителят, паролата и другите подробности."
+
+#, rust-format
+msgid ""
+"Its {count} file ({size}) moves into the encrypted area, on the same disk. "
+"Leave it alone until it finishes."
+msgid_plural ""
+"Its {count} files ({size}) move into the encrypted area, on the same disk. "
+"Leave them alone until it finishes."
+msgstr[0] ""
+"В нея има {count} файл ({size}): той се премества в шифрованата област на "
+"същия диск. Не го пипайте, докато преместването не завърши."
+msgstr[1] ""
+"В нея има {count} файла ({size}): те се преместват в шифрованата област на "
+"същия диск. Не ги пипайте, докато преместването не завърши."
 
 msgid "KeePass export complete"
 msgstr "KeePass експортът завърши"
@@ -1594,14 +1640,35 @@ msgstr "Светъл"
 msgid "Lock"
 msgstr "Заключване"
 
+msgid "Lock a protected folder"
+msgstr "Заключване на защитена папка"
+
 msgid "Lock after inactivity"
 msgstr "Заключване при неактивност"
+
+msgid "Lock all"
+msgstr "Заключване на всички"
 
 msgid "Lock the vault now (Ctrl+L)"
 msgstr "Заключване на хранилището сега (Ctrl+L)"
 
 msgid "Lock when the screen locks or the computer sleeps"
 msgstr "Заключване при заключване на екрана или заспиване на компютъра"
+
+msgid "Lock with Ashy Pass"
+msgstr "Заключване с Ashy Pass"
+
+msgid "Locked"
+msgstr "Заключена"
+
+msgid "Locked folder - open it with Ashy Pass.txt"
+msgstr "Заключена папка - отворете я с Ashy Pass.txt"
+
+msgid "Locked · opens with Ashy Pass"
+msgstr "Заключена · отваря се с Ashy Pass"
+
+msgid "Locked, nobody can read them"
+msgstr "Заключени, никой не може да ги прочете"
 
 msgid "Login name"
 msgstr "Потребителско име"
@@ -1647,9 +1714,6 @@ msgstr "Главно меню"
 msgid "Make a backup"
 msgstr "Направете резервно копие"
 
-msgid "Master Password"
-msgstr "Главна парола"
-
 msgid "Master password"
 msgstr "Главна парола"
 
@@ -1686,6 +1750,9 @@ msgstr "Съвременен генератор на пароли и крипт�
 msgid "Monochrome"
 msgstr "Монохромна"
 
+msgid "More"
+msgstr "Още"
+
 msgid "More actions"
 msgstr "Още действия"
 
@@ -1698,11 +1765,24 @@ msgstr "Преместване в Изтрити"
 msgid "Moved to Deleted items"
 msgstr "Преместено в „Изтрити елементи“"
 
+#, rust-format
+msgid "Moving files: {done} of {total}"
+msgid_plural "Moving files: {done} of {total}"
+msgstr[0] "Преместване на файлове: {done} от {total}"
+msgstr[1] "Преместване на файлове: {done} от {total}"
+
 msgid "My passwords"
 msgstr "Моите пароли"
 
 msgid "Name"
 msgstr "Име"
+
+msgid ""
+"Names and contents are encrypted, in a hidden folder next to the protected "
+"one. Copying it to a backup or a cloud keeps it encrypted."
+msgstr ""
+"Имената и съдържанието са шифровани в скрита папка до защитената. Ако я "
+"копирате в резервно копие или в облака, тя остава шифрована."
 
 msgid "Names, accounts and sites were searched."
 msgstr "Търсено е в имена, акаунти и сайтове."
@@ -1795,6 +1875,9 @@ msgstr "Няма дублирани елементи"
 msgid "No external drives detected"
 msgstr "Няма открити външни устройства"
 
+msgid "No extra password"
+msgstr "Без допълнителна парола"
+
 msgid "No file chosen"
 msgstr "Не е избран файл"
 
@@ -1815,6 +1898,9 @@ msgstr "Няма намерени пароли за"
 
 msgid "No previous passwords"
 msgstr "Няма предишни пароли"
+
+msgid "No protected folders"
+msgstr "Няма защитени папки"
 
 msgid "No security key or recovery phrase changes can be made in this version."
 msgstr ""
@@ -1931,6 +2017,15 @@ msgid "On"
 msgstr "Включено"
 
 msgid ""
+"On an SSD, traces of the original files can stay on the disk until they are "
+"overwritten. For real secrets, protect an empty folder and put the files in "
+"afterwards."
+msgstr ""
+"На SSD следи от оригиналните файлове може да останат на диска, докато не "
+"бъдат презаписани. За наистина поверителни данни защитете празна папка и "
+"едва след това поставете файловете в нея."
+
+msgid ""
 "On the site you want to protect, open the two-step verification settings and "
 "choose an authenticator app. Read the QR code it shows, or copy the setup "
 "key (the letters and numbers shown under the QR code, often behind “Can't "
@@ -1976,11 +2071,22 @@ msgstr ""
 "Мениджърите на историята на клипборда може да пазят копия, които Ashy Pass "
 "не може да премахне."
 
+msgid ""
+"Only folders protected by Ashy Pass open and lock with it. Right-click it "
+"and choose Protect with Ashy Pass to protect it."
+msgstr ""
+"С Ashy Pass се отварят и заключват само папките, защитени от него. За да "
+"защитите тази папка, щракнете с десния бутон върху нея и изберете „Защита с "
+"Ashy Pass“."
+
 msgid "Only needed when a site has specific rules"
 msgstr "Нужно е само ако сайтът има специални правила"
 
 msgid "Only when some entries come from Nextcloud Passwords and others do not"
 msgstr "Само когато част от записите идват от Nextcloud Passwords, а други не"
+
+msgid "Open"
+msgstr "Отваряне"
 
 msgid "Open Dropbox"
 msgstr "Отвори Dropbox"
@@ -1991,6 +2097,9 @@ msgstr ""
 
 msgid "Open a password and mark the star to find it faster."
 msgstr "Отворете парола и отбележете звездата, за да я намирате по-бързо."
+
+msgid "Open a protected folder"
+msgstr "Отваряне на защитена папка"
 
 msgid "Open automatically at login"
 msgstr "Автоматично отваряне при влизане"
@@ -2007,6 +2116,9 @@ msgstr "Отваряне на изображение…"
 msgid "Open in the store"
 msgstr "Отвори в магазина"
 
+msgid "Open or lock it from this page or from the file manager."
+msgstr "Отваряйте я и я заключвайте от тази страница или от файловия мениджър."
+
 msgid "Open the encrypted volume"
 msgstr "Отваряне на шифрования том"
 
@@ -2015,6 +2127,12 @@ msgstr "Отваряне на уебсайта"
 
 msgid "Open website"
 msgstr "Отваряне на уебсайта"
+
+msgid "Open when Ashy Pass unlocks"
+msgstr "Отваряне при отключване на Ashy Pass"
+
+msgid "Open with Ashy Pass"
+msgstr "Отваряне с Ashy Pass"
 
 msgid "Open your browser once, then connect"
 msgstr "Отворете браузъра веднъж, след това свържете"
@@ -2122,9 +2240,6 @@ msgstr "Парола на копието"
 msgid "Password of the backup file"
 msgstr "Парола на файла на копието"
 
-msgid "Password too short"
-msgstr "Паролата е твърде кратка"
-
 msgid "Password-protected .kdbx database"
 msgstr "База данни .kdbx, защитена с парола"
 
@@ -2187,11 +2302,30 @@ msgstr "Подготовка…"
 msgid "Previous passwords kept by Ashy Pass when this one was changed."
 msgstr "Предишни пароли, запазени от Ashy Pass при смяната на тази."
 
+msgid "Protect"
+msgstr "Защита"
+
+msgid "Protect a folder"
+msgstr "Защита на папка"
+
+msgid "Protect a folder…"
+msgstr "Защита на папка…"
+
+msgid "Protect with Ashy Pass"
+msgstr "Защита с Ashy Pass"
+
+#, rust-format
+msgid "Protect “{name}”?"
+msgstr "Да се защити ли папката „{name}“?"
+
 msgid "Protected by a password you choose"
 msgstr "Защитено с избрана от вас парола"
 
 msgid "Protected by a password. Opens in KeePass, KeePassXC and other apps"
 msgstr "Защитен с парола. Отваря се в KeePass, KeePassXC и други приложения"
+
+msgid "Protected folders"
+msgstr "Защитени папки"
 
 msgid "Protection"
 msgstr "Защита"
@@ -2228,6 +2362,13 @@ msgstr "Препоръчва се за акаунтите, които пазит
 
 msgid "Reconciled items"
 msgstr "Обединени елементи"
+
+#, rust-format
+msgid "Recovery key of “{name}”"
+msgstr "Ключ за възстановяване на „{name}“"
+
+msgid "Recovery key…"
+msgstr "Ключ за възстановяване…"
 
 msgid "Refresh listing"
 msgstr "Обновяване на списъка"
@@ -2266,11 +2407,21 @@ msgstr "Премахване на папката"
 msgid "Remove from favorites"
 msgstr "Премахване от любими"
 
+msgid "Remove protection"
+msgstr "Премахване на защитата"
+
+msgid "Remove protection…"
+msgstr "Премахване на защитата…"
+
 msgid "Remove table"
 msgstr "Премахване на таблицата"
 
 msgid "Remove the old copy?"
 msgstr "Премахване на старото копие?"
+
+#, rust-format
+msgid "Remove the protection of “{name}”?"
+msgstr "Да се премахне ли защитата на „{name}“?"
 
 msgid "Remove the verification code from"
 msgstr "Премахване на кода за потвърждение от"
@@ -2336,6 +2487,12 @@ msgstr "Възстановяване на копието…"
 
 msgid "Retention"
 msgstr "Задържане"
+
+msgid ""
+"Right-click a folder in Files, Dolphin or Nemo to protect, open or lock it."
+msgstr ""
+"Щракнете с десния бутон върху папка в приложението „Файлове“, Dolphin или "
+"Nemo, за да я защитите, отворите или заключите."
 
 msgid "Rose"
 msgstr "Роза"
@@ -2537,6 +2694,9 @@ msgstr "Показване на икони на сайтове"
 msgid "Show icons beside the codes"
 msgstr "Показване на икони до кодовете"
 
+msgid "Show in file manager"
+msgstr "Показване във файловия мениджър"
+
 msgid "Show only favorites"
 msgstr "Само любимите"
 
@@ -2602,6 +2762,13 @@ msgstr "Стъпка 2 от 3"
 
 msgid "Step 3 of 3"
 msgstr "Стъпка 3 от 3"
+
+msgid "Still open: files in it are in use"
+msgstr "Все още е отворена: файловете в нея се използват"
+
+#, rust-format
+msgid "Still open: in use by {programs}"
+msgstr "Все още е отворена: използва се от {programs}"
 
 msgid "Strength"
 msgstr "Сила"
@@ -2782,6 +2949,9 @@ msgstr "Файлът се презаписва и изтрива. Текущот
 msgid "The folder is empty."
 msgstr "Папката е празна."
 
+msgid "The folder was not protected"
+msgstr "Папката не беше защитена"
+
 msgid ""
 "The image is read on this computer only. A screen capture is deleted right "
 "after reading."
@@ -2930,6 +3100,13 @@ msgstr[0] "{} парола в нея остава в хранилището и �
 msgstr[1] ""
 "{} пароли в нея остават в хранилището и се преместват в „Без папка“."
 
+msgid ""
+"Their files stay encrypted on the disk. They open when you unlock Ashy Pass "
+"and lock with it."
+msgstr ""
+"Файловете им остават шифровани на диска. Папките се отварят, когато "
+"отключите Ashy Pass, и се заключват заедно с него."
+
 msgid "There is no PIN on this computer. Nothing was changed."
 msgstr "На този компютър няма PIN. Нищо не е променено."
 
@@ -3022,6 +3199,15 @@ msgid "This folder is empty"
 msgstr "Тази папка е празна"
 
 msgid ""
+"This folder is protected by Ashy Pass. Its files are encrypted in the hidden "
+"folder next to it. Unlock Ashy Pass, or right-click the folder and choose "
+"Open with Ashy Pass, to see them."
+msgstr ""
+"Тази папка е защитена от Ashy Pass. Файловете ѝ са шифровани в скритата "
+"папка до нея. За да ги видите, отключете Ashy Pass или щракнете с десния "
+"бутон върху папката и изберете „Отваряне с Ashy Pass“."
+
+msgid ""
 "This image could not be opened. Use a PNG, JPEG or WebP picture of up to 20 "
 "MB."
 msgstr ""
@@ -3091,6 +3277,9 @@ msgstr "Кошчето е празно."
 msgid "Trashed entries"
 msgstr "Записи в кошчето"
 
+msgid "Try again"
+msgstr "Повторен опит"
+
 msgid "Turn off"
 msgstr "Изключване"
 
@@ -3152,9 +3341,6 @@ msgstr "Отключване"
 msgid "Unlock Drive"
 msgstr "Отключване на устройство"
 
-msgid "Unlock Vault"
-msgstr "Отключване на хранилището"
-
 msgid "Unlock the vault first"
 msgstr "Първо отключете сейфа"
 
@@ -3183,6 +3369,9 @@ msgstr "Отключете с главната парола на копието.
 
 msgid "Unlock your vault"
 msgstr "Отключете хранилището си"
+
+msgid "Unlocked"
+msgstr "Отключена"
 
 msgid "Unlocked at"
 msgstr "Отключено на"
@@ -3322,9 +3511,6 @@ msgstr ""
 "Хранилището е заключено. Отворените прозорци са затворени, а незапазените "
 "промени — отхвърлени."
 
-msgid "Vault must be unlocked to configure"
-msgstr "Сейфът трябва да бъде отключен за настройка"
-
 msgid "Vendor"
 msgstr "Производител"
 
@@ -3425,6 +3611,16 @@ msgstr "Изтриване на устройството"
 
 msgid "Wiping device"
 msgstr "Изчистване на устройството"
+
+#, rust-format
+msgid ""
+"With this key and the hidden folder “{folder}”, the files open even without "
+"Ashy Pass, using the gocryptfs program. Keep it somewhere safe, away from "
+"this computer."
+msgstr ""
+"С този ключ и скритата папка „{folder}“ файловете могат да се отворят дори "
+"без Ashy Pass, с програмата gocryptfs. Пазете го на сигурно място, далеч от "
+"този компютър."
 
 msgid ""
 "With two-step verification on, pCloud e-mails you about the new sign-in: "
@@ -3530,6 +3726,12 @@ msgid_plural "entries synchronized"
 msgstr[0] "синхронизиран запис"
 msgstr[1] "синхронизирани записа"
 
+msgid "files in the folder are still open in:"
+msgstr "файлове в папката все още са отворени в:"
+
+msgid "files in the folder are still open; close them and try again"
+msgstr "файлове в папката все още са отворени; затворете ги и опитайте отново"
+
 msgid "flash storage"
 msgstr "флаш памет"
 
@@ -3538,6 +3740,9 @@ msgstr "свободно"
 
 msgid "free of"
 msgstr "свободно от"
+
+msgid "gocryptfs is not installed; install the gocryptfs package"
+msgstr "gocryptfs не е инсталиран; инсталирайте пакета gocryptfs"
 
 msgid "high"
 msgstr "висока"
@@ -3622,6 +3827,9 @@ msgstr "дискът е пълен"
 
 msgid "the file or folder does not exist"
 msgstr "файлът или папката не съществува"
+
+msgid "the saved key does not open this folder"
+msgstr "запазеният ключ не отваря тази папка"
 
 msgid "the vault is locked; unlock it and try again"
 msgstr "хранилището е заключено; отключете го и опитайте отново"
@@ -3774,6 +3982,14 @@ msgid "{} word"
 msgid_plural "{} words"
 msgstr[0] "{} дума"
 msgstr[1] "{} думи"
+
+#, rust-format
+msgid "“{name}” is not protected"
+msgstr "Папката „{name}“ не е защитена"
+
+#, rust-format
+msgid "“{name}” is protected already"
+msgstr "Папката „{name}“ вече е защитена"
 
 #, rust-format
 msgid "“{}” is deleted for good. This cannot be undone."

@@ -5,6 +5,7 @@ mod clipboard;
 mod events;
 mod favicons;
 mod folder_sync;
+mod protected_folders;
 mod session;
 mod session_watch;
 mod state;
@@ -14,9 +15,15 @@ use adw::prelude::*;
 use ashypass_core::config::{database_path, ensure_directories, APP_ID, APP_NAME};
 use ashypass_core::db::Vault;
 use gtk::gio;
+use protected_folders::FolderRequest;
 use state::{AppState, SharedState};
 use std::cell::RefCell;
+use std::ops::ControlFlow;
+use std::path::PathBuf;
 use std::rc::Rc;
+
+/// A file-manager request that arrived before the window existed.
+type PendingFolderRequest = Rc<RefCell<Option<(FolderRequest, PathBuf)>>>;
 
 fn main() -> glib::ExitCode {
     configure_graphics_backend();
@@ -47,6 +54,8 @@ fn main() -> glib::ExitCode {
 
     // app actions
     setup_app_actions(&app);
+    let pending_folder: PendingFolderRequest = Rc::default();
+    setup_folder_options(&app, window_holder.clone(), pending_folder.clone());
 
     {
         let state_holder = state_holder.clone();
@@ -96,6 +105,9 @@ fn main() -> glib::ExitCode {
             win.present();
             #[cfg(debug_assertions)]
             run_dev_script(&win);
+            if let Some((request, path)) = pending_folder.borrow_mut().take() {
+                win.folder_request(request, path);
+            }
 
             // Dev-only preview harnesses, enabled by env var. Designed to
             // exercise dialogs that normally require external setup (a
@@ -120,6 +132,9 @@ fn main() -> glib::ExitCode {
         let state_holder = state_holder.clone();
         app.connect_shutdown(move |_| {
             clipboard::clear_on_exit();
+            if let Some(win) = window_holder.borrow().as_ref() {
+                win.lock_folders_now();
+            }
             if let Some(state) = state_holder.borrow().as_ref() {
                 state.vault.borrow_mut().full_lock();
             }
@@ -553,6 +568,78 @@ fn setup_app_actions(app: &adw::Application) {
     let app_cl = app.clone();
     about.connect_activate(move |_, _| show_about(&app_cl));
     app.add_action(&about);
+}
+
+/// `--protect-folder`, `--open-folder` and `--lock-folder FOLDER`, which the
+/// file manager menus run: each becomes the application action of the same
+/// name, carried to the Ashy Pass already running when there is one.
+fn setup_folder_options(
+    app: &adw::Application,
+    window_holder: Rc<RefCell<Option<ui::MainWindow>>>,
+    pending: PendingFolderRequest,
+) {
+    for request in FolderRequest::ALL {
+        let description = match request {
+            FolderRequest::Protect => tr!("Encrypt the files of a folder"),
+            FolderRequest::Open => tr!("Open a protected folder"),
+            FolderRequest::Lock => tr!("Lock a protected folder"),
+        };
+        app.add_main_option(
+            request.action_name(),
+            glib::Char::from(b'\0'),
+            glib::OptionFlags::NONE,
+            glib::OptionArg::Filename,
+            description,
+            Some(tr!("FOLDER")),
+        );
+        let action =
+            gio::SimpleAction::new(request.action_name(), Some(&PathBuf::static_variant_type()));
+        let (window_holder, pending) = (window_holder.clone(), pending.clone());
+        action.connect_activate(move |_, parameter| {
+            let Some(path) = parameter.and_then(|p| p.get::<PathBuf>()) else {
+                return;
+            };
+            match window_holder.borrow().as_ref() {
+                Some(win) => win.folder_request(request, path),
+                None => *pending.borrow_mut() = Some((request, path)),
+            }
+        });
+        app.add_action(&action);
+    }
+    app.connect_handle_local_options(forward_folder_option);
+}
+
+/// Send a folder option to the running Ashy Pass and quit, or, when this is
+/// the first one, keep it for the window this process opens.
+fn forward_folder_option(
+    app: &adw::Application,
+    options: &glib::VariantDict,
+) -> ControlFlow<glib::ExitCode> {
+    let asked = FolderRequest::ALL.into_iter().find_map(|request| {
+        let path = options.lookup::<PathBuf>(request.action_name()).ok()??;
+        Some((request, path))
+    });
+    let Some((request, path)) = asked else {
+        return ControlFlow::Continue(());
+    };
+    // The running instance has another working directory.
+    let path = match std::fs::canonicalize(&path) {
+        Ok(path) => path,
+        Err(error) => {
+            eprintln!("{}: {error}", path.display());
+            return ControlFlow::Break(glib::ExitCode::FAILURE);
+        }
+    };
+    if let Err(error) = app.register(None::<&gio::Cancellable>) {
+        eprintln!("Could not start Ashy Pass: {error}");
+        return ControlFlow::Break(glib::ExitCode::FAILURE);
+    }
+    app.activate_action(request.action_name(), Some(&path.to_variant()));
+    if app.is_remote() {
+        ControlFlow::Break(glib::ExitCode::SUCCESS)
+    } else {
+        ControlFlow::Continue(())
+    }
 }
 
 fn show_about(app: &adw::Application) {

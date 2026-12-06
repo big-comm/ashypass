@@ -1,0 +1,876 @@
+//! Folders whose files gocryptfs keeps encrypted.
+//!
+//! A protected folder `Docs` keeps its encrypted files in the hidden sibling
+//! `.Docs.ashypass`, so they stay on the same disk, in the same backups and
+//! the same cloud folder as `Docs` itself. Opening mounts the decrypted view
+//! on `Docs`; locking unmounts it. The vault keeps the folder's
+//! [`FolderSecrets`]: its random password, a copy of `gocryptfs.conf` put
+//! back when the file is lost, and the master key, the recovery key a person
+//! can use with gocryptfs alone.
+//!
+//! Protecting a folder that already has files moves each file into the
+//! encrypted view and deletes the original only once the copy is on disk, so
+//! an interrupted run loses nothing and the next [`open`] finishes it.
+
+use crate::{Error, Result};
+use rand::RngCore as _;
+use serde::{Deserialize, Serialize};
+use std::ffi::OsString;
+use std::io::Write as _;
+use std::os::unix::fs::{
+    DirBuilderExt as _, MetadataExt as _, OpenOptionsExt as _, PermissionsExt as _,
+};
+use std::path::{Path, PathBuf};
+use std::process::{Command, Stdio};
+use zeroize::{Zeroize, ZeroizeOnDrop, Zeroizing};
+
+/// Suffix of the hidden folder that holds the encrypted files.
+pub const CIPHER_SUFFIX: &str = ".ashypass";
+/// The file gocryptfs writes into an encrypted folder.
+const GOCRYPTFS_CONF: &str = "gocryptfs.conf";
+/// gocryptfs's exit status for a wrong password.
+const EXIT_WRONG_PASSWORD: i32 = 12;
+/// A gocryptfs master key: 32 bytes, written as 64 hex digits.
+const MASTER_KEY_HEX_LEN: usize = 64;
+
+/// The text left in a locked folder, telling what happened to its files.
+pub struct Placeholder<'a> {
+    pub file_name: &'a str,
+    pub text: &'a str,
+}
+
+/// How far protecting or unprotecting a folder got, in files.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Progress {
+    pub done: usize,
+    pub total: usize,
+}
+
+/// What opens one protected folder. gocryptfs mounts with a master key
+/// without checking it, so folders open with `password`, which it checks;
+/// `master_key` is only shown to the person for recovery.
+#[derive(Clone, Serialize, Deserialize, Zeroize, ZeroizeOnDrop)]
+pub struct FolderSecrets {
+    pub password: String,
+    pub master_key: String,
+    /// `gocryptfs.conf` as created.
+    pub conf: String,
+}
+
+/// A folder made ready to protect: its encrypted sibling exists and
+/// `secrets` open it. Save `secrets` before calling [`finish_protecting`],
+/// which starts moving files in.
+pub struct Prepared {
+    pub mount: PathBuf,
+    pub cipher: PathBuf,
+    pub secrets: FolderSecrets,
+}
+
+/// Where the encrypted files of `mount` are kept.
+///
+/// # Errors
+/// `InvalidInput` when `mount` has no parent or no final name.
+pub fn cipher_dir_for(mount: &Path) -> Result<PathBuf> {
+    let (Some(parent), Some(name)) = (mount.parent(), mount.file_name()) else {
+        return Err(Error::InvalidInput(format!(
+            "not a folder that can be protected: {}",
+            mount.display()
+        )));
+    };
+    let mut hidden = OsString::from(".");
+    hidden.push(name);
+    hidden.push(CIPHER_SUFFIX);
+    Ok(parent.join(hidden))
+}
+
+/// gocryptfs, its master key reader and the FUSE unmount tool are installed.
+pub fn tools_available() -> bool {
+    ["gocryptfs", "gocryptfs-xray", "fusermount3"]
+        .iter()
+        .all(|tool| find_in_path(tool).is_some())
+}
+
+fn find_in_path(tool: &str) -> Option<PathBuf> {
+    std::env::split_paths(&std::env::var_os("PATH")?)
+        .map(|dir| dir.join(tool))
+        .find(|path| path.is_file())
+}
+
+/// `mount` shows the decrypted files of a gocryptfs folder now.
+///
+/// # Errors
+/// `Io` when the mount table cannot be read.
+pub fn is_open(mount: &Path) -> Result<bool> {
+    let table = std::fs::read_to_string("/proc/self/mountinfo")?;
+    let open = gocryptfs_mount_points(&table).any(|point| point == mount);
+    Ok(open)
+}
+
+/// Mount points of gocryptfs file systems in a `/proc/self/mountinfo` text.
+fn gocryptfs_mount_points(table: &str) -> impl Iterator<Item = PathBuf> + '_ {
+    table.lines().filter_map(|line| {
+        let (fields, rest) = line.split_once(" - ")?;
+        if rest.split(' ').next()? != "fuse.gocryptfs" {
+            return None;
+        }
+        fields.split(' ').nth(4).map(unescape_mount_field)
+    })
+}
+
+/// The kernel writes space, tab, newline and backslash in mount paths as
+/// three octal digits after a backslash.
+fn unescape_mount_field(field: &str) -> PathBuf {
+    use std::os::unix::ffi::OsStringExt as _;
+    let bytes = field.as_bytes();
+    let mut out = Vec::with_capacity(bytes.len());
+    let mut index = 0;
+    while let Some(&byte) = bytes.get(index) {
+        let octal = bytes
+            .get(index + 1..index + 4)
+            .filter(|_| byte == b'\\')
+            .and_then(|digits| std::str::from_utf8(digits).ok())
+            .and_then(|digits| u8::from_str_radix(digits, 8).ok());
+        if let Some(decoded) = octal {
+            out.push(decoded);
+            index += 4;
+        } else {
+            out.push(byte);
+            index += 1;
+        }
+    }
+    PathBuf::from(OsString::from_vec(out))
+}
+
+/// Create the encrypted sibling of `mount` and its key. Nothing in `mount`
+/// moves yet.
+///
+/// # Errors
+/// `InvalidInput` when `mount` is not a plain folder of its file system or
+/// is protected already; `GocryptfsMissing`; `ToolFailed` or `Io` when
+/// gocryptfs fails.
+pub fn prepare(mount: &Path) -> Result<Prepared> {
+    let mount = mount.canonicalize()?;
+    refuse_unprotectable(&mount)?;
+    let cipher = cipher_dir_for(&mount)?;
+    if cipher.exists() {
+        return Err(Error::InvalidInput(format!(
+            "already protected: {}",
+            mount.display()
+        )));
+    }
+    if !tools_available() {
+        return Err(Error::GocryptfsMissing);
+    }
+    std::fs::DirBuilder::new().mode(0o700).create(&cipher)?;
+    match init_cipher(&mount, &cipher) {
+        Ok(secrets) => Ok(Prepared {
+            mount,
+            cipher,
+            secrets,
+        }),
+        Err(error) => {
+            // Only what this call created: the folder and gocryptfs's two
+            // files, before anything was encrypted into it.
+            let _ = std::fs::remove_dir_all(&cipher);
+            Err(error)
+        }
+    }
+}
+
+impl Prepared {
+    /// Undo [`prepare`] when its secrets could not be saved: nothing was
+    /// encrypted into the hidden folder yet.
+    ///
+    /// # Errors
+    /// `Io` when the hidden folder cannot be removed.
+    pub fn discard(self) -> Result<()> {
+        std::fs::remove_dir_all(&self.cipher)?;
+        Ok(())
+    }
+}
+
+fn init_cipher(mount: &Path, cipher: &Path) -> Result<FolderSecrets> {
+    // Random and long, so scrypt's cost protects nothing and only slows
+    // every opening: its lowest setting.
+    let mut random = Zeroizing::new([0u8; 32]);
+    rand::thread_rng().fill_bytes(random.as_mut());
+    let password = Zeroizing::new(hex::encode(random.as_ref()));
+    run_with_secret(
+        Command::new("gocryptfs")
+            .args(["-init", "-q", "-scryptn", "10", "--"])
+            .arg(cipher),
+        &password,
+    )?;
+    let key = run_with_secret(
+        Command::new("gocryptfs-xray")
+            .arg("-dumpmasterkey")
+            .arg(cipher.join(GOCRYPTFS_CONF)),
+        &password,
+    )?;
+    let master_key = Zeroizing::new(key.trim().to_string());
+    if master_key.len() != MASTER_KEY_HEX_LEN || !master_key.bytes().all(|b| b.is_ascii_hexdigit())
+    {
+        return Err(Error::Other("gocryptfs gave no master key".into()));
+    }
+    let conf = std::fs::read_to_string(cipher.join(GOCRYPTFS_CONF))?;
+    // The decrypted view shows the permissions of the encrypted root.
+    let mode = std::fs::metadata(mount)?.permissions().mode() & 0o7777;
+    std::fs::set_permissions(cipher, std::fs::Permissions::from_mode(mode | 0o700))?;
+    Ok(FolderSecrets {
+        password: password.to_string(),
+        master_key: master_key.to_string(),
+        conf,
+    })
+}
+
+fn refuse_unprotectable(mount: &Path) -> Result<()> {
+    let refuse = |why: &str| Err(Error::InvalidInput(format!("{why}: {}", mount.display())));
+    let meta = std::fs::symlink_metadata(mount)?;
+    if !meta.is_dir() {
+        return refuse("not a folder");
+    }
+    if dirs::home_dir().is_some_and(|home| home == mount) {
+        return refuse("the home folder cannot be protected");
+    }
+    let Some(parent) = mount.parent() else {
+        return refuse("the root folder cannot be protected");
+    };
+    if std::fs::metadata(parent)?.dev() != meta.dev() {
+        return refuse("a mounted drive cannot be protected as a folder");
+    }
+    if is_open(mount)? {
+        return refuse("already protected");
+    }
+    Ok(())
+}
+
+/// Move the files of `prepared.mount` into its encrypted sibling, leave
+/// `placeholder` in the locked folder and open it. Call it again after an
+/// interruption: files already moved stay where they are.
+///
+/// # Errors
+/// As [`open`].
+pub fn finish_protecting(
+    prepared: &Prepared,
+    placeholder: &Placeholder<'_>,
+    progress: &mut dyn FnMut(Progress),
+) -> Result<()> {
+    open(
+        &prepared.cipher,
+        &prepared.mount,
+        &prepared.secrets,
+        placeholder,
+        progress,
+    )
+}
+
+/// Show the decrypted files of `cipher` on `mount`. Files left in the
+/// locked `mount`, by an interrupted protection, are moved in first.
+///
+/// # Errors
+/// `WrongFolderKey` when `secrets` do not open `cipher`;
+/// `GocryptfsMissing`; `InvalidInput` when the encrypted files are gone or
+/// a file cannot be encrypted; `ToolFailed`; `Io` when a file cannot be
+/// moved.
+pub fn open(
+    cipher: &Path,
+    mount: &Path,
+    secrets: &FolderSecrets,
+    placeholder: &Placeholder<'_>,
+    progress: &mut dyn FnMut(Progress),
+) -> Result<()> {
+    if is_open(mount)? {
+        return Ok(());
+    }
+    if !cipher.is_dir() {
+        return Err(Error::InvalidInput(format!(
+            "the encrypted files are missing: {}",
+            cipher.display()
+        )));
+    }
+    if !tools_available() {
+        return Err(Error::GocryptfsMissing);
+    }
+    restore_conf(cipher, secrets)?;
+    std::fs::create_dir_all(mount)?;
+    // fusermount3 mounts only on a folder the user can write to.
+    set_writable(mount, true)?;
+    let result = encrypt_leftovers(cipher, mount, secrets, placeholder, progress)
+        .and_then(|()| mount_with_password(cipher, mount, &secrets.password));
+    if result.is_err() {
+        set_writable(mount, false)?;
+    }
+    result
+}
+
+/// Put back a lost `gocryptfs.conf` from the vault's copy.
+fn restore_conf(cipher: &Path, secrets: &FolderSecrets) -> Result<()> {
+    let path = cipher.join(GOCRYPTFS_CONF);
+    if path.exists() {
+        return Ok(());
+    }
+    let mut file = std::fs::OpenOptions::new()
+        .write(true)
+        .create_new(true)
+        .mode(0o400)
+        .open(&path)?;
+    file.write_all(secrets.conf.as_bytes())?;
+    file.sync_all()?;
+    Ok(())
+}
+
+fn mount_with_password(cipher: &Path, mount: &Path, password: &str) -> Result<()> {
+    // `-nonempty`: the locked folder keeps its placeholder, which the
+    // decrypted view hides.
+    let result = run_with_secret(
+        Command::new("gocryptfs")
+            .args(["-q", "-nonempty", "--"])
+            .arg(cipher)
+            .arg(mount),
+        password,
+    );
+    match result {
+        Err(Error::ToolFailed {
+            status: Some(EXIT_WRONG_PASSWORD),
+            ..
+        }) => Err(Error::WrongFolderKey),
+        other => other.map(drop),
+    }
+}
+
+/// Moves what an interrupted protection left in the locked `mount` into
+/// `cipher` through a temporary mount, and writes the placeholder.
+fn encrypt_leftovers(
+    cipher: &Path,
+    mount: &Path,
+    secrets: &FolderSecrets,
+    placeholder: &Placeholder<'_>,
+    progress: &mut dyn FnMut(Progress),
+) -> Result<()> {
+    let placeholder_path = mount.join(placeholder.file_name);
+    let mut leftovers = false;
+    for entry in std::fs::read_dir(mount)? {
+        if entry?.path() != placeholder_path {
+            leftovers = true;
+            break;
+        }
+    }
+    if leftovers {
+        let staging = Staging::mount(cipher, &secrets.password)?;
+        move_tree(mount, &staging.path, &[&placeholder_path], progress)?;
+        staging.unmount()?;
+    }
+    std::fs::write(&placeholder_path, placeholder.text)?;
+    Ok(())
+}
+
+fn set_writable(dir: &Path, writable: bool) -> Result<()> {
+    let mode = std::fs::metadata(dir)?.permissions().mode();
+    let mode = if writable {
+        mode | 0o200
+    } else {
+        mode & !0o222
+    };
+    std::fs::set_permissions(dir, std::fs::Permissions::from_mode(mode))?;
+    Ok(())
+}
+
+/// Hide the decrypted files of `mount`. The locked folder is read-only, so
+/// nothing new lands there unencrypted.
+///
+/// # Errors
+/// `FolderInUse` with the programs holding files open in it; `ToolFailed`,
+/// `Io`.
+pub fn lock(mount: &Path) -> Result<()> {
+    if !is_open(mount)? {
+        return Ok(());
+    }
+    match run(Command::new("fusermount3").args(["-u", "--"]).arg(mount)) {
+        Err(Error::ToolFailed { .. }) if is_open(mount)? => Err(Error::FolderInUse {
+            programs: programs_using(mount),
+        }),
+        Err(error) => Err(error),
+        Ok(_) => set_writable(mount, false),
+    }
+}
+
+/// Names of the processes with a file or their working folder inside
+/// `mount`, sorted, each once. Processes of other users are not readable
+/// and cannot hold a user's FUSE mount anyway.
+fn programs_using(mount: &Path) -> Vec<String> {
+    let mut names = std::collections::BTreeSet::new();
+    let Ok(processes) = std::fs::read_dir("/proc") else {
+        return Vec::new();
+    };
+    for process in processes.flatten() {
+        let dir = process.path();
+        let fds = std::fs::read_dir(dir.join("fd"))
+            .into_iter()
+            .flatten()
+            .flatten();
+        let holds = fds
+            .map(|fd| fd.path())
+            .chain([dir.join("cwd")])
+            .filter_map(|link| std::fs::read_link(link).ok())
+            .any(|target| target.starts_with(mount));
+        if !holds {
+            continue;
+        }
+        if let Ok(comm) = std::fs::read_to_string(dir.join("comm")) {
+            names.insert(comm.trim().to_string());
+        }
+    }
+    names.into_iter().collect()
+}
+
+/// Bring the files of `cipher` back into `mount` unencrypted and delete
+/// `cipher`. The folder is locked first.
+///
+/// # Errors
+/// `FolderInUse` when it cannot be locked; `Io` when a file cannot be
+/// moved, in which case `cipher` keeps every file not moved yet.
+pub fn remove_protection(
+    cipher: &Path,
+    mount: &Path,
+    secrets: &FolderSecrets,
+    placeholder: &Placeholder<'_>,
+    progress: &mut dyn FnMut(Progress),
+) -> Result<()> {
+    lock(mount)?;
+    set_writable(mount, true)?;
+    match std::fs::remove_file(mount.join(placeholder.file_name)) {
+        Err(error) if error.kind() != std::io::ErrorKind::NotFound => return Err(error.into()),
+        _ => {}
+    }
+    restore_conf(cipher, secrets)?;
+    let staging = Staging::mount(cipher, &secrets.password)?;
+    move_tree(&staging.path, mount, &[], progress)?;
+    let emptied = std::fs::read_dir(&staging.path)?.next().is_none();
+    staging.unmount()?;
+    if !emptied {
+        return Err(Error::Other(format!(
+            "files are still in {}",
+            cipher.display()
+        )));
+    }
+    std::fs::remove_dir_all(cipher)?;
+    Ok(())
+}
+
+/// A temporary mount of an encrypted folder, to move files in or out while
+/// the folder itself stays locked.
+struct Staging {
+    path: PathBuf,
+    mounted: bool,
+}
+
+impl Staging {
+    fn mount(cipher: &Path, password: &str) -> Result<Self> {
+        let base = dirs::runtime_dir().unwrap_or_else(std::env::temp_dir);
+        let mut random = [0u8; 8];
+        rand::thread_rng().fill_bytes(&mut random);
+        let path = base.join(format!(
+            "ashypass-staging-{}-{}",
+            std::process::id(),
+            hex::encode(random)
+        ));
+        std::fs::DirBuilder::new().mode(0o700).create(&path)?;
+        let mut staging = Self {
+            path,
+            mounted: false,
+        };
+        mount_with_password(cipher, &staging.path, password)?;
+        staging.mounted = true;
+        Ok(staging)
+    }
+
+    fn unmount(mut self) -> Result<()> {
+        run(Command::new("fusermount3")
+            .args(["-u", "--"])
+            .arg(&self.path))?;
+        self.mounted = false;
+        Ok(())
+    }
+}
+
+impl Drop for Staging {
+    fn drop(&mut self) {
+        if self.mounted {
+            // An error path: detach lazily so no copy holds the mount.
+            let _ = Command::new("fusermount3")
+                .args(["-u", "-z", "--"])
+                .arg(&self.path)
+                .status();
+        }
+        let _ = std::fs::remove_dir(&self.path);
+    }
+}
+
+/// How many files `folder` holds and their size in bytes, for the person to
+/// see before protecting it.
+///
+/// # Errors
+/// `Io`; `InvalidInput` for a special file that cannot be encrypted.
+pub fn measure(folder: &Path) -> Result<(usize, u64)> {
+    let mut entries = Vec::new();
+    collect_entries(folder, &[], &mut entries)?;
+    let files = entries.iter().filter(|e| !e.is_dir);
+    Ok((files.clone().count(), files.map(|e| e.meta.len()).sum()))
+}
+
+/// Move everything under `from` into `to`, except `skip`. Each file is
+/// copied and flushed to disk before its original is removed, so an
+/// interruption leaves every file in one of the two folders.
+fn move_tree(
+    from: &Path,
+    to: &Path,
+    skip: &[&Path],
+    progress: &mut dyn FnMut(Progress),
+) -> Result<()> {
+    let mut entries = Vec::new();
+    collect_entries(from, skip, &mut entries)?;
+    let total = entries.iter().filter(|e| !e.is_dir).count();
+    let mut done = 0;
+    progress(Progress { done, total });
+    for entry in &entries {
+        let relative = entry
+            .path
+            .strip_prefix(from)
+            .map_err(|_| Error::Other(format!("outside the folder: {}", entry.path.display())))?;
+        let target = to.join(relative);
+        if entry.is_dir {
+            match std::fs::create_dir(&target) {
+                Err(error) if error.kind() != std::io::ErrorKind::AlreadyExists => {
+                    return Err(error.into());
+                }
+                _ => {}
+            }
+            std::fs::set_permissions(&target, entry.meta.permissions())?;
+            continue;
+        }
+        if entry.meta.file_type().is_symlink() {
+            let link = std::fs::read_link(&entry.path)?;
+            match std::fs::remove_file(&target) {
+                Err(error) if error.kind() != std::io::ErrorKind::NotFound => {
+                    return Err(error.into());
+                }
+                _ => {}
+            }
+            std::os::unix::fs::symlink(link, &target)?;
+        } else {
+            copy_durably(&entry.path, &target, &entry.meta)?;
+        }
+        std::fs::remove_file(&entry.path)?;
+        done += 1;
+        progress(Progress { done, total });
+    }
+    // Deepest first, so each folder is empty when its turn comes.
+    for entry in entries.iter().rev().filter(|e| e.is_dir) {
+        std::fs::remove_dir(&entry.path)?;
+    }
+    Ok(())
+}
+
+struct TreeEntry {
+    path: PathBuf,
+    meta: std::fs::Metadata,
+    is_dir: bool,
+}
+
+/// Every entry under `dir`, parents before their children. Device files,
+/// sockets and pipes are refused: they cannot be stored encrypted.
+fn collect_entries(dir: &Path, skip: &[&Path], out: &mut Vec<TreeEntry>) -> Result<()> {
+    for entry in std::fs::read_dir(dir)? {
+        let path = entry?.path();
+        if skip.contains(&path.as_path()) {
+            continue;
+        }
+        let meta = std::fs::symlink_metadata(&path)?;
+        let kind = meta.file_type();
+        if kind.is_dir() {
+            out.push(TreeEntry {
+                path: path.clone(),
+                meta,
+                is_dir: true,
+            });
+            collect_entries(&path, &[], out)?;
+        } else if kind.is_file() || kind.is_symlink() {
+            out.push(TreeEntry {
+                path,
+                meta,
+                is_dir: false,
+            });
+        } else {
+            return Err(Error::InvalidInput(format!(
+                "a special file cannot be encrypted: {}",
+                path.display()
+            )));
+        }
+    }
+    Ok(())
+}
+
+fn copy_durably(from: &Path, to: &Path, meta: &std::fs::Metadata) -> Result<()> {
+    let mut source = std::fs::File::open(from)?;
+    let mut target = std::fs::File::create(to)?;
+    std::io::copy(&mut source, &mut target)?;
+    target.set_permissions(meta.permissions())?;
+    target.set_times(
+        std::fs::FileTimes::new()
+            .set_accessed(meta.accessed()?)
+            .set_modified(meta.modified()?),
+    )?;
+    // The original is deleted next: the copy must survive a power cut.
+    target.sync_all()?;
+    if let Some(parent) = to.parent() {
+        std::fs::File::open(parent)?.sync_all()?;
+    }
+    Ok(())
+}
+
+/// Run `command` with `secret` and a newline on its stdin; its stdout.
+fn run_with_secret(command: &mut Command, secret: &str) -> Result<String> {
+    let mut child = command
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()
+        .map_err(spawn_error)?;
+    if let Some(mut stdin) = child.stdin.take() {
+        let mut line = Zeroizing::new(secret.as_bytes().to_vec());
+        line.push(b'\n');
+        stdin.write_all(&line)?;
+    }
+    finish(child, command)
+}
+
+fn run(command: &mut Command) -> Result<String> {
+    let child = command
+        .stdin(Stdio::null())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()
+        .map_err(spawn_error)?;
+    finish(child, command)
+}
+
+fn spawn_error(error: std::io::Error) -> Error {
+    if error.kind() == std::io::ErrorKind::NotFound {
+        Error::GocryptfsMissing
+    } else {
+        error.into()
+    }
+}
+
+fn finish(child: std::process::Child, command: &Command) -> Result<String> {
+    let output = child.wait_with_output()?;
+    if output.status.success() {
+        return Ok(String::from_utf8_lossy(&output.stdout).into_owned());
+    }
+    Err(Error::ToolFailed {
+        program: command.get_program().to_string_lossy().into_owned(),
+        status: output.status.code(),
+        message: String::from_utf8_lossy(&output.stderr).trim().to_string(),
+    })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn cipher_sits_beside_folder() {
+        assert_eq!(
+            cipher_dir_for(Path::new("/home/a/Docs")).unwrap(),
+            PathBuf::from("/home/a/.Docs.ashypass")
+        );
+        assert!(cipher_dir_for(Path::new("/")).is_err());
+    }
+
+    #[test]
+    fn mount_table_paths_are_unescaped() {
+        let table = "\
+558 54 0:112 / /home/a/My\\040Docs rw,nosuid - fuse.gocryptfs /home/a/.My\\040Docs.ashypass rw
+559 54 0:113 / /home/a/Other rw - fuse.sshfs host: rw
+";
+        let points: Vec<_> = gocryptfs_mount_points(table).collect();
+        assert_eq!(points, vec![PathBuf::from("/home/a/My Docs")]);
+    }
+
+    #[test]
+    fn move_keeps_links_and_times() {
+        let dir = tempfile::tempdir().unwrap();
+        let from = dir.path().join("from");
+        let to = dir.path().join("to");
+        std::fs::create_dir_all(from.join("sub/deep")).unwrap();
+        std::fs::create_dir(&to).unwrap();
+        std::fs::write(from.join("a.txt"), "alpha").unwrap();
+        std::fs::write(from.join("sub/deep/b.txt"), "beta").unwrap();
+        std::fs::write(from.join("keep.txt"), "stays").unwrap();
+        std::os::unix::fs::symlink("a.txt", from.join("link")).unwrap();
+        let old = std::time::SystemTime::UNIX_EPOCH + std::time::Duration::from_secs(1_000_000);
+        std::fs::File::options()
+            .write(true)
+            .open(from.join("a.txt"))
+            .unwrap()
+            .set_modified(old)
+            .unwrap();
+
+        let mut seen = Vec::new();
+        let keep = from.join("keep.txt");
+        move_tree(&from, &to, &[&keep], &mut |p| seen.push(p)).unwrap();
+
+        assert_eq!(std::fs::read_to_string(to.join("a.txt")).unwrap(), "alpha");
+        assert_eq!(
+            std::fs::read_to_string(to.join("sub/deep/b.txt")).unwrap(),
+            "beta"
+        );
+        assert_eq!(
+            std::fs::read_link(to.join("link")).unwrap(),
+            Path::new("a.txt")
+        );
+        assert_eq!(
+            std::fs::metadata(to.join("a.txt"))
+                .unwrap()
+                .modified()
+                .unwrap(),
+            old
+        );
+        assert!(!to.join("keep.txt").exists());
+        let left: Vec<_> = std::fs::read_dir(&from)
+            .unwrap()
+            .flatten()
+            .map(|e| e.path())
+            .collect();
+        assert_eq!(left, vec![keep]);
+        assert_eq!(seen.last(), Some(&Progress { done: 3, total: 3 }));
+    }
+
+    #[test]
+    fn measure_counts_files() {
+        let dir = tempfile::tempdir().unwrap();
+        std::fs::create_dir(dir.path().join("sub")).unwrap();
+        std::fs::write(dir.path().join("a"), "12345").unwrap();
+        std::fs::write(dir.path().join("sub/b"), "123").unwrap();
+        assert_eq!(measure(dir.path()).unwrap(), (2, 8));
+    }
+
+    #[test]
+    fn special_files_refused_first() {
+        let dir = tempfile::tempdir().unwrap();
+        let from = dir.path().join("from");
+        let to = dir.path().join("to");
+        std::fs::create_dir_all(&from).unwrap();
+        std::fs::create_dir(&to).unwrap();
+        std::fs::write(from.join("a.txt"), "alpha").unwrap();
+        let socket = std::os::unix::net::UnixListener::bind(from.join("s.sock")).unwrap();
+        assert!(move_tree(&from, &to, &[], &mut |_| {}).is_err());
+        assert!(from.join("a.txt").exists());
+        drop(socket);
+    }
+
+    /// Needs gocryptfs and FUSE: `cargo test -p ashypass-core -- --ignored protect`.
+    #[test]
+    #[ignore = "needs gocryptfs and /dev/fuse"]
+    fn protect_lock_open_and_remove() {
+        let dir = tempfile::tempdir().unwrap();
+        let mount = dir.path().join("Docs");
+        std::fs::create_dir_all(mount.join("sub")).unwrap();
+        std::fs::write(mount.join("secret.txt"), "top secret").unwrap();
+        std::fs::write(mount.join("sub/b.txt"), "beta").unwrap();
+        let placeholder = Placeholder {
+            file_name: "LOCKED.txt",
+            text: "locked",
+        };
+
+        // Discarding a preparation leaves the folder as it was.
+        let discarded = prepare(&mount).unwrap();
+        let cipher = discarded.cipher.clone();
+        discarded.discard().unwrap();
+        assert!(!cipher.exists());
+        assert!(mount.join("secret.txt").is_file());
+
+        let prepared = prepare(&mount).unwrap();
+        let mount = prepared.mount.clone();
+        finish_protecting(&prepared, &placeholder, &mut |_| {}).unwrap();
+        assert!(is_open(&mount).unwrap());
+        assert_eq!(
+            std::fs::read_to_string(mount.join("secret.txt")).unwrap(),
+            "top secret"
+        );
+
+        // A file held open refuses the lock and names the holder.
+        let held = std::fs::File::open(mount.join("secret.txt")).unwrap();
+        match lock(&mount) {
+            Err(Error::FolderInUse { programs }) => assert!(!programs.is_empty()),
+            other => panic!("expected FolderInUse, got {other:?}"),
+        }
+        drop(held);
+
+        lock(&mount).unwrap();
+        let locked: Vec<_> = std::fs::read_dir(&mount)
+            .unwrap()
+            .flatten()
+            .map(|e| e.file_name())
+            .collect();
+        assert_eq!(locked, vec![OsString::from("LOCKED.txt")]);
+        assert!(std::fs::write(mount.join("plain.txt"), "x").is_err());
+
+        // A lost gocryptfs.conf comes back from the vault's copy.
+        std::fs::remove_file(prepared.cipher.join(GOCRYPTFS_CONF)).unwrap();
+        open(
+            &prepared.cipher,
+            &mount,
+            &prepared.secrets,
+            &placeholder,
+            &mut |_| {},
+        )
+        .unwrap();
+        assert_eq!(
+            std::fs::read_to_string(mount.join("sub/b.txt")).unwrap(),
+            "beta"
+        );
+        lock(&mount).unwrap();
+
+        let mut wrong = prepared.secrets.clone();
+        wrong.password = "0".repeat(64);
+        assert!(matches!(
+            open(&prepared.cipher, &mount, &wrong, &placeholder, &mut |_| {}),
+            Err(Error::WrongFolderKey)
+        ));
+        assert!(!is_open(&mount).unwrap());
+
+        // The recovery key opens the files with gocryptfs alone.
+        let recovered = dir.path().join("recovered");
+        std::fs::create_dir(&recovered).unwrap();
+        run_with_secret(
+            Command::new("gocryptfs")
+                .args(["-q", "-masterkey=stdin", "--"])
+                .arg(&prepared.cipher)
+                .arg(&recovered),
+            &prepared.secrets.master_key,
+        )
+        .unwrap();
+        let read = std::fs::read_to_string(recovered.join("secret.txt"));
+        run(Command::new("fusermount3")
+            .args(["-u", "--"])
+            .arg(&recovered))
+        .unwrap();
+        assert_eq!(read.unwrap(), "top secret");
+
+        remove_protection(
+            &prepared.cipher,
+            &mount,
+            &prepared.secrets,
+            &placeholder,
+            &mut |_| {},
+        )
+        .unwrap();
+        assert!(!prepared.cipher.exists());
+        assert_eq!(
+            std::fs::read_to_string(mount.join("secret.txt")).unwrap(),
+            "top secret"
+        );
+        assert!(!mount.join("LOCKED.txt").exists());
+    }
+}

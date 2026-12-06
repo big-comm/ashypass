@@ -11,6 +11,7 @@ pub mod import_flow;
 pub mod notes;
 pub mod password_colors;
 pub mod preview;
+pub mod protected_folders_view;
 pub mod qr_scan;
 pub mod settings_dialog;
 pub mod totp_view;

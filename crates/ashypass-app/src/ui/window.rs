@@ -15,12 +15,14 @@
 //! Width breakpoints collapse the list/details split first and then the
 //! sidebar, so the window stays usable from phone-like widths up.
 
+use crate::protected_folders::{FolderRequest, ProtectedFolders};
 use crate::session::SessionManager;
 use crate::state::SharedState;
 use crate::tr;
 use crate::trn;
 use crate::ui::backups_view::BackupsView;
 use crate::ui::first_steps::{self, FirstStepsCard, Progress, Step};
+use crate::ui::protected_folders_view::ProtectedFoldersView;
 use crate::ui::unlock_view::UnlockView;
 use crate::ui::vault_view::EntryShortcut;
 use crate::ui::widgets::Chrome;
@@ -31,6 +33,7 @@ use crate::ui::{
 use adw::prelude::*;
 use gtk::{gio, glib};
 use std::cell::{Cell, RefCell};
+use std::path::PathBuf;
 use std::rc::Rc;
 use zeroize::Zeroizing;
 
@@ -47,6 +50,7 @@ const WINDOW_CSS_CLASS: &str = "ashypass";
 const NAV: &[(&str, &str)] = &[
     ("vault", "dialog-password-symbolic"),
     ("totp", "security-high-symbolic"),
+    ("folders", "changes-prevent-symbolic"),
     ("generator", "list-add-symbolic"),
     ("backups", "document-save-symbolic"),
     ("settings", "emblem-system-symbolic"),
@@ -56,6 +60,7 @@ fn nav_label(name: &str) -> &'static str {
     match name {
         "vault" => tr!("My passwords"),
         "totp" => tr!("Verification codes"),
+        "folders" => tr!("Protected folders"),
         "generator" => tr!("Password generator"),
         "backups" => tr!("Backups"),
         "settings" => tr!("Settings"),
@@ -65,7 +70,7 @@ fn nav_label(name: &str) -> &'static str {
 }
 
 fn requires_vault(page: &str) -> bool {
-    matches!(page, "vault" | "totp" | "backups")
+    matches!(page, "vault" | "totp" | "folders" | "backups")
 }
 
 pub struct MainWindow {
@@ -90,11 +95,15 @@ struct MainWindowInner {
     /// A password created on the generator page while the vault was locked,
     /// waiting for the unlock to open the entry form.
     pending_password: RefCell<Option<Zeroizing<String>>>,
+    /// A file-manager request that needs the vault, waiting for the unlock.
+    pending_folder: RefCell<Option<(FolderRequest, PathBuf)>>,
     banner_timer: RefCell<Option<glib::SourceId>>,
     unlock_view: Rc<UnlockView>,
     vault_view: Rc<VaultView>,
     totp_view: Rc<TotpView>,
     generator_view: GeneratorView,
+    protected_folders: Rc<ProtectedFolders>,
+    folders_view: ProtectedFoldersView,
     backups_view: Rc<BackupsView>,
     first_steps: FirstStepsCard,
     /// "No backup yet", above the list once there is something to lose.
@@ -152,6 +161,9 @@ impl MainWindow {
         let vault_view = VaultView::new(state.clone(), toast_overlay.clone(), &chrome);
         let totp_view = TotpView::new(state.clone(), toast_overlay.clone(), &chrome);
         let generator_view = GeneratorView::new(state.clone(), toast_overlay.clone(), &chrome);
+        let protected_folders = ProtectedFolders::new(state.clone());
+        let folders_view =
+            ProtectedFoldersView::new(state.clone(), protected_folders.clone(), &chrome);
         let backups_view = BackupsView::new(state.clone(), toast_overlay.clone(), &chrome);
         let first_steps = FirstStepsCard::new();
         let backup_banner = adw::Banner::builder()
@@ -178,6 +190,7 @@ impl MainWindow {
             .build();
         pages.add_named(&vault_view.root, Some("vault"));
         pages.add_named(&totp_view.root, Some("totp"));
+        pages.add_named(&folders_view.root, Some("folders"));
         pages.add_named(&generator_view.root, Some("generator"));
         pages.add_named(&backups_view.root, Some("backups"));
         pages.add_named(&drives_page, Some("drives"));
@@ -349,11 +362,14 @@ impl MainWindow {
             pending_page: Cell::new(None),
             pending_settings: Cell::new(None),
             pending_password: RefCell::new(None),
+            pending_folder: RefCell::new(None),
             banner_timer: RefCell::new(None),
             unlock_view: unlock_view.clone(),
             vault_view: vault_view.clone(),
             totp_view: totp_view.clone(),
             generator_view,
+            protected_folders,
+            folders_view,
             backups_view,
             first_steps,
             backup_banner,
@@ -362,6 +378,9 @@ impl MainWindow {
         });
 
         wire(&inner, app);
+        // The vault starts locked, so do its folders: one left open by an
+        // Ashy Pass that did not quit cleanly locks here.
+        inner.protected_folders.on_vault_locked();
 
         // Apply the persisted auto-lock delay.
         {
@@ -384,6 +403,27 @@ impl MainWindow {
 
     pub fn present(&self) {
         self.window.present();
+    }
+
+    /// A request from the file manager menus. Locking needs nothing more;
+    /// protecting and opening wait for the vault to unlock.
+    pub fn folder_request(&self, request: FolderRequest, path: PathBuf) {
+        self.window.present();
+        let inner = &self.inner;
+        if request != FolderRequest::Lock && !inner.unlocked() {
+            *inner.pending_folder.borrow_mut() = Some((request, path));
+            inner.show_page("folders");
+            return;
+        }
+        if inner.unlocked() {
+            inner.show_page("folders");
+        }
+        inner.folders_view.request(request, path);
+    }
+
+    /// Ashy Pass is quitting: lock every protected folder that can be.
+    pub fn lock_folders_now(&self) {
+        self.inner.protected_folders.lock_all_now();
     }
 
     /// Lock from outside the window (screen lock, suspend).
@@ -478,18 +518,6 @@ fn wire(inner: &Rc<MainWindowInner>, app: &adw::Application) {
                 inner.on_unlocked();
             }
         }));
-    }
-    {
-        let weak = Rc::downgrade(inner);
-        let _permanent = inner.state.events.subscribe(move |event| {
-            if matches!(event, crate::events::AppEvent::VaultUnlocked) {
-                if let Some(inner) = weak.upgrade() {
-                    if inner.unlocked() {
-                        inner.on_unlocked();
-                    }
-                }
-            }
-        });
     }
     {
         let weak = Rc::downgrade(inner);
@@ -807,6 +835,9 @@ impl MainWindowInner {
             // Back from making a backup or an import.
             self.refresh_first_steps();
         }
+        if page == "folders" && self.unlocked() {
+            self.folders_view.refresh();
+        }
         if self.split.is_collapsed() {
             self.split.set_show_sidebar(false);
         }
@@ -825,6 +856,7 @@ impl MainWindowInner {
         self.backups_view.on_unlocked();
         self.auto_sync.on_vault_unlocked();
         self.folder_sync.on_vault_unlocked();
+        self.protected_folders.on_vault_unlocked();
         let settings = self.pending_settings.take();
         let target = self.pending_page.take().unwrap_or(self.current.get());
         self.show_page(target);
@@ -839,6 +871,10 @@ impl MainWindowInner {
         if let Some(page) = settings {
             self.open_settings_page(page);
         }
+        if let Some((request, path)) = self.pending_folder.borrow_mut().take() {
+            self.show_page("folders");
+            self.folders_view.request(request, path);
+        }
     }
 
     /// The single lock path for every trigger: sidebar button, Ctrl+L and
@@ -852,6 +888,7 @@ impl MainWindowInner {
         self.vault_view.on_locked();
         self.totp_view.on_locked();
         self.backups_view.on_locked();
+        self.protected_folders.on_vault_locked();
         self.unlock_view.on_locked();
         self.generator_view.panel.regenerate();
         crate::favicons::clear_cache();
@@ -1371,6 +1408,23 @@ impl DevHandle {
             }
             "lock" => inner.lock_now(false),
             "warn" => inner.show_lock_warning(arg.parse().unwrap_or(20)),
+            "protect-folder" => inner
+                .folders_view
+                .request(FolderRequest::Protect, arg.into()),
+            // folder-menu:<action>: an item of the first protected folder's menu.
+            "folder-menu" => {
+                let menu = find_widget(&inner.folders_view.root.clone().upcast(), &|w| {
+                    w.is::<gtk::MenuButton>()
+                });
+                match menu {
+                    Some(menu) => {
+                        if let Err(error) = menu.activate_action(&format!("folder.{arg}"), None) {
+                            eprintln!("dev: {error}");
+                        }
+                    }
+                    None => eprintln!("dev: no protected folder"),
+                }
+            }
             "gen-kind" => inner.generator_view.panel.dev_set_kind(arg),
             "gen-expand" => inner.generator_view.panel.dev_expand(arg != "0"),
             "save-generated" => {

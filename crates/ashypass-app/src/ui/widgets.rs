@@ -52,6 +52,18 @@ impl Chrome {
     }
 }
 
+/// The column a task page stacks its heading and groups in.
+pub fn page_content() -> gtk::Box {
+    gtk::Box::builder()
+        .orientation(gtk::Orientation::Vertical)
+        .spacing(20)
+        .margin_top(12)
+        .margin_bottom(24)
+        .margin_start(18)
+        .margin_end(18)
+        .build()
+}
+
 /// Large page title with an optional one-line explanation underneath, the
 /// way the mockups open each task page.
 pub fn page_heading(title: &str, subtitle: Option<&str>) -> gtk::Box {
@@ -77,6 +89,21 @@ pub fn page_heading(title: &str, subtitle: Option<&str>) -> gtk::Box {
         heading.append(&subtitle_label);
     }
     heading
+}
+
+/// A group of read-only rows that explain a page: icon, title, explanation.
+pub fn explanation_group(title: &str, rows: &[(&str, &str, &str)]) -> adw::PreferencesGroup {
+    let group = adw::PreferencesGroup::builder().title(title).build();
+    for (icon, title, subtitle) in rows {
+        let row = adw::ActionRow::builder()
+            .title(*title)
+            .subtitle(*subtitle)
+            .use_markup(false)
+            .build();
+        row.add_prefix(&gtk::Image::from_icon_name(icon));
+        group.add(&row);
+    }
+    group
 }
 
 /// Buttons side by side that wrap onto a new line when the window is too

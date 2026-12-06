@@ -50,6 +50,26 @@ pub enum Error {
     )]
     MassDelete { count: usize, mapped: usize },
 
+    /// Protected folders need gocryptfs, gocryptfs-xray and fusermount3.
+    #[error("gocryptfs is not installed")]
+    GocryptfsMissing,
+
+    /// The key does not open this protected folder.
+    #[error("the key does not open this protected folder")]
+    WrongFolderKey,
+
+    /// A protected folder cannot lock while programs keep files open in it.
+    #[error("the folder is in use by: {}", programs.join(", "))]
+    FolderInUse { programs: Vec<String> },
+
+    /// An external program exited with an error.
+    #[error("{program} failed: {message}")]
+    ToolFailed {
+        program: String,
+        status: Option<i32>,
+        message: String,
+    },
+
     #[error("{0}")]
     Other(String),
 }

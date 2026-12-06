@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ashypass\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-31 15:37-0300\n"
+"POT-Creation-Date: 2026-12-06 17:26-0300\n"
 "PO-Revision-Date: 2026-05-12 19:26\n"
 "Last-Translator: Translation Automator <auto@translator.ai>\n"
 "Language-Team: Estonian <et@li.org>\n"
@@ -171,6 +171,9 @@ msgstr "Luba TRIM krüpteeritud kaardistuse kaudu"
 
 msgid "Allow the browser extension"
 msgstr "Luba brauserilaiendus"
+
+msgid "Also in the file manager"
+msgstr "Ka failihalduris"
 
 msgid ""
 "Another device deleted them from the encrypted sync folder. If that was you, "
@@ -425,6 +428,13 @@ msgid "Choose a backup"
 msgstr "Vali varukoopia"
 
 msgid ""
+"Choose a folder and Ashy Pass encrypts what is in it. It opens when you "
+"unlock the vault and locks with it."
+msgstr ""
+"Vali kaust ja Ashy Pass krüpteerib selle sisu. Kaust avaneb, kui avad "
+"hoidla, ja lukustub koos sellega."
+
+msgid ""
 "Choose a master password. It protects everything you keep in Ashy Pass on "
 "this computer."
 msgstr ""
@@ -574,9 +584,6 @@ msgstr "Kinnita"
 
 msgid "Confirm Device"
 msgstr "Kinnita seade"
-
-msgid "Confirm Password"
-msgstr "Kinnita parool"
 
 msgid "Confirm master password"
 msgstr "Kinnita põhiparool"
@@ -779,9 +786,6 @@ msgstr "Hoidlat ei õnnestunud avada"
 msgid "Create"
 msgstr "Loo"
 
-msgid "Create Master Password"
-msgstr "Loo põhiparool"
-
 msgid "Create backup"
 msgstr "Loo varukoopia"
 
@@ -883,6 +887,10 @@ msgstr "Seade"
 msgid "Device path"
 msgstr "Seadme asukoht"
 
+#, rust-format
+msgid "Did not work: {reason}"
+msgstr "Ei õnnestunud: {reason}"
+
 msgid "Digits"
 msgstr "Numbrid"
 
@@ -918,6 +926,13 @@ msgstr "Ketas lukustatud"
 
 msgid "Duplicate items"
 msgstr "Dubleeritud üksused"
+
+msgid ""
+"Each folder has its own key, kept in your vault. It comes along in vault "
+"backups."
+msgstr ""
+"Igal kaustal on oma võti, mida hoitakse sinu hoidlas. See on kaasas ka "
+"hoidla varukoopiates."
 
 msgid ""
 "Each icon is downloaded from the site itself, which sees your internet "
@@ -961,6 +976,9 @@ msgstr "Krüpti KeePassi eksport"
 
 msgid "Encrypt again"
 msgstr "Krüpti uuesti"
+
+msgid "Encrypt the files of a folder"
+msgstr "Krüpteeri kausta failid"
 
 msgid "Encrypted as"
 msgstr "Krüptitud kujul"
@@ -1130,14 +1148,14 @@ msgstr "FIDO2 pesa lisatud"
 msgid "FIDO2 vault protection unavailable"
 msgstr "Varamu FIDO2-kaitse pole saadaval"
 
+msgid "FOLDER"
+msgstr "KAUST"
+
 msgid "Failed"
 msgstr "Ebaõnnestus"
 
 msgid "Failed to scan drives"
 msgstr "Draivide skannimine ebaõnnestus"
-
-msgid "Failed to unlock vault"
-msgstr "Vaulti avamine ebaõnnestus"
 
 msgid "Favorite"
 msgstr "Lemmik"
@@ -1352,6 +1370,9 @@ msgstr ""
 msgid "History cleared"
 msgstr "Ajalugu tühjendatud"
 
+msgid "How it works"
+msgstr "Kuidas see töötab"
+
 msgid "How the master password becomes the encryption key"
 msgstr "Kuidas põhiparoolist saab krüptimisvõti"
 
@@ -1467,6 +1488,9 @@ msgstr "Sisemine viga: draivi ei kontrollitud"
 msgid "It can be restored from Deleted items."
 msgstr "Selle saab taastada kustutatud üksustest."
 
+msgid "It is empty: what you put in it from now on is encrypted."
+msgstr "See on tühi: kõik, mida sinna nüüdsest paned, krüpteeritakse."
+
 msgid ""
 "It opens the vault on this computer. Nobody can recover it for you — not "
 "even Ashy Pass."
@@ -1480,8 +1504,29 @@ msgstr "Kaldkiri (Ctrl+I)"
 msgid "Items stay here and in the folder; connecting again merges them"
 msgstr "Üksused jäävad siia ja kausta; uuesti ühendamine liidab need"
 
+msgid ""
+"Its files are decrypted back into the folder, readable by any program, and "
+"the hidden encrypted folder is deleted."
+msgstr ""
+"Selle failid dekrüpteeritakse tagasi kausta, kus kõik programmid saavad neid "
+"lugeda, ja peidetud krüptitud kaust kustutatakse."
+
 msgid "Its user, password and other details appear here."
 msgstr "Selle kasutaja, parool ja muud üksikasjad kuvatakse siin."
+
+#, rust-format
+msgid ""
+"Its {count} file ({size}) moves into the encrypted area, on the same disk. "
+"Leave it alone until it finishes."
+msgid_plural ""
+"Its {count} files ({size}) move into the encrypted area, on the same disk. "
+"Leave them alone until it finishes."
+msgstr[0] ""
+"Selle {count} fail ({size}) teisaldatakse samal kettal krüptitud alasse. Ära "
+"seda puutu, kuni toiming lõpeb."
+msgstr[1] ""
+"Selle {count} faili ({size}) teisaldatakse samal kettal krüptitud alasse. "
+"Ära neid puutu, kuni toiming lõpeb."
 
 msgid "KeePass export complete"
 msgstr "KeePass eksportimine lõpetatud"
@@ -1581,14 +1626,35 @@ msgstr "Hele"
 msgid "Lock"
 msgstr "Lukusta"
 
+msgid "Lock a protected folder"
+msgstr "Lukusta kaitstud kaust"
+
 msgid "Lock after inactivity"
 msgstr "Lukusta pärast tegevusetust"
+
+msgid "Lock all"
+msgstr "Lukusta kõik"
 
 msgid "Lock the vault now (Ctrl+L)"
 msgstr "Lukusta hoidla kohe (Ctrl+L)"
 
 msgid "Lock when the screen locks or the computer sleeps"
 msgstr "Lukusta, kui ekraan lukustub või arvuti läheb unerežiimi"
+
+msgid "Lock with Ashy Pass"
+msgstr "Lukusta Ashy Passiga"
+
+msgid "Locked"
+msgstr "Lukus"
+
+msgid "Locked folder - open it with Ashy Pass.txt"
+msgstr "Lukus kaust - ava see Ashy Passiga.txt"
+
+msgid "Locked · opens with Ashy Pass"
+msgstr "Lukus · avaneb Ashy Passiga"
+
+msgid "Locked, nobody can read them"
+msgstr "Lukus, keegi ei saa neid lugeda"
 
 msgid "Login name"
 msgstr "Sisselogimisnimi"
@@ -1634,9 +1700,6 @@ msgstr "Peamenüü"
 msgid "Make a backup"
 msgstr "Tee varukoopia"
 
-msgid "Master Password"
-msgstr "Põhiparool"
-
 msgid "Master password"
 msgstr "Peamine parool"
 
@@ -1673,6 +1736,9 @@ msgstr "Kaasaegne parooligeneraator ja krüpteeritud paroolivaramu"
 msgid "Monochrome"
 msgstr "Ühevärviline"
 
+msgid "More"
+msgstr "Rohkem"
+
 msgid "More actions"
 msgstr "Rohkem toiminguid"
 
@@ -1685,11 +1751,24 @@ msgstr "Teisalda kustutatute hulka"
 msgid "Moved to Deleted items"
 msgstr "Teisaldatud kustutatud üksustesse"
 
+#, rust-format
+msgid "Moving files: {done} of {total}"
+msgid_plural "Moving files: {done} of {total}"
+msgstr[0] "Failide teisaldamine: {done} / {total}"
+msgstr[1] "Failide teisaldamine: {done} / {total}"
+
 msgid "My passwords"
 msgstr "Minu paroolid"
 
 msgid "Name"
 msgstr "Nimi"
+
+msgid ""
+"Names and contents are encrypted, in a hidden folder next to the protected "
+"one. Copying it to a backup or a cloud keeps it encrypted."
+msgstr ""
+"Nimed ja sisu krüpteeritakse peidetud kausta, mis asub kaitstud kausta "
+"kõrval. Kui kopeerid selle varukoopiasse või pilve, jääb see krüptituks."
 
 msgid "Names, accounts and sites were searched."
 msgstr "Otsiti nimedest, kontodest ja saitidest."
@@ -1782,6 +1861,9 @@ msgstr "Dubleeritud üksusi pole"
 msgid "No external drives detected"
 msgstr "Ühtegi välist draivi ei tuvastatud"
 
+msgid "No extra password"
+msgstr "Lisaparooli pole vaja"
+
 msgid "No file chosen"
 msgstr "Faili pole valitud"
 
@@ -1802,6 +1884,9 @@ msgstr "Paroole ei leitud päringule"
 
 msgid "No previous passwords"
 msgstr "Varasemaid paroole pole"
+
+msgid "No protected folders"
+msgstr "Kaitstud kaustu pole"
 
 msgid "No security key or recovery phrase changes can be made in this version."
 msgstr "Selles versioonis ei saa turvavõtit ega taastefraasi muuta."
@@ -1913,6 +1998,15 @@ msgid "On"
 msgstr "Sees"
 
 msgid ""
+"On an SSD, traces of the original files can stay on the disk until they are "
+"overwritten. For real secrets, protect an empty folder and put the files in "
+"afterwards."
+msgstr ""
+"SSD-l võivad algsete failide jäljed kettale jääda, kuni need üle "
+"kirjutatakse. Tõeliste saladuste jaoks kaitse tühi kaust ja pane failid "
+"sinna alles pärast seda."
+
+msgid ""
 "On the site you want to protect, open the two-step verification settings and "
 "choose an authenticator app. Read the QR code it shows, or copy the setup "
 "key (the letters and numbers shown under the QR code, often behind “Can't "
@@ -1957,12 +2051,22 @@ msgstr ""
 "sisu, nii et hiljem teises rakenduses kopeeritud tekst säilib. Lõikelaua "
 "ajaloo haldurid võivad hoida koopiaid, mida Ashy Pass eemaldada ei saa."
 
+msgid ""
+"Only folders protected by Ashy Pass open and lock with it. Right-click it "
+"and choose Protect with Ashy Pass to protect it."
+msgstr ""
+"Ashy Passiga avanevad ja lukustuvad ainult Ashy Passiga kaitstud kaustad. "
+"Selle kaitsmiseks paremklõpsa sellel ja vali „Kaitse Ashy Passiga“."
+
 msgid "Only needed when a site has specific rules"
 msgstr "Vajalik ainult siis, kui saidil on erireeglid"
 
 msgid "Only when some entries come from Nextcloud Passwords and others do not"
 msgstr ""
 "Ainult siis, kui osa kirjeid pärineb Nextcloud Passwordsist ja osa mitte"
+
+msgid "Open"
+msgstr "Ava"
 
 msgid "Open Dropbox"
 msgstr "Ava Dropbox"
@@ -1972,6 +2076,9 @@ msgstr "Ava Dropbox, luba Ashy Pass ja kleebi kuvatav kood"
 
 msgid "Open a password and mark the star to find it faster."
 msgstr "Ava parool ja märgi täht, et see kiiremini leida."
+
+msgid "Open a protected folder"
+msgstr "Ava kaitstud kaust"
 
 msgid "Open automatically at login"
 msgstr "Ava sisselogimisel automaatselt"
@@ -1988,6 +2095,9 @@ msgstr "Ava pilt…"
 msgid "Open in the store"
 msgstr "Ava poes"
 
+msgid "Open or lock it from this page or from the file manager."
+msgstr "Ava või lukusta see sellelt lehelt või failihaldurist."
+
 msgid "Open the encrypted volume"
 msgstr "Ava krüptitud köide"
 
@@ -1996,6 +2106,12 @@ msgstr "Ava veebisait"
 
 msgid "Open website"
 msgstr "Ava veebisait"
+
+msgid "Open when Ashy Pass unlocks"
+msgstr "Ava Ashy Passi avamisel"
+
+msgid "Open with Ashy Pass"
+msgstr "Ava Ashy Passiga"
 
 msgid "Open your browser once, then connect"
 msgstr "Ava brauser korra ja seejärel ühenda"
@@ -2103,9 +2219,6 @@ msgstr "Varukoopia parool"
 msgid "Password of the backup file"
 msgstr "Varukoopiafaili parool"
 
-msgid "Password too short"
-msgstr "Parool on liiga lühike"
-
 msgid "Password-protected .kdbx database"
 msgstr "Parooliga kaitstud .kdbx-andmebaas"
 
@@ -2166,12 +2279,31 @@ msgstr "Ettevalmistus…"
 msgid "Previous passwords kept by Ashy Pass when this one was changed."
 msgstr "Varasemad paroolid, mille Ashy Pass selle muutmisel säilitas."
 
+msgid "Protect"
+msgstr "Kaitse"
+
+msgid "Protect a folder"
+msgstr "Kaitse kausta"
+
+msgid "Protect a folder…"
+msgstr "Kaitse kausta…"
+
+msgid "Protect with Ashy Pass"
+msgstr "Kaitse Ashy Passiga"
+
+#, rust-format
+msgid "Protect “{name}”?"
+msgstr "Kas kaitsta kausta „{name}“?"
+
 msgid "Protected by a password you choose"
 msgstr "Kaitstud sinu valitud parooliga"
 
 msgid "Protected by a password. Opens in KeePass, KeePassXC and other apps"
 msgstr ""
 "Kaitstud parooliga. Avaneb KeePassis, KeePassXC-s ja teistes rakendustes"
+
+msgid "Protected folders"
+msgstr "Kaitstud kaustad"
 
 msgid "Protection"
 msgstr "Kaitse"
@@ -2209,6 +2341,13 @@ msgstr "Soovitatav hoidlas hoitavate kontode jaoks."
 msgid "Reconciled items"
 msgstr "Ühildatud üksused"
 
+#, rust-format
+msgid "Recovery key of “{name}”"
+msgstr "Kausta „{name}“ taastevõti"
+
+msgid "Recovery key…"
+msgstr "Taastevõti…"
+
 msgid "Refresh listing"
 msgstr "Värskenda loendit"
 
@@ -2245,11 +2384,21 @@ msgstr "Eemalda kaust"
 msgid "Remove from favorites"
 msgstr "Eemalda lemmikutest"
 
+msgid "Remove protection"
+msgstr "Eemalda kaitse"
+
+msgid "Remove protection…"
+msgstr "Eemalda kaitse…"
+
 msgid "Remove table"
 msgstr "Eemalda tabel"
 
 msgid "Remove the old copy?"
 msgstr "Kas eemaldada vana koopia?"
+
+#, rust-format
+msgid "Remove the protection of “{name}”?"
+msgstr "Kas eemaldada kausta „{name}“ kaitse?"
 
 msgid "Remove the verification code from"
 msgstr "Eemalda kinnituskood kirjest"
@@ -2315,6 +2464,12 @@ msgstr "Koopia taastamine…"
 
 msgid "Retention"
 msgstr "Säilitamine"
+
+msgid ""
+"Right-click a folder in Files, Dolphin or Nemo to protect, open or lock it."
+msgstr ""
+"Kausta kaitsmiseks, avamiseks või lukustamiseks paremklõpsa sellel "
+"failihalduris Failid, Dolphin või Nemo."
 
 msgid "Rose"
 msgstr "Roos"
@@ -2515,6 +2670,9 @@ msgstr "Kuva faviconid"
 msgid "Show icons beside the codes"
 msgstr "Näita koodide kõrval ikoone"
 
+msgid "Show in file manager"
+msgstr "Näita failihalduris"
+
 msgid "Show only favorites"
 msgstr "Kuva ainult lemmikud"
 
@@ -2580,6 +2738,13 @@ msgstr "Samm 2 / 3"
 
 msgid "Step 3 of 3"
 msgstr "Samm 3 / 3"
+
+msgid "Still open: files in it are in use"
+msgstr "Endiselt avatud: selle faile kasutatakse"
+
+#, rust-format
+msgid "Still open: in use by {programs}"
+msgstr "Endiselt avatud: kasutusel programmides {programs}"
 
 msgid "Strength"
 msgstr "Tugevus"
@@ -2755,6 +2920,9 @@ msgstr ""
 msgid "The folder is empty."
 msgstr "Kaust on tühi."
 
+msgid "The folder was not protected"
+msgstr "Kausta ei kaitstud"
+
 msgid ""
 "The image is read on this computer only. A screen capture is deleted right "
 "after reading."
@@ -2896,6 +3064,13 @@ msgstr[0] "Selles olev {} parool jääb hoidlasse ja liigub jaotisse „Kaustata
 msgstr[1] ""
 "Selles olevad {} parooli jäävad hoidlasse ja liiguvad jaotisse „Kaustata“."
 
+msgid ""
+"Their files stay encrypted on the disk. They open when you unlock Ashy Pass "
+"and lock with it."
+msgstr ""
+"Nende failid jäävad kettal krüptituks. Need avanevad, kui avad Ashy Passi, "
+"ja lukustuvad koos sellega."
+
 msgid "There is no PIN on this computer. Nothing was changed."
 msgstr "Selles arvutis pole PIN-koodi. Midagi ei muudetud."
 
@@ -2987,6 +3162,15 @@ msgid "This folder is empty"
 msgstr "See kaust on tühi"
 
 msgid ""
+"This folder is protected by Ashy Pass. Its files are encrypted in the hidden "
+"folder next to it. Unlock Ashy Pass, or right-click the folder and choose "
+"Open with Ashy Pass, to see them."
+msgstr ""
+"Seda kausta kaitseb Ashy Pass. Selle failid on krüptitud kõrvalasuvas "
+"peidetud kaustas. Nende nägemiseks ava Ashy Pass või paremklõpsa kaustal ja "
+"vali „Ava Ashy Passiga“."
+
+msgid ""
 "This image could not be opened. Use a PNG, JPEG or WebP picture of up to 20 "
 "MB."
 msgstr ""
@@ -3055,6 +3239,9 @@ msgstr "Prügikast on tühi."
 msgid "Trashed entries"
 msgstr "Prügikastis olevad kirjed"
 
+msgid "Try again"
+msgstr "Proovi uuesti"
+
 msgid "Turn off"
 msgstr "Lülita välja"
 
@@ -3115,9 +3302,6 @@ msgstr "Ava"
 msgid "Unlock Drive"
 msgstr "Ava ketas"
 
-msgid "Unlock Vault"
-msgstr "Ava võlv"
-
 msgid "Unlock the vault first"
 msgstr "Ava esmalt varamu"
 
@@ -3143,6 +3327,9 @@ msgstr "Ava koopia põhiparooliga."
 
 msgid "Unlock your vault"
 msgstr "Ava oma hoidla"
+
+msgid "Unlocked"
+msgstr "Avatud"
 
 msgid "Unlocked at"
 msgstr "Avatud kell"
@@ -3278,9 +3465,6 @@ msgid "Vault locked. Open windows were closed; unsaved changes were discarded."
 msgstr ""
 "Hoidla lukustatud. Avatud aknad suleti ja salvestamata muudatused loobuti."
 
-msgid "Vault must be unlocked to configure"
-msgstr "Seadistamiseks peab varamu olema avatud"
-
 msgid "Vendor"
 msgstr "Tootja"
 
@@ -3381,6 +3565,16 @@ msgstr "Puhasta seade"
 
 msgid "Wiping device"
 msgstr "Seadme puhastamine"
+
+#, rust-format
+msgid ""
+"With this key and the hidden folder “{folder}”, the files open even without "
+"Ashy Pass, using the gocryptfs program. Keep it somewhere safe, away from "
+"this computer."
+msgstr ""
+"Selle võtme ja peidetud kausta „{folder}“ abil saab faile avada ka ilma Ashy "
+"Passita, programmiga gocryptfs. Hoia seda turvalises kohas, sellest arvutist "
+"eemal."
 
 msgid ""
 "With two-step verification on, pCloud e-mails you about the new sign-in: "
@@ -3486,6 +3680,12 @@ msgid_plural "entries synchronized"
 msgstr[0] "kirje sünkroonitud"
 msgstr[1] "kirjet sünkroonitud"
 
+msgid "files in the folder are still open in:"
+msgstr "kausta failid on endiselt avatud järgmistes programmides:"
+
+msgid "files in the folder are still open; close them and try again"
+msgstr "kausta failid on endiselt avatud; sulge need ja proovi uuesti"
+
 msgid "flash storage"
 msgstr "välkmälu"
 
@@ -3494,6 +3694,9 @@ msgstr "vaba"
 
 msgid "free of"
 msgstr "vaba"
+
+msgid "gocryptfs is not installed; install the gocryptfs package"
+msgstr "gocryptfs pole paigaldatud; paigalda pakett gocryptfs"
 
 msgid "high"
 msgstr "kõrge"
@@ -3578,6 +3781,9 @@ msgstr "ketas on täis"
 
 msgid "the file or folder does not exist"
 msgstr "faili või kausta pole olemas"
+
+msgid "the saved key does not open this folder"
+msgstr "salvestatud võti ei ava seda kausta"
 
 msgid "the vault is locked; unlock it and try again"
 msgstr "varamu on lukus; ava see ja proovi uuesti"
@@ -3729,6 +3935,14 @@ msgid "{} word"
 msgid_plural "{} words"
 msgstr[0] "{} sõna"
 msgstr[1] "{} sõna"
+
+#, rust-format
+msgid "“{name}” is not protected"
+msgstr "kaust „{name}“ pole kaitstud"
+
+#, rust-format
+msgid "“{name}” is protected already"
+msgstr "kaust „{name}“ on juba kaitstud"
 
 #, rust-format
 msgid "“{}” is deleted for good. This cannot be undone."

@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ashypass\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-31 15:37-0300\n"
+"POT-Creation-Date: 2026-12-06 17:26-0300\n"
 "PO-Revision-Date: 2026-05-12 19:25\n"
 "Last-Translator: Translation Automator <auto@translator.ai>\n"
 "Language-Team: Spanish <es@li.org>\n"
@@ -175,6 +175,9 @@ msgstr "Permitir TRIM a través del mapeo cifrado"
 
 msgid "Allow the browser extension"
 msgstr "Permitir la extensión del navegador"
+
+msgid "Also in the file manager"
+msgstr "También en el gestor de archivos"
 
 msgid ""
 "Another device deleted them from the encrypted sync folder. If that was you, "
@@ -435,6 +438,13 @@ msgid "Choose a backup"
 msgstr "Elegir una copia"
 
 msgid ""
+"Choose a folder and Ashy Pass encrypts what is in it. It opens when you "
+"unlock the vault and locks with it."
+msgstr ""
+"Elige una carpeta y Ashy Pass cifra su contenido. Se abre cuando desbloqueas "
+"la bóveda y se bloquea con ella."
+
+msgid ""
 "Choose a master password. It protects everything you keep in Ashy Pass on "
 "this computer."
 msgstr ""
@@ -585,9 +595,6 @@ msgstr "Confirmar"
 
 msgid "Confirm Device"
 msgstr "Confirmar dispositivo"
-
-msgid "Confirm Password"
-msgstr "Confirmar contraseña"
 
 msgid "Confirm master password"
 msgstr "Confirmar contraseña maestra"
@@ -791,9 +798,6 @@ msgstr "No se pudo desbloquear la bóveda"
 msgid "Create"
 msgstr "Crear"
 
-msgid "Create Master Password"
-msgstr "Crear contraseña maestra"
-
 msgid "Create backup"
 msgstr "Crear copia de seguridad"
 
@@ -897,6 +901,10 @@ msgstr "Dispositivo"
 msgid "Device path"
 msgstr "Ruta del dispositivo"
 
+#, rust-format
+msgid "Did not work: {reason}"
+msgstr "No funcionó: {reason}"
+
 msgid "Digits"
 msgstr "Dígitos"
 
@@ -932,6 +940,13 @@ msgstr "Unidad bloqueada"
 
 msgid "Duplicate items"
 msgstr "Elementos duplicados"
+
+msgid ""
+"Each folder has its own key, kept in your vault. It comes along in vault "
+"backups."
+msgstr ""
+"Cada carpeta tiene su propia clave, guardada en tu bóveda. Se incluye en las "
+"copias de seguridad de la bóveda."
 
 msgid ""
 "Each icon is downloaded from the site itself, which sees your internet "
@@ -975,6 +990,9 @@ msgstr "Cifrar exportación de KeePass"
 
 msgid "Encrypt again"
 msgstr "Cifrar de nuevo"
+
+msgid "Encrypt the files of a folder"
+msgstr "Cifrar los archivos de una carpeta"
 
 msgid "Encrypted as"
 msgstr "Cifrado como"
@@ -1147,14 +1165,14 @@ msgstr "Slot de clave FIDO2 añadido"
 msgid "FIDO2 vault protection unavailable"
 msgstr "Protección FIDO2 de la bóveda no disponible"
 
+msgid "FOLDER"
+msgstr "CARPETA"
+
 msgid "Failed"
 msgstr "Falló"
 
 msgid "Failed to scan drives"
 msgstr "Error al escanear las unidades"
-
-msgid "Failed to unlock vault"
-msgstr "Error al desbloquear la bóveda"
 
 msgid "Favorite"
 msgstr "Favorito"
@@ -1370,6 +1388,9 @@ msgstr ""
 msgid "History cleared"
 msgstr "Historial borrado"
 
+msgid "How it works"
+msgstr "Cómo funciona"
+
 msgid "How the master password becomes the encryption key"
 msgstr "Cómo la contraseña maestra se convierte en la clave de cifrado"
 
@@ -1487,6 +1508,9 @@ msgstr "Error interno: la unidad no se comprobó"
 msgid "It can be restored from Deleted items."
 msgstr "Se puede restaurar desde Elementos eliminados."
 
+msgid "It is empty: what you put in it from now on is encrypted."
+msgstr "Está vacía: lo que pongas en ella a partir de ahora se cifrará."
+
 msgid ""
 "It opens the vault on this computer. Nobody can recover it for you — not "
 "even Ashy Pass."
@@ -1502,8 +1526,29 @@ msgstr ""
 "Los elementos permanecen aquí y en la carpeta; al conectar de nuevo se "
 "combinan"
 
+msgid ""
+"Its files are decrypted back into the folder, readable by any program, and "
+"the hidden encrypted folder is deleted."
+msgstr ""
+"Sus archivos se descifran de vuelta en la carpeta, legibles por cualquier "
+"programa, y se elimina la carpeta cifrada oculta."
+
 msgid "Its user, password and other details appear here."
 msgstr "Su usuario, contraseña y otros detalles aparecen aquí."
+
+#, rust-format
+msgid ""
+"Its {count} file ({size}) moves into the encrypted area, on the same disk. "
+"Leave it alone until it finishes."
+msgid_plural ""
+"Its {count} files ({size}) move into the encrypted area, on the same disk. "
+"Leave them alone until it finishes."
+msgstr[0] ""
+"Su {count} archivo ({size}) se moverá al área cifrada, en el mismo disco. No "
+"lo toques hasta que termine."
+msgstr[1] ""
+"Sus {count} archivos ({size}) se moverán al área cifrada, en el mismo disco. "
+"No los toques hasta que termine."
 
 msgid "KeePass export complete"
 msgstr "Exportación de KeePass completada"
@@ -1606,14 +1651,35 @@ msgstr "Claro"
 msgid "Lock"
 msgstr "Bloquear"
 
+msgid "Lock a protected folder"
+msgstr "Bloquear una carpeta protegida"
+
 msgid "Lock after inactivity"
 msgstr "Bloquear tras inactividad"
+
+msgid "Lock all"
+msgstr "Bloquear todas"
 
 msgid "Lock the vault now (Ctrl+L)"
 msgstr "Bloquear la bóveda ahora (Ctrl+L)"
 
 msgid "Lock when the screen locks or the computer sleeps"
 msgstr "Bloquear cuando se bloquee la pantalla o el equipo se suspenda"
+
+msgid "Lock with Ashy Pass"
+msgstr "Bloquear con Ashy Pass"
+
+msgid "Locked"
+msgstr "Bloqueada"
+
+msgid "Locked folder - open it with Ashy Pass.txt"
+msgstr "Carpeta bloqueada - ábrela con Ashy Pass.txt"
+
+msgid "Locked · opens with Ashy Pass"
+msgstr "Bloqueada · se abre con Ashy Pass"
+
+msgid "Locked, nobody can read them"
+msgstr "Bloqueados, nadie puede leerlos"
 
 msgid "Login name"
 msgstr "Nombre de usuario"
@@ -1660,9 +1726,6 @@ msgstr "Menú principal"
 msgid "Make a backup"
 msgstr "Haz una copia de seguridad"
 
-msgid "Master Password"
-msgstr "Contraseña maestra"
-
 msgid "Master password"
 msgstr "Contraseña maestra"
 
@@ -1699,6 +1762,9 @@ msgstr "Generador de contraseñas moderno y bóveda de contraseñas cifrada"
 msgid "Monochrome"
 msgstr "Monocromo"
 
+msgid "More"
+msgstr "Más"
+
 msgid "More actions"
 msgstr "Más acciones"
 
@@ -1711,11 +1777,24 @@ msgstr "Mover a Elementos eliminados"
 msgid "Moved to Deleted items"
 msgstr "Movido a Elementos eliminados"
 
+#, rust-format
+msgid "Moving files: {done} of {total}"
+msgid_plural "Moving files: {done} of {total}"
+msgstr[0] "Moviendo archivos: {done} de {total}"
+msgstr[1] "Moviendo archivos: {done} de {total}"
+
 msgid "My passwords"
 msgstr "Mis contraseñas"
 
 msgid "Name"
 msgstr "Nombre"
+
+msgid ""
+"Names and contents are encrypted, in a hidden folder next to the protected "
+"one. Copying it to a backup or a cloud keeps it encrypted."
+msgstr ""
+"Los nombres y el contenido se cifran en una carpeta oculta junto a la "
+"protegida. Si la copias a una copia de seguridad o a la nube, sigue cifrada."
 
 msgid "Names, accounts and sites were searched."
 msgstr "Se ha buscado en nombres, cuentas y sitios."
@@ -1809,6 +1888,9 @@ msgstr "No hay elementos duplicados"
 msgid "No external drives detected"
 msgstr "No se detectaron unidades externas"
 
+msgid "No extra password"
+msgstr "Sin contraseña adicional"
+
 msgid "No file chosen"
 msgstr "Ningún archivo elegido"
 
@@ -1829,6 +1911,9 @@ msgstr "No se encontraron contraseñas para"
 
 msgid "No previous passwords"
 msgstr "No hay contraseñas anteriores"
+
+msgid "No protected folders"
+msgstr "No hay carpetas protegidas"
 
 msgid "No security key or recovery phrase changes can be made in this version."
 msgstr ""
@@ -1946,6 +2031,15 @@ msgid "On"
 msgstr "Activado"
 
 msgid ""
+"On an SSD, traces of the original files can stay on the disk until they are "
+"overwritten. For real secrets, protect an empty folder and put the files in "
+"afterwards."
+msgstr ""
+"En un SSD, pueden quedar rastros de los archivos originales en el disco "
+"hasta que se sobrescriban. Para secretos de verdad, protege una carpeta "
+"vacía y pon los archivos después."
+
+msgid ""
 "On the site you want to protect, open the two-step verification settings and "
 "choose an authenticator app. Read the QR code it shows, or copy the setup "
 "key (the letters and numbers shown under the QR code, often behind “Can't "
@@ -1991,11 +2085,21 @@ msgstr ""
 "historial del portapapeles pueden guardar copias que Ashy Pass no puede "
 "eliminar."
 
+msgid ""
+"Only folders protected by Ashy Pass open and lock with it. Right-click it "
+"and choose Protect with Ashy Pass to protect it."
+msgstr ""
+"Solo las carpetas protegidas por Ashy Pass se abren y se bloquean con él. "
+"Para protegerla, haz clic derecho en ella y elige Proteger con Ashy Pass."
+
 msgid "Only needed when a site has specific rules"
 msgstr "Solo es necesario cuando un sitio tiene reglas específicas"
 
 msgid "Only when some entries come from Nextcloud Passwords and others do not"
 msgstr "Solo cuando algunos accesos vienen de Nextcloud Passwords y otros no"
+
+msgid "Open"
+msgstr "Abrir"
 
 msgid "Open Dropbox"
 msgstr "Abrir Dropbox"
@@ -2005,6 +2109,9 @@ msgstr "Abre Dropbox, permite Ashy Pass y pega el código que muestra"
 
 msgid "Open a password and mark the star to find it faster."
 msgstr "Abre una contraseña y marca la estrella para encontrarla más rápido."
+
+msgid "Open a protected folder"
+msgstr "Abrir una carpeta protegida"
 
 msgid "Open automatically at login"
 msgstr "Abrir automáticamente al iniciar sesión"
@@ -2021,6 +2128,9 @@ msgstr "Abrir imagen…"
 msgid "Open in the store"
 msgstr "Abrir en la tienda"
 
+msgid "Open or lock it from this page or from the file manager."
+msgstr "Ábrela o bloquéala desde esta página o desde el gestor de archivos."
+
 msgid "Open the encrypted volume"
 msgstr "Abrir el volumen cifrado"
 
@@ -2029,6 +2139,12 @@ msgstr "Abrir el sitio web"
 
 msgid "Open website"
 msgstr "Abrir sitio web"
+
+msgid "Open when Ashy Pass unlocks"
+msgstr "Abrir al desbloquear Ashy Pass"
+
+msgid "Open with Ashy Pass"
+msgstr "Abrir con Ashy Pass"
 
 msgid "Open your browser once, then connect"
 msgstr "Abre tu navegador una vez y luego conecta"
@@ -2137,9 +2253,6 @@ msgstr "Contraseña de la copia"
 msgid "Password of the backup file"
 msgstr "Contraseña del archivo de la copia"
 
-msgid "Password too short"
-msgstr "Contraseña demasiado corta"
-
 msgid "Password-protected .kdbx database"
 msgstr "Base de datos .kdbx protegida con contraseña"
 
@@ -2203,6 +2316,22 @@ msgstr "Preparando…"
 msgid "Previous passwords kept by Ashy Pass when this one was changed."
 msgstr "Contraseñas anteriores que Ashy Pass guardó cuando se cambió esta."
 
+msgid "Protect"
+msgstr "Proteger"
+
+msgid "Protect a folder"
+msgstr "Proteger una carpeta"
+
+msgid "Protect a folder…"
+msgstr "Proteger una carpeta…"
+
+msgid "Protect with Ashy Pass"
+msgstr "Proteger con Ashy Pass"
+
+#, rust-format
+msgid "Protect “{name}”?"
+msgstr "¿Proteger «{name}»?"
+
 msgid "Protected by a password you choose"
 msgstr "Protegida con una contraseña que tú eliges"
 
@@ -2210,6 +2339,9 @@ msgid "Protected by a password. Opens in KeePass, KeePassXC and other apps"
 msgstr ""
 "Protegido por una contraseña. Se abre en KeePass, KeePassXC y otras "
 "aplicaciones"
+
+msgid "Protected folders"
+msgstr "Carpetas protegidas"
 
 msgid "Protection"
 msgstr "Protección"
@@ -2247,6 +2379,13 @@ msgstr "Recomendada para las cuentas que guardas en la bóveda."
 msgid "Reconciled items"
 msgstr "Elementos reconciliados"
 
+#, rust-format
+msgid "Recovery key of “{name}”"
+msgstr "Clave de recuperación de «{name}»"
+
+msgid "Recovery key…"
+msgstr "Clave de recuperación…"
+
 msgid "Refresh listing"
 msgstr "Actualizar listado"
 
@@ -2283,11 +2422,21 @@ msgstr "Eliminar carpeta"
 msgid "Remove from favorites"
 msgstr "Quitar de favoritos"
 
+msgid "Remove protection"
+msgstr "Quitar la protección"
+
+msgid "Remove protection…"
+msgstr "Quitar la protección…"
+
 msgid "Remove table"
 msgstr "Quitar tabla"
 
 msgid "Remove the old copy?"
 msgstr "¿Eliminar la copia antigua?"
+
+#, rust-format
+msgid "Remove the protection of “{name}”?"
+msgstr "¿Quitar la protección de «{name}»?"
 
 msgid "Remove the verification code from"
 msgstr "Eliminar el código de verificación de"
@@ -2351,6 +2500,12 @@ msgstr "Restaurando la copia…"
 
 msgid "Retention"
 msgstr "Retención"
+
+msgid ""
+"Right-click a folder in Files, Dolphin or Nemo to protect, open or lock it."
+msgstr ""
+"Haz clic derecho en una carpeta en Files, Dolphin o Nemo para protegerla, "
+"abrirla o bloquearla."
 
 msgid "Rose"
 msgstr "Rosa"
@@ -2555,6 +2710,9 @@ msgstr "Mostrar favicons"
 msgid "Show icons beside the codes"
 msgstr "Mostrar iconos junto a los códigos"
 
+msgid "Show in file manager"
+msgstr "Mostrar en el gestor de archivos"
+
 msgid "Show only favorites"
 msgstr "Mostrar solo favoritos"
 
@@ -2620,6 +2778,13 @@ msgstr "Paso 2 de 3"
 
 msgid "Step 3 of 3"
 msgstr "Paso 3 de 3"
+
+msgid "Still open: files in it are in use"
+msgstr "Sigue abierta: hay archivos en uso"
+
+#, rust-format
+msgid "Still open: in use by {programs}"
+msgstr "Sigue abierta: en uso por {programs}"
 
 msgid "Strength"
 msgstr "Fortaleza"
@@ -2805,6 +2970,9 @@ msgstr ""
 msgid "The folder is empty."
 msgstr "La carpeta está vacía."
 
+msgid "The folder was not protected"
+msgstr "La carpeta no se protegió"
+
 msgid ""
 "The image is read on this computer only. A screen capture is deleted right "
 "after reading."
@@ -2957,6 +3125,13 @@ msgstr[1] ""
 "Las {} contraseñas que contiene se quedan en la bóveda y pasan a «Sin "
 "carpeta»."
 
+msgid ""
+"Their files stay encrypted on the disk. They open when you unlock Ashy Pass "
+"and lock with it."
+msgstr ""
+"Sus archivos permanecen cifrados en el disco. Se abren cuando desbloqueas "
+"Ashy Pass y se bloquean con él."
+
 msgid "There is no PIN on this computer. Nothing was changed."
 msgstr "No hay PIN en este equipo. No se ha cambiado nada."
 
@@ -3050,6 +3225,15 @@ msgid "This folder is empty"
 msgstr "Esta carpeta está vacía"
 
 msgid ""
+"This folder is protected by Ashy Pass. Its files are encrypted in the hidden "
+"folder next to it. Unlock Ashy Pass, or right-click the folder and choose "
+"Open with Ashy Pass, to see them."
+msgstr ""
+"Esta carpeta está protegida por Ashy Pass. Sus archivos están cifrados en la "
+"carpeta oculta que hay a su lado. Para verlos, desbloquea Ashy Pass o haz "
+"clic derecho en la carpeta y elige Abrir con Ashy Pass."
+
+msgid ""
 "This image could not be opened. Use a PNG, JPEG or WebP picture of up to 20 "
 "MB."
 msgstr ""
@@ -3118,6 +3302,9 @@ msgstr "La papelera está vacía."
 msgid "Trashed entries"
 msgstr "Entradas en la papelera"
 
+msgid "Try again"
+msgstr "Reintentar"
+
 msgid "Turn off"
 msgstr "Desactivar"
 
@@ -3180,9 +3367,6 @@ msgstr "Desbloquear"
 msgid "Unlock Drive"
 msgstr "Desbloquear unidad"
 
-msgid "Unlock Vault"
-msgstr "Desbloquear bóveda"
-
 msgid "Unlock the vault first"
 msgstr "Desbloquee la bóveda primero"
 
@@ -3209,6 +3393,9 @@ msgstr "Desbloquea con la contraseña maestra de la copia."
 
 msgid "Unlock your vault"
 msgstr "Desbloquea tu bóveda"
+
+msgid "Unlocked"
+msgstr "Desbloqueada"
 
 msgid "Unlocked at"
 msgstr "Desbloqueado el"
@@ -3347,9 +3534,6 @@ msgstr ""
 "Bóveda bloqueada. Se cerraron las ventanas abiertas y se descartaron los "
 "cambios sin guardar."
 
-msgid "Vault must be unlocked to configure"
-msgstr "La bóveda debe estar desbloqueada para configurar"
-
 msgid "Vendor"
 msgstr "Fabricante"
 
@@ -3450,6 +3634,16 @@ msgstr "Borrar dispositivo"
 
 msgid "Wiping device"
 msgstr "Limpiando dispositivo"
+
+#, rust-format
+msgid ""
+"With this key and the hidden folder “{folder}”, the files open even without "
+"Ashy Pass, using the gocryptfs program. Keep it somewhere safe, away from "
+"this computer."
+msgstr ""
+"Con esta clave y la carpeta oculta «{folder}», los archivos se pueden abrir "
+"incluso sin Ashy Pass, con el programa gocryptfs. Guárdala en un lugar "
+"seguro, lejos de este equipo."
 
 msgid ""
 "With two-step verification on, pCloud e-mails you about the new sign-in: "
@@ -3557,6 +3751,13 @@ msgid_plural "entries synchronized"
 msgstr[0] "entrada sincronizada"
 msgstr[1] "entradas sincronizadas"
 
+msgid "files in the folder are still open in:"
+msgstr "hay archivos de la carpeta abiertos todavía en:"
+
+msgid "files in the folder are still open; close them and try again"
+msgstr ""
+"hay archivos de la carpeta abiertos todavía; ciérralos e inténtalo de nuevo"
+
 msgid "flash storage"
 msgstr "almacenamiento flash"
 
@@ -3565,6 +3766,9 @@ msgstr "libre"
 
 msgid "free of"
 msgstr "libre de"
+
+msgid "gocryptfs is not installed; install the gocryptfs package"
+msgstr "gocryptfs no está instalado; instala el paquete gocryptfs"
 
 msgid "high"
 msgstr "alta"
@@ -3649,6 +3853,9 @@ msgstr "el disco está lleno"
 
 msgid "the file or folder does not exist"
 msgstr "el archivo o la carpeta no existe"
+
+msgid "the saved key does not open this folder"
+msgstr "la clave guardada no abre esta carpeta"
 
 msgid "the vault is locked; unlock it and try again"
 msgstr "la bóveda está bloqueada; desbloquéala e inténtalo de nuevo"
@@ -3800,6 +4007,14 @@ msgid "{} word"
 msgid_plural "{} words"
 msgstr[0] "{} palabra"
 msgstr[1] "{} palabras"
+
+#, rust-format
+msgid "“{name}” is not protected"
+msgstr "«{name}» no está protegida"
+
+#, rust-format
+msgid "“{name}” is protected already"
+msgstr "«{name}» ya está protegida"
 
 #, rust-format
 msgid "“{}” is deleted for good. This cannot be undone."

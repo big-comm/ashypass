@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ashypass\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-31 15:37-0300\n"
+"POT-Creation-Date: 2026-12-06 17:26-0300\n"
 "PO-Revision-Date: 2026-05-12 19:36\n"
 "Last-Translator: Translation Automator <auto@translator.ai>\n"
 "Language-Team: Japanese <ja@li.org>\n"
@@ -172,6 +172,9 @@ msgstr "暗号化マッピング経由でTRIMを許可"
 
 msgid "Allow the browser extension"
 msgstr "ブラウザー拡張機能を許可"
+
+msgid "Also in the file manager"
+msgstr "ファイルマネージャーからも"
 
 msgid ""
 "Another device deleted them from the encrypted sync folder. If that was you, "
@@ -427,6 +430,13 @@ msgid "Choose a backup"
 msgstr "バックアップを選択"
 
 msgid ""
+"Choose a folder and Ashy Pass encrypts what is in it. It opens when you "
+"unlock the vault and locks with it."
+msgstr ""
+"フォルダを選ぶと、Ashy Pass がその中身を暗号化します。フォルダはボールトの"
+"ロックを解除すると開き、ボールトと一緒にロックされます。"
+
+msgid ""
 "Choose a master password. It protects everything you keep in Ashy Pass on "
 "this computer."
 msgstr ""
@@ -577,9 +587,6 @@ msgstr "確認"
 
 msgid "Confirm Device"
 msgstr "デバイスを確認"
-
-msgid "Confirm Password"
-msgstr "パスワードの確認"
 
 msgid "Confirm master password"
 msgstr "マスターパスワードの確認"
@@ -782,9 +789,6 @@ msgstr "ボールトのロックを解除できませんでした"
 msgid "Create"
 msgstr "作成"
 
-msgid "Create Master Password"
-msgstr "マスターパスワードを作成"
-
 msgid "Create backup"
 msgstr "バックアップを作成"
 
@@ -887,6 +891,10 @@ msgstr "デバイス"
 msgid "Device path"
 msgstr "デバイスのパス"
 
+#, rust-format
+msgid "Did not work: {reason}"
+msgstr "失敗しました: {reason}"
+
 msgid "Digits"
 msgstr "桁数"
 
@@ -922,6 +930,13 @@ msgstr "ドライブをロックしました"
 
 msgid "Duplicate items"
 msgstr "重複アイテム"
+
+msgid ""
+"Each folder has its own key, kept in your vault. It comes along in vault "
+"backups."
+msgstr ""
+"フォルダごとに専用のキーがあり、ボールトに保管されます。キーはボールトのバッ"
+"クアップにも含まれます。"
 
 msgid ""
 "Each icon is downloaded from the site itself, which sees your internet "
@@ -965,6 +980,9 @@ msgstr "KeePassエクスポートを暗号化"
 
 msgid "Encrypt again"
 msgstr "再暗号化"
+
+msgid "Encrypt the files of a folder"
+msgstr "フォルダ内のファイルを暗号化"
 
 msgid "Encrypted as"
 msgstr "暗号化形式"
@@ -1137,14 +1155,14 @@ msgstr "FIDO2キースロットが追加されました"
 msgid "FIDO2 vault protection unavailable"
 msgstr "ボールトのFIDO2保護は利用できません"
 
+msgid "FOLDER"
+msgstr "FOLDER"
+
 msgid "Failed"
 msgstr "失敗しました"
 
 msgid "Failed to scan drives"
 msgstr "ドライブのスキャンに失敗しました"
-
-msgid "Failed to unlock vault"
-msgstr "ボールトのロック解除に失敗しました"
 
 msgid "Favorite"
 msgstr "お気に入り"
@@ -1358,6 +1376,9 @@ msgstr ""
 msgid "History cleared"
 msgstr "履歴を消去しました"
 
+msgid "How it works"
+msgstr "しくみ"
+
 msgid "How the master password becomes the encryption key"
 msgstr "マスターパスワードから暗号鍵を作る方法"
 
@@ -1473,6 +1494,9 @@ msgstr "内部エラー: ドライブが確認されていません"
 msgid "It can be restored from Deleted items."
 msgstr "削除済みアイテムから復元できます。"
 
+msgid "It is empty: what you put in it from now on is encrypted."
+msgstr "フォルダは空です。今後このフォルダに入れたものは暗号化されます。"
+
 msgid ""
 "It opens the vault on this computer. Nobody can recover it for you — not "
 "even Ashy Pass."
@@ -1486,8 +1510,26 @@ msgstr "斜体 (Ctrl+I)"
 msgid "Items stay here and in the folder; connecting again merges them"
 msgstr "アイテムはこことフォルダに残ります。再接続すると統合されます"
 
+msgid ""
+"Its files are decrypted back into the folder, readable by any program, and "
+"the hidden encrypted folder is deleted."
+msgstr ""
+"ファイルは復号されて元のフォルダに戻り、どのプログラムからも読めるようになり"
+"ます。暗号化された隠しフォルダは削除されます。"
+
 msgid "Its user, password and other details appear here."
 msgstr "ユーザー、パスワード、その他の詳細がここに表示されます。"
+
+#, rust-format
+msgid ""
+"Its {count} file ({size}) moves into the encrypted area, on the same disk. "
+"Leave it alone until it finishes."
+msgid_plural ""
+"Its {count} files ({size}) move into the encrypted area, on the same disk. "
+"Leave them alone until it finishes."
+msgstr[0] ""
+"{count} 個のファイル（{size}）を同じディスク上の暗号化領域に移動します。完了"
+"するまでそのままにしておいてください。"
 
 msgid "KeePass export complete"
 msgstr "KeePassエクスポートが完了しました"
@@ -1587,14 +1629,35 @@ msgstr "ライト"
 msgid "Lock"
 msgstr "ロック"
 
+msgid "Lock a protected folder"
+msgstr "保護フォルダをロック"
+
 msgid "Lock after inactivity"
 msgstr "操作がないときにロック"
+
+msgid "Lock all"
+msgstr "すべてロック"
 
 msgid "Lock the vault now (Ctrl+L)"
 msgstr "今すぐボールトをロック (Ctrl+L)"
 
 msgid "Lock when the screen locks or the computer sleeps"
 msgstr "画面のロック時またはスリープ時にロック"
+
+msgid "Lock with Ashy Pass"
+msgstr "Ashy Pass でロック"
+
+msgid "Locked"
+msgstr "ロック中"
+
+msgid "Locked folder - open it with Ashy Pass.txt"
+msgstr "ロックされたフォルダ - Ashy Pass で開いてください.txt"
+
+msgid "Locked · opens with Ashy Pass"
+msgstr "ロック中 · Ashy Pass で開きます"
+
+msgid "Locked, nobody can read them"
+msgstr "ロック中、誰も読み取れません"
 
 msgid "Login name"
 msgstr "ログイン名"
@@ -1639,9 +1702,6 @@ msgstr "メインメニュー"
 msgid "Make a backup"
 msgstr "バックアップを作成"
 
-msgid "Master Password"
-msgstr "マスターパスワード"
-
 msgid "Master password"
 msgstr "マスターパスワード"
 
@@ -1680,6 +1740,9 @@ msgstr "最新のパスワード生成機能と暗号化されたパスワード
 msgid "Monochrome"
 msgstr "モノクロ"
 
+msgid "More"
+msgstr "その他"
+
 msgid "More actions"
 msgstr "その他の操作"
 
@@ -1692,11 +1755,23 @@ msgstr "削除済みアイテムへ移動"
 msgid "Moved to Deleted items"
 msgstr "削除済みアイテムに移動しました"
 
+#, rust-format
+msgid "Moving files: {done} of {total}"
+msgid_plural "Moving files: {done} of {total}"
+msgstr[0] "ファイルを移動中: {done}/{total}"
+
 msgid "My passwords"
 msgstr "マイパスワード"
 
 msgid "Name"
 msgstr "名前"
+
+msgid ""
+"Names and contents are encrypted, in a hidden folder next to the protected "
+"one. Copying it to a backup or a cloud keeps it encrypted."
+msgstr ""
+"ファイル名と内容は、保護フォルダの隣にある隠しフォルダで暗号化されます。バッ"
+"クアップやクラウドにコピーしても暗号化されたままです。"
 
 msgid "Names, accounts and sites were searched."
 msgstr "名前、アカウント、サイトを検索しました。"
@@ -1791,6 +1866,9 @@ msgstr "重複アイテムはありません"
 msgid "No external drives detected"
 msgstr "外部ドライブが検出されませんでした"
 
+msgid "No extra password"
+msgstr "追加のパスワードは不要"
+
 msgid "No file chosen"
 msgstr "ファイルが選択されていません"
 
@@ -1811,6 +1889,9 @@ msgstr "パスワードが見つかりません:"
 
 msgid "No previous passwords"
 msgstr "以前のパスワードはありません"
+
+msgid "No protected folders"
+msgstr "保護フォルダはありません"
 
 msgid "No security key or recovery phrase changes can be made in this version."
 msgstr "このバージョンでは、セキュリティキーや復旧フレーズを変更できません。"
@@ -1926,6 +2007,15 @@ msgid "On"
 msgstr "オン"
 
 msgid ""
+"On an SSD, traces of the original files can stay on the disk until they are "
+"overwritten. For real secrets, protect an empty folder and put the files in "
+"afterwards."
+msgstr ""
+"SSD では、元のファイルの痕跡が上書きされるまでディスク上に残ることがありま"
+"す。本当に重要な機密は、空のフォルダを保護してから、そこにファイルを入れてく"
+"ださい。"
+
+msgid ""
 "On the site you want to protect, open the two-step verification settings and "
 "choose an authenticator app. Read the QR code it shows, or copy the setup "
 "key (the letters and numbers shown under the QR code, often behind “Can't "
@@ -1967,11 +2057,22 @@ msgstr ""
 "ため、後で別のアプリでコピーしたテキストは保持されます。クリップボード履歴マ"
 "ネージャーには、Ashy Pass が削除できないコピーが残る場合があります。"
 
+msgid ""
+"Only folders protected by Ashy Pass open and lock with it. Right-click it "
+"and choose Protect with Ashy Pass to protect it."
+msgstr ""
+"Ashy Pass と連動して開いたりロックされたりするのは、Ashy Pass で保護された"
+"フォルダだけです。保護するには、フォルダを右クリックして「Ashy Pass で保護」"
+"を選んでください。"
+
 msgid "Only needed when a site has specific rules"
 msgstr "サイトに特別なルールがある場合のみ必要です"
 
 msgid "Only when some entries come from Nextcloud Passwords and others do not"
 msgstr "一部のエントリだけが Nextcloud Passwords から来ている場合のみ"
+
+msgid "Open"
+msgstr "開く"
 
 msgid "Open Dropbox"
 msgstr "Dropboxを開く"
@@ -1982,6 +2083,9 @@ msgstr ""
 
 msgid "Open a password and mark the star to find it faster."
 msgstr "パスワードを開いて星を付けると、すばやく見つけられます。"
+
+msgid "Open a protected folder"
+msgstr "保護フォルダを開く"
 
 msgid "Open automatically at login"
 msgstr "ログイン時に自動的に開く"
@@ -1998,6 +2102,9 @@ msgstr "画像を開く…"
 msgid "Open in the store"
 msgstr "ストアで開く"
 
+msgid "Open or lock it from this page or from the file manager."
+msgstr "このページまたはファイルマネージャーから開いたりロックしたりできます。"
+
 msgid "Open the encrypted volume"
 msgstr "暗号化ボリュームを開く"
 
@@ -2006,6 +2113,12 @@ msgstr "Web サイトを開く"
 
 msgid "Open website"
 msgstr "Web サイトを開く"
+
+msgid "Open when Ashy Pass unlocks"
+msgstr "Ashy Pass のロック解除時に開く"
+
+msgid "Open with Ashy Pass"
+msgstr "Ashy Pass で開く"
 
 msgid "Open your browser once, then connect"
 msgstr "ブラウザーを一度開いてから接続してください"
@@ -2113,9 +2226,6 @@ msgstr "バックアップのパスワード"
 msgid "Password of the backup file"
 msgstr "バックアップファイルのパスワード"
 
-msgid "Password too short"
-msgstr "パスワードが短すぎます"
-
 msgid "Password-protected .kdbx database"
 msgstr "パスワードで保護された .kdbx データベース"
 
@@ -2179,11 +2289,30 @@ msgstr "準備中…"
 msgid "Previous passwords kept by Ashy Pass when this one was changed."
 msgstr "このパスワードを変更したときに Ashy Pass が保存した以前のパスワード。"
 
+msgid "Protect"
+msgstr "保護"
+
+msgid "Protect a folder"
+msgstr "フォルダを保護"
+
+msgid "Protect a folder…"
+msgstr "フォルダを保護…"
+
+msgid "Protect with Ashy Pass"
+msgstr "Ashy Pass で保護"
+
+#, rust-format
+msgid "Protect “{name}”?"
+msgstr "「{name}」を保護しますか？"
+
 msgid "Protected by a password you choose"
 msgstr "自分で選んだパスワードで保護"
 
 msgid "Protected by a password. Opens in KeePass, KeePassXC and other apps"
 msgstr "パスワードで保護されています。KeePass、KeePassXCなどのアプリで開けます"
+
+msgid "Protected folders"
+msgstr "保護フォルダ"
 
 msgid "Protection"
 msgstr "保護"
@@ -2221,6 +2350,13 @@ msgstr "ボールトに保存しているアカウントにおすすめです。
 msgid "Reconciled items"
 msgstr "調整済みの項目"
 
+#, rust-format
+msgid "Recovery key of “{name}”"
+msgstr "「{name}」の回復キー"
+
+msgid "Recovery key…"
+msgstr "回復キー…"
+
 msgid "Refresh listing"
 msgstr "一覧を更新"
 
@@ -2257,11 +2393,21 @@ msgstr "フォルダを削除"
 msgid "Remove from favorites"
 msgstr "お気に入りから削除"
 
+msgid "Remove protection"
+msgstr "保護を解除"
+
+msgid "Remove protection…"
+msgstr "保護を解除…"
+
 msgid "Remove table"
 msgstr "表を削除"
 
 msgid "Remove the old copy?"
 msgstr "古いコピーを削除しますか？"
+
+#, rust-format
+msgid "Remove the protection of “{name}”?"
+msgstr "「{name}」の保護を解除しますか？"
 
 msgid "Remove the verification code from"
 msgstr "確認コードを削除:"
@@ -2326,6 +2472,12 @@ msgstr "コピーを復元しています…"
 
 msgid "Retention"
 msgstr "保持期間"
+
+msgid ""
+"Right-click a folder in Files, Dolphin or Nemo to protect, open or lock it."
+msgstr ""
+"「ファイル」、Dolphin、Nemo でフォルダを右クリックすると、保護、開く、ロック"
+"の操作ができます。"
 
 msgid "Rose"
 msgstr "ローズ"
@@ -2528,6 +2680,9 @@ msgstr "ファビコンを表示"
 msgid "Show icons beside the codes"
 msgstr "コードの横にアイコンを表示"
 
+msgid "Show in file manager"
+msgstr "ファイルマネージャーで表示"
+
 msgid "Show only favorites"
 msgstr "お気に入りのみ表示"
 
@@ -2593,6 +2748,13 @@ msgstr "ステップ 2/3"
 
 msgid "Step 3 of 3"
 msgstr "ステップ 3/3"
+
+msgid "Still open: files in it are in use"
+msgstr "まだ開いています: 使用中のファイルがあります"
+
+#, rust-format
+msgid "Still open: in use by {programs}"
+msgstr "まだ開いています: {programs} が使用中"
 
 msgid "Strength"
 msgstr "強度"
@@ -2772,6 +2934,9 @@ msgstr "ファイルは上書きされて削除されます。現在のボール
 msgid "The folder is empty."
 msgstr "フォルダは空です。"
 
+msgid "The folder was not protected"
+msgstr "フォルダを保護できませんでした"
+
 msgid ""
 "The image is read on this computer only. A screen capture is deleted right "
 "after reading."
@@ -2916,6 +3081,13 @@ msgid_plural ""
 msgstr[0] ""
 "中にある {} 件のパスワードはボールトに残り、「フォルダなし」に移動します。"
 
+msgid ""
+"Their files stay encrypted on the disk. They open when you unlock Ashy Pass "
+"and lock with it."
+msgstr ""
+"ファイルはディスク上で暗号化されたままです。Ashy Pass のロックを解除すると開"
+"き、Ashy Pass と一緒にロックされます。"
+
 msgid "There is no PIN on this computer. Nothing was changed."
 msgstr "このコンピューターには PIN がありません。何も変更されていません。"
 
@@ -3007,6 +3179,15 @@ msgid "This folder is empty"
 msgstr "このフォルダは空です"
 
 msgid ""
+"This folder is protected by Ashy Pass. Its files are encrypted in the hidden "
+"folder next to it. Unlock Ashy Pass, or right-click the folder and choose "
+"Open with Ashy Pass, to see them."
+msgstr ""
+"このフォルダは Ashy Pass で保護されています。ファイルは隣にある隠しフォルダ内"
+"で暗号化されています。ファイルを見るには、Ashy Pass のロックを解除するか、"
+"フォルダを右クリックして「Ashy Pass で開く」を選んでください。"
+
+msgid ""
 "This image could not be opened. Use a PNG, JPEG or WebP picture of up to 20 "
 "MB."
 msgstr ""
@@ -3076,6 +3257,9 @@ msgstr "ゴミ箱は空です。"
 msgid "Trashed entries"
 msgstr "ゴミ箱内のエントリ"
 
+msgid "Try again"
+msgstr "再試行"
+
 msgid "Turn off"
 msgstr "オフにする"
 
@@ -3134,9 +3318,6 @@ msgstr "ロック解除"
 msgid "Unlock Drive"
 msgstr "ドライブのロックを解除"
 
-msgid "Unlock Vault"
-msgstr "ボールトのロック解除"
-
 msgid "Unlock the vault first"
 msgstr "まずVaultのロックを解除してください"
 
@@ -3164,6 +3345,9 @@ msgstr "コピーのマスターパスワードでロックを解除してくだ
 
 msgid "Unlock your vault"
 msgstr "ボールトのロックを解除"
+
+msgid "Unlocked"
+msgstr "ロック解除済み"
 
 msgid "Unlocked at"
 msgstr "ロック解除日時"
@@ -3302,9 +3486,6 @@ msgstr ""
 "ボールトをロックしました。開いていたウィンドウを閉じ、保存されていない変更は"
 "破棄されました。"
 
-msgid "Vault must be unlocked to configure"
-msgstr "設定するにはVaultのロックを解除する必要があります"
-
 msgid "Vendor"
 msgstr "ベンダー"
 
@@ -3405,6 +3586,16 @@ msgstr "デバイスをワイプ"
 
 msgid "Wiping device"
 msgstr "デバイスを消去中"
+
+#, rust-format
+msgid ""
+"With this key and the hidden folder “{folder}”, the files open even without "
+"Ashy Pass, using the gocryptfs program. Keep it somewhere safe, away from "
+"this computer."
+msgstr ""
+"このキーと隠しフォルダ「{folder}」があれば、Ashy Pass がなくても gocryptfs プ"
+"ログラムでファイルを開けます。このコンピューターとは別の安全な場所に保管して"
+"ください。"
 
 msgid ""
 "With two-step verification on, pCloud e-mails you about the new sign-in: "
@@ -3511,6 +3702,13 @@ msgid "entry synchronized"
 msgid_plural "entries synchronized"
 msgstr[0] "件のエントリーを同期しました"
 
+msgid "files in the folder are still open in:"
+msgstr "フォルダ内のファイルがまだ次のプログラムで開かれています:"
+
+msgid "files in the folder are still open; close them and try again"
+msgstr ""
+"フォルダ内のファイルがまだ開かれています。閉じてからもう一度お試しください"
+
 msgid "flash storage"
 msgstr "フラッシュストレージ"
 
@@ -3519,6 +3717,11 @@ msgstr "空き"
 
 msgid "free of"
 msgstr "空き容量"
+
+msgid "gocryptfs is not installed; install the gocryptfs package"
+msgstr ""
+"gocryptfs がインストールされていません。gocryptfs パッケージをインストールし"
+"てください"
 
 msgid "high"
 msgstr "高"
@@ -3599,6 +3802,9 @@ msgstr "ディスクがいっぱいです"
 
 msgid "the file or folder does not exist"
 msgstr "ファイルまたはフォルダーが存在しません"
+
+msgid "the saved key does not open this folder"
+msgstr "保存されているキーではこのフォルダを開けません"
 
 msgid "the vault is locked; unlock it and try again"
 msgstr "ボールトがロックされています。ロックを解除してもう一度お試しください"
@@ -3732,6 +3938,14 @@ msgstr[0] "{} 件は調整してインポートされます。"
 msgid "{} word"
 msgid_plural "{} words"
 msgstr[0] "{} 語"
+
+#, rust-format
+msgid "“{name}” is not protected"
+msgstr "「{name}」は保護されていません"
+
+#, rust-format
+msgid "“{name}” is protected already"
+msgstr "「{name}」はすでに保護されています"
 
 #, rust-format
 msgid "“{}” is deleted for good. This cannot be undone."

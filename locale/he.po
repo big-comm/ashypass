@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ashypass\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-31 15:37-0300\n"
+"POT-Creation-Date: 2026-12-06 17:26-0300\n"
 "PO-Revision-Date: 2026-05-12 19:30\n"
 "Last-Translator: Translation Automator <auto@translator.ai>\n"
 "Language-Team: Hebrew <he@li.org>\n"
@@ -164,6 +164,9 @@ msgstr "אפשר TRIM דרך מיפוי מוצפן"
 
 msgid "Allow the browser extension"
 msgstr "התרת הרחבת הדפדפן"
+
+msgid "Also in the file manager"
+msgstr "גם במנהל הקבצים"
 
 msgid ""
 "Another device deleted them from the encrypted sync folder. If that was you, "
@@ -412,6 +415,13 @@ msgid "Choose a backup"
 msgstr "בחירת גיבוי"
 
 msgid ""
+"Choose a folder and Ashy Pass encrypts what is in it. It opens when you "
+"unlock the vault and locks with it."
+msgstr ""
+"בחרו תיקייה ו־Ashy Pass יצפין את תוכנה. היא נפתחת כשאתם פותחים את הכספת "
+"וננעלת יחד איתה."
+
+msgid ""
 "Choose a master password. It protects everything you keep in Ashy Pass on "
 "this computer."
 msgstr "יש לבחור סיסמת אב. היא מגינה על כל מה שנשמר ב־Ashy Pass במחשב זה."
@@ -558,9 +568,6 @@ msgstr "אישור"
 
 msgid "Confirm Device"
 msgstr "אשר התקן"
-
-msgid "Confirm Password"
-msgstr "אשר סיסמה"
 
 msgid "Confirm master password"
 msgstr "אישור סיסמת האב"
@@ -762,9 +769,6 @@ msgstr "לא ניתן לבטל את נעילת הכספת"
 msgid "Create"
 msgstr "יצירה"
 
-msgid "Create Master Password"
-msgstr "יצירת סיסמת אב"
-
 msgid "Create backup"
 msgstr "יצירת גיבוי"
 
@@ -865,6 +869,10 @@ msgstr "התקן"
 msgid "Device path"
 msgstr "נתיב ההתקן"
 
+#, rust-format
+msgid "Did not work: {reason}"
+msgstr "הפעולה נכשלה: {reason}"
+
 msgid "Digits"
 msgstr "ספרות"
 
@@ -900,6 +908,12 @@ msgstr "הכונן ננעל"
 
 msgid "Duplicate items"
 msgstr "פריטים כפולים"
+
+msgid ""
+"Each folder has its own key, kept in your vault. It comes along in vault "
+"backups."
+msgstr ""
+"לכל תיקייה יש מפתח משלה, השמור בכספת שלכם. המפתח נכלל גם בגיבויי הכספת."
 
 msgid ""
 "Each icon is downloaded from the site itself, which sees your internet "
@@ -943,6 +957,9 @@ msgstr "הצפן ייצוא KeePass"
 
 msgid "Encrypt again"
 msgstr "הצפנה מחדש"
+
+msgid "Encrypt the files of a folder"
+msgstr "הצפנת הקבצים של תיקייה"
 
 msgid "Encrypted as"
 msgstr "מוצפן כ-"
@@ -1103,14 +1120,14 @@ msgstr "חריץ מפתח FIDO2 נוסף"
 msgid "FIDO2 vault protection unavailable"
 msgstr "הגנת FIDO2 על הכספת אינה זמינה"
 
+msgid "FOLDER"
+msgstr "תיקייה"
+
 msgid "Failed"
 msgstr "נכשל"
 
 msgid "Failed to scan drives"
 msgstr "סריקת הכוננים נכשלה"
-
-msgid "Failed to unlock vault"
-msgstr "פתיחת הכספת נכשלה"
 
 msgid "Favorite"
 msgstr "מועדף"
@@ -1320,6 +1337,9 @@ msgstr ""
 msgid "History cleared"
 msgstr "ההיסטוריה נוקתה"
 
+msgid "How it works"
+msgstr "איך זה עובד"
+
 msgid "How the master password becomes the encryption key"
 msgstr "כיצד סיסמת האב הופכת למפתח ההצפנה"
 
@@ -1431,6 +1451,9 @@ msgstr "שגיאה פנימית: הכונן לא נבדק"
 msgid "It can be restored from Deleted items."
 msgstr "ניתן לשחזר אותו מפריטים שנמחקו."
 
+msgid "It is empty: what you put in it from now on is encrypted."
+msgstr "התיקייה ריקה: כל מה שתכניסו אליה מעכשיו יוצפן."
+
 msgid ""
 "It opens the vault on this computer. Nobody can recover it for you — not "
 "even Ashy Pass."
@@ -1444,8 +1467,29 @@ msgstr "נטוי (Ctrl+I)"
 msgid "Items stay here and in the folder; connecting again merges them"
 msgstr "הפריטים נשארים כאן ובתיקייה; חיבור מחדש ימזג אותם"
 
+msgid ""
+"Its files are decrypted back into the folder, readable by any program, and "
+"the hidden encrypted folder is deleted."
+msgstr ""
+"הקבצים שלה מפוענחים בחזרה לתוך התיקייה, כך שכל תוכנה תוכל לקרוא אותם, "
+"והתיקייה המוצפנת המוסתרת נמחקת."
+
 msgid "Its user, password and other details appear here."
 msgstr "המשתמש, הסיסמה ושאר הפרטים מופיעים כאן."
+
+#, rust-format
+msgid ""
+"Its {count} file ({size}) moves into the encrypted area, on the same disk. "
+"Leave it alone until it finishes."
+msgid_plural ""
+"Its {count} files ({size}) move into the encrypted area, on the same disk. "
+"Leave them alone until it finishes."
+msgstr[0] ""
+"{count} קובץ ({size}) שבתיקייה עובר לאזור המוצפן, באותו הדיסק. אל תגעו בו עד "
+"שהפעולה תסתיים."
+msgstr[1] ""
+"{count} קבצים ({size}) שבתיקייה עוברים לאזור המוצפן, באותו הדיסק. אל תגעו "
+"בהם עד שהפעולה תסתיים."
 
 msgid "KeePass export complete"
 msgstr "ייצוא KeePass הושלם"
@@ -1542,14 +1586,35 @@ msgstr "בהיר"
 msgid "Lock"
 msgstr "נעילה"
 
+msgid "Lock a protected folder"
+msgstr "נעילת תיקייה מוגנת"
+
 msgid "Lock after inactivity"
 msgstr "נעילה לאחר חוסר פעילות"
+
+msgid "Lock all"
+msgstr "נעילת הכול"
 
 msgid "Lock the vault now (Ctrl+L)"
 msgstr "נעילת הכספת עכשיו (Ctrl+L)"
 
 msgid "Lock when the screen locks or the computer sleeps"
 msgstr "נעילה כשהמסך ננעל או כשהמחשב נכנס למצב שינה"
+
+msgid "Lock with Ashy Pass"
+msgstr "נעילה עם Ashy Pass"
+
+msgid "Locked"
+msgstr "נעולה"
+
+msgid "Locked folder - open it with Ashy Pass.txt"
+msgstr "תיקייה נעולה - יש לפתוח אותה עם Ashy Pass.txt"
+
+msgid "Locked · opens with Ashy Pass"
+msgstr "נעולה · נפתחת עם Ashy Pass"
+
+msgid "Locked, nobody can read them"
+msgstr "נעולים, אף אחד לא יכול לקרוא אותם"
 
 msgid "Login name"
 msgstr "שם כניסה"
@@ -1593,9 +1658,6 @@ msgstr "תפריט ראשי"
 msgid "Make a backup"
 msgstr "יצירת גיבוי"
 
-msgid "Master Password"
-msgstr "סיסמת אב"
-
 msgid "Master password"
 msgstr "סיסמת אב"
 
@@ -1632,6 +1694,9 @@ msgstr "מחולל סיסמאות מודרני וכספת סיסמאות מוצ�
 msgid "Monochrome"
 msgstr "מונוכרום"
 
+msgid "More"
+msgstr "עוד"
+
 msgid "More actions"
 msgstr "פעולות נוספות"
 
@@ -1644,11 +1709,24 @@ msgstr "להעביר לפריטים שנמחקו"
 msgid "Moved to Deleted items"
 msgstr "הועבר לפריטים שנמחקו"
 
+#, rust-format
+msgid "Moving files: {done} of {total}"
+msgid_plural "Moving files: {done} of {total}"
+msgstr[0] "העברת קבצים: {done} מתוך {total}"
+msgstr[1] "העברת קבצים: {done} מתוך {total}"
+
 msgid "My passwords"
 msgstr "הסיסמאות שלי"
 
 msgid "Name"
 msgstr "שם"
+
+msgid ""
+"Names and contents are encrypted, in a hidden folder next to the protected "
+"one. Copying it to a backup or a cloud keeps it encrypted."
+msgstr ""
+"השמות והתוכן מוצפנים בתיקייה מוסתרת לצד התיקייה המוגנת. גם כשמעתיקים אותה "
+"לגיבוי או לענן, היא נשארת מוצפנת."
 
 msgid "Names, accounts and sites were searched."
 msgstr "החיפוש נערך בשמות, בחשבונות ובאתרים."
@@ -1739,6 +1817,9 @@ msgstr "אין פריטים כפולים"
 msgid "No external drives detected"
 msgstr "לא זוהו כוננים חיצוניים"
 
+msgid "No extra password"
+msgstr "ללא סיסמה נוספת"
+
 msgid "No file chosen"
 msgstr "לא נבחר קובץ"
 
@@ -1759,6 +1840,9 @@ msgstr "לא נמצאו סיסמאות עבור"
 
 msgid "No previous passwords"
 msgstr "אין סיסמאות קודמות"
+
+msgid "No protected folders"
+msgstr "אין תיקיות מוגנות"
 
 msgid "No security key or recovery phrase changes can be made in this version."
 msgstr "בגרסה זו לא ניתן לשנות את מפתח האבטחה או את ביטוי השחזור."
@@ -1868,6 +1952,14 @@ msgid "On"
 msgstr "פעיל"
 
 msgid ""
+"On an SSD, traces of the original files can stay on the disk until they are "
+"overwritten. For real secrets, protect an empty folder and put the files in "
+"afterwards."
+msgstr ""
+"בכונן SSD, עקבות של הקבצים המקוריים עלולים להישאר בדיסק עד שייכתב עליהם מידע "
+"אחר. לסודות של ממש, הגנו על תיקייה ריקה והכניסו אליה את הקבצים לאחר מכן."
+
+msgid ""
 "On the site you want to protect, open the two-step verification settings and "
 "choose an authenticator app. Read the QR code it shows, or copy the setup "
 "key (the letters and numbers shown under the QR code, often behind “Can't "
@@ -1909,11 +2001,21 @@ msgstr ""
 "שהעתקת אחר כך ביישום אחר נשמר. מנהלי היסטוריית לוח עריכה עשויים לשמור עותקים "
 "ש־Ashy Pass לא יכול להסיר."
 
+msgid ""
+"Only folders protected by Ashy Pass open and lock with it. Right-click it "
+"and choose Protect with Ashy Pass to protect it."
+msgstr ""
+"רק תיקיות שמוגנות על ידי Ashy Pass נפתחות וננעלות איתו. כדי להגן על התיקייה, "
+"לחצו עליה בלחצן הימני ובחרו “הגנה עם Ashy Pass”."
+
 msgid "Only needed when a site has specific rules"
 msgstr "נדרש רק כשלאתר יש כללים מיוחדים"
 
 msgid "Only when some entries come from Nextcloud Passwords and others do not"
 msgstr "רק כשחלק מהרשומות מגיעות מ־Nextcloud Passwords וחלק לא"
+
+msgid "Open"
+msgstr "פתיחה"
 
 msgid "Open Dropbox"
 msgstr "פתח את Dropbox"
@@ -1923,6 +2025,9 @@ msgstr "פתח את Dropbox, אפשר את Ashy Pass והדבק את הקוד ש
 
 msgid "Open a password and mark the star to find it faster."
 msgstr "יש לפתוח סיסמה ולסמן את הכוכב כדי למצוא אותה מהר יותר."
+
+msgid "Open a protected folder"
+msgstr "פתיחת תיקייה מוגנת"
 
 msgid "Open automatically at login"
 msgstr "פתיחה אוטומטית בכניסה למערכת"
@@ -1939,6 +2044,9 @@ msgstr "פתיחת תמונה…"
 msgid "Open in the store"
 msgstr "פתיחה בחנות"
 
+msgid "Open or lock it from this page or from the file manager."
+msgstr "אפשר לפתוח או לנעול אותה מדף זה או ממנהל הקבצים."
+
 msgid "Open the encrypted volume"
 msgstr "פתיחת הכרך המוצפן"
 
@@ -1947,6 +2055,12 @@ msgstr "פתיחת האתר"
 
 msgid "Open website"
 msgstr "פתיחת האתר"
+
+msgid "Open when Ashy Pass unlocks"
+msgstr "פתיחה כש־Ashy Pass נפתח"
+
+msgid "Open with Ashy Pass"
+msgstr "פתיחה עם Ashy Pass"
 
 msgid "Open your browser once, then connect"
 msgstr "יש לפתוח את הדפדפן פעם אחת ואז לחבר"
@@ -2053,9 +2167,6 @@ msgstr "סיסמת הגיבוי"
 msgid "Password of the backup file"
 msgstr "הסיסמה של קובץ הגיבוי"
 
-msgid "Password too short"
-msgstr "הסיסמה קצרה מדי"
-
 msgid "Password-protected .kdbx database"
 msgstr "מסד נתונים .kdbx מוגן בסיסמה"
 
@@ -2116,11 +2227,30 @@ msgstr "מתכונן…"
 msgid "Previous passwords kept by Ashy Pass when this one was changed."
 msgstr "סיסמאות קודמות ש־Ashy Pass שמר כשסיסמה זו שונתה."
 
+msgid "Protect"
+msgstr "הגנה"
+
+msgid "Protect a folder"
+msgstr "הגנה על תיקייה"
+
+msgid "Protect a folder…"
+msgstr "הגנה על תיקייה…"
+
+msgid "Protect with Ashy Pass"
+msgstr "הגנה עם Ashy Pass"
+
+#, rust-format
+msgid "Protect “{name}”?"
+msgstr "להגן על “{name}”?"
+
 msgid "Protected by a password you choose"
 msgstr "מוגן בסיסמה שבחרת"
 
 msgid "Protected by a password. Opens in KeePass, KeePassXC and other apps"
 msgstr "מוגן בסיסמה. נפתח ב-KeePass, ב-KeePassXC ובאפליקציות אחרות"
+
+msgid "Protected folders"
+msgstr "תיקיות מוגנות"
 
 msgid "Protection"
 msgstr "הגנה"
@@ -2158,6 +2288,13 @@ msgstr "מומלץ לחשבונות שנשמרים בכספת."
 msgid "Reconciled items"
 msgstr "פריטים שתואמו"
 
+#, rust-format
+msgid "Recovery key of “{name}”"
+msgstr "מפתח השחזור של “{name}”"
+
+msgid "Recovery key…"
+msgstr "מפתח שחזור…"
+
 msgid "Refresh listing"
 msgstr "רענן את הרשימה"
 
@@ -2194,11 +2331,21 @@ msgstr "הסרת התיקייה"
 msgid "Remove from favorites"
 msgstr "הסרה מהמועדפים"
 
+msgid "Remove protection"
+msgstr "הסרת ההגנה"
+
+msgid "Remove protection…"
+msgstr "הסרת ההגנה…"
+
 msgid "Remove table"
 msgstr "הסרת הטבלה"
 
 msgid "Remove the old copy?"
 msgstr "להסיר את העותק הישן?"
+
+#, rust-format
+msgid "Remove the protection of “{name}”?"
+msgstr "להסיר את ההגנה מ־“{name}”?"
 
 msgid "Remove the verification code from"
 msgstr "הסרת קוד האימות מ־"
@@ -2262,6 +2409,12 @@ msgstr "העותק משוחזר…"
 
 msgid "Retention"
 msgstr "שמירה"
+
+msgid ""
+"Right-click a folder in Files, Dolphin or Nemo to protect, open or lock it."
+msgstr ""
+"לחצו בלחצן הימני על תיקייה ב„קבצים“,‏ Dolphin או Nemo כדי להגן עליה, לפתוח או "
+"לנעול אותה."
 
 msgid "Rose"
 msgstr "ורד"
@@ -2460,6 +2613,9 @@ msgstr "הצג סמלי אתרים"
 msgid "Show icons beside the codes"
 msgstr "הצגת סמלים לצד הקודים"
 
+msgid "Show in file manager"
+msgstr "הצגה במנהל הקבצים"
+
 msgid "Show only favorites"
 msgstr "הצגת מועדפים בלבד"
 
@@ -2525,6 +2681,13 @@ msgstr "שלב 2 מתוך 3"
 
 msgid "Step 3 of 3"
 msgstr "שלב 3 מתוך 3"
+
+msgid "Still open: files in it are in use"
+msgstr "עדיין פתוחה: יש בה קבצים בשימוש"
+
+#, rust-format
+msgid "Still open: in use by {programs}"
+msgstr "עדיין פתוחה: בשימוש על ידי {programs}"
 
 msgid "Strength"
 msgstr "חוזק"
@@ -2699,6 +2862,9 @@ msgstr "הקובץ נדרס ונמחק. הכספת הנוכחית שלך אינ�
 msgid "The folder is empty."
 msgstr "התיקייה ריקה."
 
+msgid "The folder was not protected"
+msgstr "התיקייה לא הוגנה"
+
 msgid ""
 "The image is read on this computer only. A screen capture is deleted right "
 "after reading."
@@ -2827,6 +2993,13 @@ msgid_plural ""
 msgstr[0] "הסיסמה {} שבה נשארת בכספת ועוברת אל “ללא תיקייה”."
 msgstr[1] "{} הסיסמאות שבה נשארות בכספת ועוברות אל “ללא תיקייה”."
 
+msgid ""
+"Their files stay encrypted on the disk. They open when you unlock Ashy Pass "
+"and lock with it."
+msgstr ""
+"הקבצים שלהן נשארים מוצפנים בדיסק. הן נפתחות כשאתם פותחים את Ashy Pass "
+"וננעלות יחד איתו."
+
 msgid "There is no PIN on this computer. Nothing was changed."
 msgstr "אין PIN במחשב הזה. דבר לא שונה."
 
@@ -2915,6 +3088,15 @@ msgid "This folder is empty"
 msgstr "תיקייה זו ריקה"
 
 msgid ""
+"This folder is protected by Ashy Pass. Its files are encrypted in the hidden "
+"folder next to it. Unlock Ashy Pass, or right-click the folder and choose "
+"Open with Ashy Pass, to see them."
+msgstr ""
+"תיקייה זו מוגנת על ידי Ashy Pass. הקבצים שלה מוצפנים בתיקייה המוסתרת שלצידה. "
+"כדי לראות אותם, פתחו את Ashy Pass, או לחצו על התיקייה בלחצן הימני ובחרו "
+"“פתיחה עם Ashy Pass”."
+
+msgid ""
 "This image could not be opened. Use a PNG, JPEG or WebP picture of up to 20 "
 "MB."
 msgstr "לא ניתן לפתוח את התמונה. השתמשו בתמונת PNG, JPEG או WebP של עד 20 MB."
@@ -2978,6 +3160,9 @@ msgstr "הפח ריק."
 msgid "Trashed entries"
 msgstr "ערכים שנמחקו לפח"
 
+msgid "Try again"
+msgstr "ניסיון חוזר"
+
 msgid "Turn off"
 msgstr "כיבוי"
 
@@ -3034,9 +3219,6 @@ msgstr "פתח"
 msgid "Unlock Drive"
 msgstr "פתיחת כונן"
 
-msgid "Unlock Vault"
-msgstr "פתיחת הכספת"
-
 msgid "Unlock the vault first"
 msgstr "בטל תחילה את נעילת הכספת"
 
@@ -3062,6 +3244,9 @@ msgstr "יש לבטל את הנעילה עם סיסמת האב של העותק."
 
 msgid "Unlock your vault"
 msgstr "ביטול נעילת הכספת"
+
+msgid "Unlocked"
+msgstr "פתוחה"
 
 msgid "Unlocked at"
 msgstr "בוטלה נעילה ב-"
@@ -3195,9 +3380,6 @@ msgstr "הכספת ננעלה לאחר פרק זמן של חוסר פעילות"
 msgid "Vault locked. Open windows were closed; unsaved changes were discarded."
 msgstr "הכספת ננעלה. חלונות פתוחים נסגרו ושינויים שלא נשמרו בוטלו."
 
-msgid "Vault must be unlocked to configure"
-msgstr "יש לבטל את נעילת הכספת כדי להגדיר"
-
 msgid "Vendor"
 msgstr "יצרן"
 
@@ -3298,6 +3480,15 @@ msgstr "מחיקת התקן"
 
 msgid "Wiping device"
 msgstr "מחיקת התקן"
+
+#, rust-format
+msgid ""
+"With this key and the hidden folder “{folder}”, the files open even without "
+"Ashy Pass, using the gocryptfs program. Keep it somewhere safe, away from "
+"this computer."
+msgstr ""
+"בעזרת מפתח זה והתיקייה המוסתרת “{folder}” אפשר לפתוח את הקבצים גם בלי Ashy "
+"Pass, באמצעות התוכנה gocryptfs. שמרו אותו במקום בטוח, הרחק ממחשב זה."
 
 msgid ""
 "With two-step verification on, pCloud e-mails you about the new sign-in: "
@@ -3402,6 +3593,12 @@ msgid_plural "entries synchronized"
 msgstr[0] "רשומה סונכרנה"
 msgstr[1] "רשומות סונכרנו"
 
+msgid "files in the folder are still open in:"
+msgstr "קבצים בתיקייה עדיין פתוחים בתוכנות:"
+
+msgid "files in the folder are still open; close them and try again"
+msgstr "קבצים בתיקייה עדיין פתוחים; סגרו אותם ונסו שוב"
+
 msgid "flash storage"
 msgstr "אחסון פלאש"
 
@@ -3410,6 +3607,9 @@ msgstr "פנוי"
 
 msgid "free of"
 msgstr "פנוי מתוך"
+
+msgid "gocryptfs is not installed; install the gocryptfs package"
+msgstr "gocryptfs אינו מותקן; התקינו את החבילה gocryptfs"
 
 msgid "high"
 msgstr "גבוה"
@@ -3494,6 +3694,9 @@ msgstr "הדיסק מלא"
 
 msgid "the file or folder does not exist"
 msgstr "הקובץ או התיקייה לא קיימים"
+
+msgid "the saved key does not open this folder"
+msgstr "המפתח השמור אינו פותח תיקייה זו"
 
 msgid "the vault is locked; unlock it and try again"
 msgstr "הכספת נעולה; פתחו אותה ונסו שוב"
@@ -3643,6 +3846,14 @@ msgid "{} word"
 msgid_plural "{} words"
 msgstr[0] "מילה {}"
 msgstr[1] "{} מילים"
+
+#, rust-format
+msgid "“{name}” is not protected"
+msgstr "התיקייה “{name}” אינה מוגנת"
+
+#, rust-format
+msgid "“{name}” is protected already"
+msgstr "התיקייה “{name}” כבר מוגנת"
 
 #, rust-format
 msgid "“{}” is deleted for good. This cannot be undone."

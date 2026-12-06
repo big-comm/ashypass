@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ashypass\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-31 15:37-0300\n"
+"POT-Creation-Date: 2026-12-06 17:26-0300\n"
 "PO-Revision-Date: 2026-05-12 19:20\n"
 "Last-Translator: Translation Automator <auto@translator.ai>\n"
 "Language-Team: Czech <cs@li.org>\n"
@@ -172,6 +172,9 @@ msgstr "Povolit TRIM přes šifrované mapování"
 
 msgid "Allow the browser extension"
 msgstr "Povolit rozšíření prohlížeče"
+
+msgid "Also in the file manager"
+msgstr "Také ve správci souborů"
 
 msgid ""
 "Another device deleted them from the encrypted sync folder. If that was you, "
@@ -425,6 +428,13 @@ msgid "Choose a backup"
 msgstr "Vybrat zálohu"
 
 msgid ""
+"Choose a folder and Ashy Pass encrypts what is in it. It opens when you "
+"unlock the vault and locks with it."
+msgstr ""
+"Vyberte složku a Ashy Pass zašifruje její obsah. Složka se otevře, když "
+"odemknete trezor, a zamkne se spolu s ním."
+
+msgid ""
 "Choose a master password. It protects everything you keep in Ashy Pass on "
 "this computer."
 msgstr ""
@@ -574,9 +584,6 @@ msgstr "Potvrdit"
 
 msgid "Confirm Device"
 msgstr "Potvrdit zařízení"
-
-msgid "Confirm Password"
-msgstr "Potvrdit heslo"
 
 msgid "Confirm master password"
 msgstr "Potvrdit hlavní heslo"
@@ -780,9 +787,6 @@ msgstr "Trezor nelze odemknout"
 msgid "Create"
 msgstr "Vytvořit"
 
-msgid "Create Master Password"
-msgstr "Vytvořit hlavní heslo"
-
 msgid "Create backup"
 msgstr "Vytvořit zálohu"
 
@@ -885,6 +889,10 @@ msgstr "Zařízení"
 msgid "Device path"
 msgstr "Cesta k zařízení"
 
+#, rust-format
+msgid "Did not work: {reason}"
+msgstr "Nezdařilo se: {reason}"
+
 msgid "Digits"
 msgstr "Číslice"
 
@@ -920,6 +928,13 @@ msgstr "Jednotka zamčena"
 
 msgid "Duplicate items"
 msgstr "Duplicitní položky"
+
+msgid ""
+"Each folder has its own key, kept in your vault. It comes along in vault "
+"backups."
+msgstr ""
+"Každá složka má vlastní klíč uložený ve vašem trezoru. Je součástí i záloh "
+"trezoru."
 
 msgid ""
 "Each icon is downloaded from the site itself, which sees your internet "
@@ -963,6 +978,9 @@ msgstr "Zašifrovat export z KeePassu"
 
 msgid "Encrypt again"
 msgstr "Znovu zašifrovat"
+
+msgid "Encrypt the files of a folder"
+msgstr "Zašifrovat soubory složky"
 
 msgid "Encrypted as"
 msgstr "Zašifrováno jako"
@@ -1133,14 +1151,14 @@ msgstr "Slot FIDO2 přidán"
 msgid "FIDO2 vault protection unavailable"
 msgstr "Ochrana trezoru pomocí FIDO2 není k dispozici"
 
+msgid "FOLDER"
+msgstr "SLOŽKA"
+
 msgid "Failed"
 msgstr "Selhalo"
 
 msgid "Failed to scan drives"
 msgstr "Prohledávání disků se nezdařilo"
-
-msgid "Failed to unlock vault"
-msgstr "Nepodařilo se odemknout trezor"
 
 msgid "Favorite"
 msgstr "Oblíbené"
@@ -1355,6 +1373,9 @@ msgstr ""
 msgid "History cleared"
 msgstr "Historie vymazána"
 
+msgid "How it works"
+msgstr "Jak to funguje"
+
 msgid "How the master password becomes the encryption key"
 msgstr "Jak se z hlavního hesla stává šifrovací klíč"
 
@@ -1474,6 +1495,9 @@ msgstr "Vnitřní chyba: jednotka nebyla zkontrolována"
 msgid "It can be restored from Deleted items."
 msgstr "Lze ji obnovit ze Smazaných položek."
 
+msgid "It is empty: what you put in it from now on is encrypted."
+msgstr "Je prázdná: vše, co do ní od teď vložíte, bude zašifrováno."
+
 msgid ""
 "It opens the vault on this computer. Nobody can recover it for you — not "
 "even Ashy Pass."
@@ -1486,8 +1510,32 @@ msgstr "Kurzíva (Ctrl+I)"
 msgid "Items stay here and in the folder; connecting again merges them"
 msgstr "Položky zůstanou zde i ve složce; opětovné připojení je sloučí"
 
+msgid ""
+"Its files are decrypted back into the folder, readable by any program, and "
+"the hidden encrypted folder is deleted."
+msgstr ""
+"Její soubory se dešifrují zpět do složky, kde budou čitelné pro libovolný "
+"program, a skrytá šifrovaná složka se smaže."
+
 msgid "Its user, password and other details appear here."
 msgstr "Zde se zobrazí uživatel, heslo a další podrobnosti."
+
+#, rust-format
+msgid ""
+"Its {count} file ({size}) moves into the encrypted area, on the same disk. "
+"Leave it alone until it finishes."
+msgid_plural ""
+"Its {count} files ({size}) move into the encrypted area, on the same disk. "
+"Leave them alone until it finishes."
+msgstr[0] ""
+"{count} soubor ({size}) ze složky se přesune do šifrované oblasti na stejném "
+"disku. Dokud přesun neskončí, nic s ním nedělejte."
+msgstr[1] ""
+"{count} soubory ({size}) ze složky se přesunou do šifrované oblasti na "
+"stejném disku. Dokud přesun neskončí, nic s nimi nedělejte."
+msgstr[2] ""
+"{count} souborů ({size}) ze složky se přesune do šifrované oblasti na "
+"stejném disku. Dokud přesun neskončí, nic s nimi nedělejte."
 
 msgid "KeePass export complete"
 msgstr "Export KeePass dokončen"
@@ -1588,14 +1636,35 @@ msgstr "Světlý"
 msgid "Lock"
 msgstr "Zamknout"
 
+msgid "Lock a protected folder"
+msgstr "Zamknout chráněnou složku"
+
 msgid "Lock after inactivity"
 msgstr "Zamknout po nečinnosti"
+
+msgid "Lock all"
+msgstr "Zamknout vše"
 
 msgid "Lock the vault now (Ctrl+L)"
 msgstr "Zamknout trezor nyní (Ctrl+L)"
 
 msgid "Lock when the screen locks or the computer sleeps"
 msgstr "Zamknout při zamčení obrazovky nebo uspání počítače"
+
+msgid "Lock with Ashy Pass"
+msgstr "Zamknout pomocí Ashy Pass"
+
+msgid "Locked"
+msgstr "Zamčená"
+
+msgid "Locked folder - open it with Ashy Pass.txt"
+msgstr "Zamčená složka - otevřete ji v Ashy Pass.txt"
+
+msgid "Locked · opens with Ashy Pass"
+msgstr "Zamčená · otevře se v Ashy Pass"
+
+msgid "Locked, nobody can read them"
+msgstr "Zamčené, nikdo je nepřečte"
 
 msgid "Login name"
 msgstr "Přihlašovací jméno"
@@ -1641,9 +1710,6 @@ msgstr "Hlavní nabídka"
 msgid "Make a backup"
 msgstr "Vytvořte zálohu"
 
-msgid "Master Password"
-msgstr "Hlavní heslo"
-
 msgid "Master password"
 msgstr "Hlavní heslo"
 
@@ -1680,6 +1746,9 @@ msgstr "Moderní generátor hesel a šifrovaný trezor hesel"
 msgid "Monochrome"
 msgstr "Jednobarevné"
 
+msgid "More"
+msgstr "Více"
+
 msgid "More actions"
 msgstr "Další akce"
 
@@ -1692,11 +1761,25 @@ msgstr "Přesunout do Smazaných položek"
 msgid "Moved to Deleted items"
 msgstr "Přesunuto do Smazaných položek"
 
+#, rust-format
+msgid "Moving files: {done} of {total}"
+msgid_plural "Moving files: {done} of {total}"
+msgstr[0] "Přesouvání souborů: {done} z {total}"
+msgstr[1] "Přesouvání souborů: {done} z {total}"
+msgstr[2] "Přesouvání souborů: {done} z {total}"
+
 msgid "My passwords"
 msgstr "Moje hesla"
 
 msgid "Name"
 msgstr "Název"
+
+msgid ""
+"Names and contents are encrypted, in a hidden folder next to the protected "
+"one. Copying it to a backup or a cloud keeps it encrypted."
+msgstr ""
+"Názvy i obsah souborů jsou zašifrované ve skryté složce vedle chráněné "
+"složky. Při kopírování do zálohy nebo cloudu zůstává zašifrovaná."
 
 msgid "Names, accounts and sites were searched."
 msgstr "Prohledány názvy, účty a weby."
@@ -1791,6 +1874,9 @@ msgstr "Žádné duplicitní položky"
 msgid "No external drives detected"
 msgstr "Nebyly detekovány žádné externí disky"
 
+msgid "No extra password"
+msgstr "Bez dalšího hesla"
+
 msgid "No file chosen"
 msgstr "Nevybrán žádný soubor"
 
@@ -1811,6 +1897,9 @@ msgstr "Nenalezena žádná hesla pro"
 
 msgid "No previous passwords"
 msgstr "Žádná předchozí hesla"
+
+msgid "No protected folders"
+msgstr "Žádné chráněné složky"
 
 msgid "No security key or recovery phrase changes can be made in this version."
 msgstr "V této verzi nelze měnit bezpečnostní klíče ani záložní fráze."
@@ -1924,6 +2013,15 @@ msgid "On"
 msgstr "Zapnuto"
 
 msgid ""
+"On an SSD, traces of the original files can stay on the disk until they are "
+"overwritten. For real secrets, protect an empty folder and put the files in "
+"afterwards."
+msgstr ""
+"Na SSD mohou stopy původních souborů zůstat na disku, dokud nejsou přepsány. "
+"U skutečně citlivých dat chraňte prázdnou složku a soubory do ní vložte až "
+"potom."
+
+msgid ""
 "On the site you want to protect, open the two-step verification settings and "
 "choose an authenticator app. Read the QR code it shows, or copy the setup "
 "key (the letters and numbers shown under the QR code, often behind “Can't "
@@ -1971,11 +2069,22 @@ msgstr ""
 "Pass, takže text zkopírovaný později v jiné aplikaci zůstane. Správci "
 "historie schránky mohou uchovávat kopie, které Ashy Pass odstranit nedokáže."
 
+msgid ""
+"Only folders protected by Ashy Pass open and lock with it. Right-click it "
+"and choose Protect with Ashy Pass to protect it."
+msgstr ""
+"Otevírat a zamykat pomocí Ashy Pass lze jen složky, které Ashy Pass chrání. "
+"Chcete-li tuto složku chránit, klikněte na ni pravým tlačítkem a zvolte "
+"Chránit pomocí Ashy Pass."
+
 msgid "Only needed when a site has specific rules"
 msgstr "Potřeba jen tehdy, když má web specifická pravidla"
 
 msgid "Only when some entries come from Nextcloud Passwords and others do not"
 msgstr "Jen když některé položky pocházejí z Nextcloud Passwords a jiné ne"
+
+msgid "Open"
+msgstr "Otevřít"
 
 msgid "Open Dropbox"
 msgstr "Otevřít Dropbox"
@@ -1985,6 +2094,9 @@ msgstr "Otevřete Dropbox, povolte Ashy Pass a vložte zobrazený kód"
 
 msgid "Open a password and mark the star to find it faster."
 msgstr "Otevřete heslo a označte hvězdičku, abyste ho našli rychleji."
+
+msgid "Open a protected folder"
+msgstr "Otevřít chráněnou složku"
 
 msgid "Open automatically at login"
 msgstr "Otevřít automaticky po přihlášení"
@@ -2001,6 +2113,9 @@ msgstr "Otevřít obrázek…"
 msgid "Open in the store"
 msgstr "Otevřít v obchodě"
 
+msgid "Open or lock it from this page or from the file manager."
+msgstr "Otevírejte ji a zamykejte na této stránce nebo ve správci souborů."
+
 msgid "Open the encrypted volume"
 msgstr "Otevřít šifrovaný svazek"
 
@@ -2009,6 +2124,12 @@ msgstr "Otevřít web"
 
 msgid "Open website"
 msgstr "Otevřít web"
+
+msgid "Open when Ashy Pass unlocks"
+msgstr "Otevřít při odemknutí Ashy Pass"
+
+msgid "Open with Ashy Pass"
+msgstr "Otevřít pomocí Ashy Pass"
 
 msgid "Open your browser once, then connect"
 msgstr "Jednou otevřete prohlížeč a pak připojte"
@@ -2116,9 +2237,6 @@ msgstr "Heslo zálohy"
 msgid "Password of the backup file"
 msgstr "Heslo souboru zálohy"
 
-msgid "Password too short"
-msgstr "Heslo je příliš krátké"
-
 msgid "Password-protected .kdbx database"
 msgstr "Databáze .kdbx chráněná heslem"
 
@@ -2180,11 +2298,30 @@ msgstr "Připravuje se…"
 msgid "Previous passwords kept by Ashy Pass when this one was changed."
 msgstr "Předchozí hesla, která Ashy Pass uchoval při změně tohoto hesla."
 
+msgid "Protect"
+msgstr "Chránit"
+
+msgid "Protect a folder"
+msgstr "Chránit složku"
+
+msgid "Protect a folder…"
+msgstr "Chránit složku…"
+
+msgid "Protect with Ashy Pass"
+msgstr "Chránit pomocí Ashy Pass"
+
+#, rust-format
+msgid "Protect “{name}”?"
+msgstr "Chránit složku „{name}“?"
+
 msgid "Protected by a password you choose"
 msgstr "Chráněno heslem, které si zvolíte"
 
 msgid "Protected by a password. Opens in KeePass, KeePassXC and other apps"
 msgstr "Chráněno heslem. Otevře se v KeePass, KeePassXC a dalších aplikacích"
+
+msgid "Protected folders"
+msgstr "Chráněné složky"
 
 msgid "Protection"
 msgstr "Ochrana"
@@ -2221,6 +2358,13 @@ msgstr "Doporučeno pro účty, které uchováváte v trezoru."
 
 msgid "Reconciled items"
 msgstr "Sjednocené položky"
+
+#, rust-format
+msgid "Recovery key of “{name}”"
+msgstr "Klíč pro obnovení složky „{name}“"
+
+msgid "Recovery key…"
+msgstr "Klíč pro obnovení…"
 
 msgid "Refresh listing"
 msgstr "Obnovit seznam"
@@ -2259,11 +2403,21 @@ msgstr "Odebrat složku"
 msgid "Remove from favorites"
 msgstr "Odebrat z oblíbených"
 
+msgid "Remove protection"
+msgstr "Zrušit ochranu"
+
+msgid "Remove protection…"
+msgstr "Zrušit ochranu…"
+
 msgid "Remove table"
 msgstr "Odstranit tabulku"
 
 msgid "Remove the old copy?"
 msgstr "Odebrat starou kopii?"
+
+#, rust-format
+msgid "Remove the protection of “{name}”?"
+msgstr "Zrušit ochranu složky „{name}“?"
 
 msgid "Remove the verification code from"
 msgstr "Odebrat ověřovací kód z"
@@ -2327,6 +2481,12 @@ msgstr "Obnovování kopie…"
 
 msgid "Retention"
 msgstr "Uchování"
+
+msgid ""
+"Right-click a folder in Files, Dolphin or Nemo to protect, open or lock it."
+msgstr ""
+"Kliknutím pravým tlačítkem na složku v aplikaci Soubory, Dolphin nebo Nemo "
+"ji můžete chránit, otevřít nebo zamknout."
 
 msgid "Rose"
 msgstr "Růže"
@@ -2526,6 +2686,9 @@ msgstr "Zobrazit favikony"
 msgid "Show icons beside the codes"
 msgstr "Zobrazit ikony u kódů"
 
+msgid "Show in file manager"
+msgstr "Zobrazit ve správci souborů"
+
 msgid "Show only favorites"
 msgstr "Zobrazit jen oblíbené"
 
@@ -2591,6 +2754,13 @@ msgstr "Krok 2 ze 3"
 
 msgid "Step 3 of 3"
 msgstr "Krok 3 ze 3"
+
+msgid "Still open: files in it are in use"
+msgstr "Stále otevřená: soubory v ní se používají"
+
+#, rust-format
+msgid "Still open: in use by {programs}"
+msgstr "Stále otevřená: používá ji {programs}"
 
 msgid "Strength"
 msgstr "Síla"
@@ -2768,6 +2938,9 @@ msgstr "Soubor se přepíše a smaže. Aktuální trezor tím není dotčen."
 msgid "The folder is empty."
 msgstr "Složka je prázdná."
 
+msgid "The folder was not protected"
+msgstr "Složka nebyla ochráněna"
+
 msgid ""
 "The image is read on this computer only. A screen capture is deleted right "
 "after reading."
@@ -2916,6 +3089,13 @@ msgstr[0] "{} heslo v ní zůstane v trezoru a přesune se do „Bez složky“.
 msgstr[1] "{} hesla v ní zůstanou v trezoru a přesunou se do „Bez složky“."
 msgstr[2] "{} hesel v ní zůstane v trezoru a přesune se do „Bez složky“."
 
+msgid ""
+"Their files stay encrypted on the disk. They open when you unlock Ashy Pass "
+"and lock with it."
+msgstr ""
+"Jejich soubory zůstávají na disku zašifrované. Složky se otevřou, když "
+"odemknete Ashy Pass, a zamknou se spolu s ním."
+
 msgid "There is no PIN on this computer. Nothing was changed."
 msgstr "Na tomto počítači není PIN. Nic nebylo změněno."
 
@@ -3007,6 +3187,15 @@ msgid "This folder is empty"
 msgstr "Tato složka je prázdná"
 
 msgid ""
+"This folder is protected by Ashy Pass. Its files are encrypted in the hidden "
+"folder next to it. Unlock Ashy Pass, or right-click the folder and choose "
+"Open with Ashy Pass, to see them."
+msgstr ""
+"Tuto složku chrání Ashy Pass. Její soubory jsou zašifrované ve skryté složce "
+"vedle ní. Chcete-li je zobrazit, odemkněte Ashy Pass nebo klikněte na složku "
+"pravým tlačítkem a zvolte Otevřít pomocí Ashy Pass."
+
+msgid ""
 "This image could not be opened. Use a PNG, JPEG or WebP picture of up to 20 "
 "MB."
 msgstr ""
@@ -3076,6 +3265,9 @@ msgstr "Koš je prázdný."
 msgid "Trashed entries"
 msgstr "Položky v koši"
 
+msgid "Try again"
+msgstr "Zkusit znovu"
+
 msgid "Turn off"
 msgstr "Vypnout"
 
@@ -3136,9 +3328,6 @@ msgstr "Odemknout"
 msgid "Unlock Drive"
 msgstr "Odemknout disk"
 
-msgid "Unlock Vault"
-msgstr "Odemknout trezor"
-
 msgid "Unlock the vault first"
 msgstr "Nejprve odemkněte trezor"
 
@@ -3164,6 +3353,9 @@ msgstr "Odemkněte hlavním heslem kopie."
 
 msgid "Unlock your vault"
 msgstr "Odemkněte trezor"
+
+msgid "Unlocked"
+msgstr "Odemčená"
 
 msgid "Unlocked at"
 msgstr "Odemčeno v"
@@ -3298,9 +3490,6 @@ msgstr "Trezor zamčen po období nečinnosti"
 msgid "Vault locked. Open windows were closed; unsaved changes were discarded."
 msgstr "Trezor uzamčen. Otevřená okna byla zavřena a neuložené změny zahozeny."
 
-msgid "Vault must be unlocked to configure"
-msgstr "Pro konfiguraci musí být trezor odemčen"
-
 msgid "Vendor"
 msgstr "Výrobce"
 
@@ -3401,6 +3590,16 @@ msgstr "Vymazat zařízení"
 
 msgid "Wiping device"
 msgstr "Mazání zařízení"
+
+#, rust-format
+msgid ""
+"With this key and the hidden folder “{folder}”, the files open even without "
+"Ashy Pass, using the gocryptfs program. Keep it somewhere safe, away from "
+"this computer."
+msgstr ""
+"S tímto klíčem a skrytou složkou „{folder}“ lze soubory otevřít i bez Ashy "
+"Pass, pomocí programu gocryptfs. Uschovejte ho na bezpečném místě mimo tento "
+"počítač."
 
 msgid ""
 "With two-step verification on, pCloud e-mails you about the new sign-in: "
@@ -3507,6 +3706,12 @@ msgstr[0] "synchronizovaná položka"
 msgstr[1] "synchronizované položky"
 msgstr[2] "synchronizovaných položek"
 
+msgid "files in the folder are still open in:"
+msgstr "soubory ve složce jsou stále otevřené v:"
+
+msgid "files in the folder are still open; close them and try again"
+msgstr "soubory ve složce jsou stále otevřené; zavřete je a zkuste to znovu"
+
 msgid "flash storage"
 msgstr "flash úložiště"
 
@@ -3515,6 +3720,9 @@ msgstr "volné"
 
 msgid "free of"
 msgstr "volné z"
+
+msgid "gocryptfs is not installed; install the gocryptfs package"
+msgstr "gocryptfs není nainstalován; nainstalujte balíček gocryptfs"
 
 msgid "high"
 msgstr "vysoká"
@@ -3603,6 +3811,9 @@ msgstr "disk je plný"
 
 msgid "the file or folder does not exist"
 msgstr "soubor nebo složka neexistuje"
+
+msgid "the saved key does not open this folder"
+msgstr "uložený klíč tuto složku neotevře"
 
 msgid "the vault is locked; unlock it and try again"
 msgstr "trezor je zamčený; odemkněte ho a zkuste to znovu"
@@ -3776,6 +3987,14 @@ msgid_plural "{} words"
 msgstr[0] "{} slovo"
 msgstr[1] "{} slova"
 msgstr[2] "{} slov"
+
+#, rust-format
+msgid "“{name}” is not protected"
+msgstr "Složka „{name}“ není chráněná"
+
+#, rust-format
+msgid "“{name}” is protected already"
+msgstr "Složka „{name}“ je již chráněná"
 
 #, rust-format
 msgid "“{}” is deleted for good. This cannot be undone."

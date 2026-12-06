@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ashypass\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-31 15:37-0300\n"
+"POT-Creation-Date: 2026-12-06 17:26-0300\n"
 "PO-Revision-Date: 2026-05-12 19:44\n"
 "Last-Translator: Translation Automator <auto@translator.ai>\n"
 "Language-Team: Russian <ru@li.org>\n"
@@ -175,6 +175,9 @@ msgstr "Разрешить TRIM через зашифрованное отобр
 
 msgid "Allow the browser extension"
 msgstr "Разрешить расширение браузера"
+
+msgid "Also in the file manager"
+msgstr "Также в файловом менеджере"
 
 msgid ""
 "Another device deleted them from the encrypted sync folder. If that was you, "
@@ -432,6 +435,13 @@ msgid "Choose a backup"
 msgstr "Выберите резервную копию"
 
 msgid ""
+"Choose a folder and Ashy Pass encrypts what is in it. It opens when you "
+"unlock the vault and locks with it."
+msgstr ""
+"Выберите папку, и Ashy Pass зашифрует её содержимое. Папка открывается при "
+"разблокировке хранилища и блокируется вместе с ним."
+
+msgid ""
 "Choose a master password. It protects everything you keep in Ashy Pass on "
 "this computer."
 msgstr ""
@@ -582,9 +592,6 @@ msgstr "Подтвердить"
 
 msgid "Confirm Device"
 msgstr "Подтвердить устройство"
-
-msgid "Confirm Password"
-msgstr "Подтвердите пароль"
 
 msgid "Confirm master password"
 msgstr "Подтвердите мастер-пароль"
@@ -788,9 +795,6 @@ msgstr "Не удалось разблокировать хранилище"
 msgid "Create"
 msgstr "Создать"
 
-msgid "Create Master Password"
-msgstr "Создать мастер-пароль"
-
 msgid "Create backup"
 msgstr "Создать резервную копию"
 
@@ -895,6 +899,10 @@ msgstr "Устройство"
 msgid "Device path"
 msgstr "Путь к устройству"
 
+#, rust-format
+msgid "Did not work: {reason}"
+msgstr "Не удалось: {reason}"
+
 msgid "Digits"
 msgstr "Цифры"
 
@@ -930,6 +938,13 @@ msgstr "Диск заблокирован"
 
 msgid "Duplicate items"
 msgstr "Дубликаты"
+
+msgid ""
+"Each folder has its own key, kept in your vault. It comes along in vault "
+"backups."
+msgstr ""
+"У каждой папки собственный ключ, и он сохраняется в вашем хранилище. Он "
+"входит в резервные копии хранилища."
 
 msgid ""
 "Each icon is downloaded from the site itself, which sees your internet "
@@ -973,6 +988,9 @@ msgstr "Зашифровать экспорт KeePass"
 
 msgid "Encrypt again"
 msgstr "Зашифровать заново"
+
+msgid "Encrypt the files of a folder"
+msgstr "Зашифровать файлы папки"
 
 msgid "Encrypted as"
 msgstr "Зашифровано как"
@@ -1144,14 +1162,14 @@ msgstr "Слот ключа FIDO2 добавлен"
 msgid "FIDO2 vault protection unavailable"
 msgstr "Защита хранилища с помощью FIDO2 недоступна"
 
+msgid "FOLDER"
+msgstr "ПАПКА"
+
 msgid "Failed"
 msgstr "Ошибка"
 
 msgid "Failed to scan drives"
 msgstr "Не удалось выполнить сканирование дисков"
-
-msgid "Failed to unlock vault"
-msgstr "Не удалось разблокировать хранилище"
 
 msgid "Favorite"
 msgstr "Избранное"
@@ -1367,6 +1385,9 @@ msgstr ""
 msgid "History cleared"
 msgstr "История очищена"
 
+msgid "How it works"
+msgstr "Как это работает"
+
 msgid "How the master password becomes the encryption key"
 msgstr "Как мастер-пароль превращается в ключ шифрования"
 
@@ -1486,6 +1507,10 @@ msgstr "Внутренняя ошибка: накопитель не прове�
 msgid "It can be restored from Deleted items."
 msgstr "Её можно восстановить из раздела «Удалённые»."
 
+msgid "It is empty: what you put in it from now on is encrypted."
+msgstr ""
+"Она пуста: всё, что вы положите в неё с этого момента, будет зашифровано."
+
 msgid ""
 "It opens the vault on this computer. Nobody can recover it for you — not "
 "even Ashy Pass."
@@ -1500,8 +1525,32 @@ msgid "Items stay here and in the folder; connecting again merges them"
 msgstr ""
 "Записи останутся здесь и в папке; при повторном подключении они объединятся"
 
+msgid ""
+"Its files are decrypted back into the folder, readable by any program, and "
+"the hidden encrypted folder is deleted."
+msgstr ""
+"Её файлы будут расшифрованы обратно в папку и станут доступны любой "
+"программе, а скрытая зашифрованная папка будет удалена."
+
 msgid "Its user, password and other details appear here."
 msgstr "Здесь отображаются пользователь, пароль и другие данные."
+
+#, rust-format
+msgid ""
+"Its {count} file ({size}) moves into the encrypted area, on the same disk. "
+"Leave it alone until it finishes."
+msgid_plural ""
+"Its {count} files ({size}) move into the encrypted area, on the same disk. "
+"Leave them alone until it finishes."
+msgstr[0] ""
+"В ней {count} файл ({size}): он будет перемещён в зашифрованную область на "
+"том же диске. Не трогайте его, пока перенос не завершится."
+msgstr[1] ""
+"В ней {count} файла ({size}): они будут перемещены в зашифрованную область "
+"на том же диске. Не трогайте их, пока перенос не завершится."
+msgstr[2] ""
+"В ней {count} файлов ({size}): они будут перемещены в зашифрованную область "
+"на том же диске. Не трогайте их, пока перенос не завершится."
 
 msgid "KeePass export complete"
 msgstr "Экспорт KeePass завершен"
@@ -1601,14 +1650,35 @@ msgstr "Светлый"
 msgid "Lock"
 msgstr "Заблокировать"
 
+msgid "Lock a protected folder"
+msgstr "Заблокировать защищённую папку"
+
 msgid "Lock after inactivity"
 msgstr "Блокировать при бездействии"
+
+msgid "Lock all"
+msgstr "Заблокировать все"
 
 msgid "Lock the vault now (Ctrl+L)"
 msgstr "Заблокировать хранилище сейчас (Ctrl+L)"
 
 msgid "Lock when the screen locks or the computer sleeps"
 msgstr "Блокировать при блокировке экрана или переходе в сон"
+
+msgid "Lock with Ashy Pass"
+msgstr "Заблокировать с помощью Ashy Pass"
+
+msgid "Locked"
+msgstr "Заблокирована"
+
+msgid "Locked folder - open it with Ashy Pass.txt"
+msgstr "Папка заблокирована - откройте её в Ashy Pass.txt"
+
+msgid "Locked · opens with Ashy Pass"
+msgstr "Заблокирована · открывается в Ashy Pass"
+
+msgid "Locked, nobody can read them"
+msgstr "Заблокированы: прочитать их не может никто"
 
 msgid "Login name"
 msgstr "Логин"
@@ -1654,9 +1724,6 @@ msgstr "Главное меню"
 msgid "Make a backup"
 msgstr "Сделайте резервную копию"
 
-msgid "Master Password"
-msgstr "Мастер-пароль"
-
 msgid "Master password"
 msgstr "Мастер-пароль"
 
@@ -1693,6 +1760,9 @@ msgstr "Современный генератор паролей и зашифр
 msgid "Monochrome"
 msgstr "Монохром"
 
+msgid "More"
+msgstr "Ещё"
+
 msgid "More actions"
 msgstr "Другие действия"
 
@@ -1705,11 +1775,26 @@ msgstr "Переместить в удалённые"
 msgid "Moved to Deleted items"
 msgstr "Перемещено в «Удалённые»"
 
+#, rust-format
+msgid "Moving files: {done} of {total}"
+msgid_plural "Moving files: {done} of {total}"
+msgstr[0] "Перемещение файлов: {done} из {total}"
+msgstr[1] "Перемещение файлов: {done} из {total}"
+msgstr[2] "Перемещение файлов: {done} из {total}"
+
 msgid "My passwords"
 msgstr "Мои пароли"
 
 msgid "Name"
 msgstr "Название"
+
+msgid ""
+"Names and contents are encrypted, in a hidden folder next to the protected "
+"one. Copying it to a backup or a cloud keeps it encrypted."
+msgstr ""
+"Имена и содержимое файлов зашифрованы и хранятся в скрытой папке рядом с "
+"защищённой. При копировании в резервную копию или облако она остаётся "
+"зашифрованной."
 
 msgid "Names, accounts and sites were searched."
 msgstr "Поиск выполнен по названиям, учётным записям и сайтам."
@@ -1804,6 +1889,9 @@ msgstr "Дубликатов нет"
 msgid "No external drives detected"
 msgstr "Внешние диски не обнаружены"
 
+msgid "No extra password"
+msgstr "Без дополнительного пароля"
+
 msgid "No file chosen"
 msgstr "Файл не выбран"
 
@@ -1824,6 +1912,9 @@ msgstr "Пароли не найдены по запросу"
 
 msgid "No previous passwords"
 msgstr "Нет прежних паролей"
+
+msgid "No protected folders"
+msgstr "Нет защищённых папок"
 
 msgid "No security key or recovery phrase changes can be made in this version."
 msgstr ""
@@ -1939,6 +2030,15 @@ msgid "On"
 msgstr "Вкл."
 
 msgid ""
+"On an SSD, traces of the original files can stay on the disk until they are "
+"overwritten. For real secrets, protect an empty folder and put the files in "
+"afterwards."
+msgstr ""
+"На SSD следы исходных файлов могут оставаться на диске, пока не будут "
+"перезаписаны. Для действительно секретных данных защитите пустую папку и "
+"только потом поместите в неё файлы."
+
+msgid ""
 "On the site you want to protect, open the two-step verification settings and "
 "choose an authenticator app. Read the QR code it shows, or copy the setup "
 "key (the letters and numbers shown under the QR code, often behind “Can't "
@@ -1988,11 +2088,22 @@ msgstr ""
 "Менеджеры истории буфера обмена могут хранить копии, которые Ashy Pass не "
 "может удалить."
 
+msgid ""
+"Only folders protected by Ashy Pass open and lock with it. Right-click it "
+"and choose Protect with Ashy Pass to protect it."
+msgstr ""
+"Открываются и блокируются вместе с Ashy Pass только защищённые им папки. "
+"Чтобы защитить эту папку, щёлкните по ней правой кнопкой мыши и выберите "
+"«Защитить с помощью Ashy Pass»."
+
 msgid "Only needed when a site has specific rules"
 msgstr "Нужно, только если у сайта особые требования"
 
 msgid "Only when some entries come from Nextcloud Passwords and others do not"
 msgstr "Только если часть записей из Nextcloud Passwords, а часть — нет"
+
+msgid "Open"
+msgstr "Открыть"
 
 msgid "Open Dropbox"
 msgstr "Открыть Dropbox"
@@ -2002,6 +2113,9 @@ msgstr "Откройте Dropbox, разрешите доступ Ashy Pass и �
 
 msgid "Open a password and mark the star to find it faster."
 msgstr "Откройте пароль и отметьте звёздочку, чтобы быстрее его находить."
+
+msgid "Open a protected folder"
+msgstr "Открыть защищённую папку"
 
 msgid "Open automatically at login"
 msgstr "Открывать автоматически при входе в систему"
@@ -2018,6 +2132,9 @@ msgstr "Открыть изображение…"
 msgid "Open in the store"
 msgstr "Открыть в магазине"
 
+msgid "Open or lock it from this page or from the file manager."
+msgstr "Открывайте и блокируйте её на этой странице или в файловом менеджере."
+
 msgid "Open the encrypted volume"
 msgstr "Открыть зашифрованный том"
 
@@ -2026,6 +2143,12 @@ msgstr "Открыть сайт"
 
 msgid "Open website"
 msgstr "Открыть сайт"
+
+msgid "Open when Ashy Pass unlocks"
+msgstr "Открывать при разблокировке Ashy Pass"
+
+msgid "Open with Ashy Pass"
+msgstr "Открыть с помощью Ashy Pass"
 
 msgid "Open your browser once, then connect"
 msgstr "Откройте браузер один раз, затем подключите"
@@ -2134,9 +2257,6 @@ msgstr "Пароль резервной копии"
 msgid "Password of the backup file"
 msgstr "Пароль файла резервной копии"
 
-msgid "Password too short"
-msgstr "Пароль слишком короткий"
-
 msgid "Password-protected .kdbx database"
 msgstr "База данных .kdbx, защищённая паролем"
 
@@ -2199,11 +2319,30 @@ msgstr "Подготовка…"
 msgid "Previous passwords kept by Ashy Pass when this one was changed."
 msgstr "Прежние пароли, сохранённые Ashy Pass при изменении этого пароля."
 
+msgid "Protect"
+msgstr "Защитить"
+
+msgid "Protect a folder"
+msgstr "Защитить папку"
+
+msgid "Protect a folder…"
+msgstr "Защитить папку…"
+
+msgid "Protect with Ashy Pass"
+msgstr "Защитить с помощью Ashy Pass"
+
+#, rust-format
+msgid "Protect “{name}”?"
+msgstr "Защитить папку «{name}»?"
+
 msgid "Protected by a password you choose"
 msgstr "Защищено выбранным вами паролем"
 
 msgid "Protected by a password. Opens in KeePass, KeePassXC and other apps"
 msgstr "Защищён паролем. Открывается в KeePass, KeePassXC и других приложениях"
+
+msgid "Protected folders"
+msgstr "Защищённые папки"
 
 msgid "Protection"
 msgstr "Защита"
@@ -2240,6 +2379,13 @@ msgstr "Рекомендуется для учётных записей, кот�
 
 msgid "Reconciled items"
 msgstr "Согласованные элементы"
+
+#, rust-format
+msgid "Recovery key of “{name}”"
+msgstr "Ключ восстановления папки «{name}»"
+
+msgid "Recovery key…"
+msgstr "Ключ восстановления…"
 
 msgid "Refresh listing"
 msgstr "Обновить список"
@@ -2279,11 +2425,21 @@ msgstr "Удалить папку"
 msgid "Remove from favorites"
 msgstr "Удалить из избранного"
 
+msgid "Remove protection"
+msgstr "Снять защиту"
+
+msgid "Remove protection…"
+msgstr "Снять защиту…"
+
 msgid "Remove table"
 msgstr "Удалить таблицу"
 
 msgid "Remove the old copy?"
 msgstr "Удалить старую копию?"
+
+#, rust-format
+msgid "Remove the protection of “{name}”?"
+msgstr "Снять защиту с папки «{name}»?"
 
 msgid "Remove the verification code from"
 msgstr "Удалить код подтверждения из"
@@ -2348,6 +2504,12 @@ msgstr "Восстановление копии…"
 
 msgid "Retention"
 msgstr "Хранение"
+
+msgid ""
+"Right-click a folder in Files, Dolphin or Nemo to protect, open or lock it."
+msgstr ""
+"Щёлкните правой кнопкой мыши по папке в приложении «Файлы», Dolphin или "
+"Nemo, чтобы защитить, открыть или заблокировать её."
 
 msgid "Rose"
 msgstr "Роза"
@@ -2549,6 +2711,9 @@ msgstr "Показывать иконки сайтов"
 msgid "Show icons beside the codes"
 msgstr "Показывать значки рядом с кодами"
 
+msgid "Show in file manager"
+msgstr "Показать в файловом менеджере"
+
 msgid "Show only favorites"
 msgstr "Показывать только избранное"
 
@@ -2614,6 +2779,13 @@ msgstr "Шаг 2 из 3"
 
 msgid "Step 3 of 3"
 msgstr "Шаг 3 из 3"
+
+msgid "Still open: files in it are in use"
+msgstr "Всё ещё открыта: её файлы используются"
+
+#, rust-format
+msgid "Still open: in use by {programs}"
+msgstr "Всё ещё открыта: используется в {programs}"
 
 msgid "Strength"
 msgstr "Надёжность"
@@ -2795,6 +2967,9 @@ msgstr "Файл будет перезаписан и удалён. Текуще
 msgid "The folder is empty."
 msgstr "Папка пуста."
 
+msgid "The folder was not protected"
+msgstr "Папка не была защищена"
+
 msgid ""
 "The image is read on this computer only. A screen capture is deleted right "
 "after reading."
@@ -2945,6 +3120,13 @@ msgstr[1] "{} пароля в ней останутся в хранилище и
 msgstr[2] ""
 "{} паролей в ней останутся в хранилище и переместятся в «Без папки»."
 
+msgid ""
+"Their files stay encrypted on the disk. They open when you unlock Ashy Pass "
+"and lock with it."
+msgstr ""
+"Их файлы хранятся на диске в зашифрованном виде. Папки открываются при "
+"разблокировке Ashy Pass и блокируются вместе с ним."
+
 msgid "There is no PIN on this computer. Nothing was changed."
 msgstr "На этом компьютере нет PIN. Ничего не изменено."
 
@@ -3037,6 +3219,15 @@ msgid "This folder is empty"
 msgstr "Эта папка пуста"
 
 msgid ""
+"This folder is protected by Ashy Pass. Its files are encrypted in the hidden "
+"folder next to it. Unlock Ashy Pass, or right-click the folder and choose "
+"Open with Ashy Pass, to see them."
+msgstr ""
+"Эта папка защищена Ashy Pass. Её файлы зашифрованы в скрытой папке рядом с "
+"ней. Чтобы увидеть их, разблокируйте Ashy Pass или щёлкните по папке правой "
+"кнопкой мыши и выберите «Открыть с помощью Ashy Pass»."
+
+msgid ""
 "This image could not be opened. Use a PNG, JPEG or WebP picture of up to 20 "
 "MB."
 msgstr ""
@@ -3106,6 +3297,9 @@ msgstr "Корзина пуста."
 msgid "Trashed entries"
 msgstr "Записи в корзине"
 
+msgid "Try again"
+msgstr "Повторить"
+
 msgid "Turn off"
 msgstr "Выключить"
 
@@ -3167,9 +3361,6 @@ msgstr "Разблокировать"
 msgid "Unlock Drive"
 msgstr "Разблокировать диск"
 
-msgid "Unlock Vault"
-msgstr "Разблокировать хранилище"
-
 msgid "Unlock the vault first"
 msgstr "Сначала разблокируйте хранилище"
 
@@ -3197,6 +3388,9 @@ msgstr "Разблокируйте мастер-паролем копии."
 
 msgid "Unlock your vault"
 msgstr "Разблокируйте хранилище"
+
+msgid "Unlocked"
+msgstr "Разблокирована"
 
 msgid "Unlocked at"
 msgstr "Разблокировано в"
@@ -3336,9 +3530,6 @@ msgstr ""
 "Хранилище заблокировано. Открытые окна закрыты, несохранённые изменения "
 "отброшены."
 
-msgid "Vault must be unlocked to configure"
-msgstr "Для настройки необходимо разблокировать хранилище"
-
 msgid "Vendor"
 msgstr "Производитель"
 
@@ -3439,6 +3630,16 @@ msgstr "Очистить устройство"
 
 msgid "Wiping device"
 msgstr "Очистка устройства"
+
+#, rust-format
+msgid ""
+"With this key and the hidden folder “{folder}”, the files open even without "
+"Ashy Pass, using the gocryptfs program. Keep it somewhere safe, away from "
+"this computer."
+msgstr ""
+"С этим ключом и скрытой папкой «{folder}» файлы можно открыть даже без Ashy "
+"Pass, с помощью программы gocryptfs. Храните ключ в надёжном месте, не на "
+"этом компьютере."
 
 msgid ""
 "With two-step verification on, pCloud e-mails you about the new sign-in: "
@@ -3545,6 +3746,12 @@ msgstr[0] "запись синхронизирована"
 msgstr[1] "записи синхронизированы"
 msgstr[2] "записей синхронизировано"
 
+msgid "files in the folder are still open in:"
+msgstr "файлы в папке всё ещё открыты в:"
+
+msgid "files in the folder are still open; close them and try again"
+msgstr "файлы в папке всё ещё открыты; закройте их и повторите попытку"
+
 msgid "flash storage"
 msgstr "флэш-накопитель"
 
@@ -3553,6 +3760,9 @@ msgstr "свободно"
 
 msgid "free of"
 msgstr "свободно из"
+
+msgid "gocryptfs is not installed; install the gocryptfs package"
+msgstr "gocryptfs не установлен; установите пакет gocryptfs"
 
 msgid "high"
 msgstr "высокая"
@@ -3641,6 +3851,9 @@ msgstr "диск заполнен"
 
 msgid "the file or folder does not exist"
 msgstr "файл или папка не существует"
+
+msgid "the saved key does not open this folder"
+msgstr "сохранённый ключ не открывает эту папку"
 
 msgid "the vault is locked; unlock it and try again"
 msgstr "хранилище заблокировано; разблокируйте его и повторите попытку"
@@ -3816,6 +4029,14 @@ msgid_plural "{} words"
 msgstr[0] "{} слово"
 msgstr[1] "{} слова"
 msgstr[2] "{} слов"
+
+#, rust-format
+msgid "“{name}” is not protected"
+msgstr "Папка «{name}» не защищена"
+
+#, rust-format
+msgid "“{name}” is protected already"
+msgstr "Папка «{name}» уже защищена"
 
 #, rust-format
 msgid "“{}” is deleted for good. This cannot be undone."

@@ -1,8 +1,9 @@
 //! Ashy Pass core library.
 //!
 //! Provides cryptography, encrypted SQLite storage, password generation,
-//! TOTP (RFC 6238), CSV/Aegis/andOTP importers, Google Drive backup and
-//! optional FIDO2 second-factor. UI-free; consumed by `ashypass-app`.
+//! TOTP (RFC 6238), CSV/Aegis/andOTP importers, Google Drive backup,
+//! folders encrypted in place with gocryptfs (Linux) and optional FIDO2
+//! second-factor. UI-free; consumed by `ashypass-app`.
 
 pub mod audit;
 pub mod backup;
@@ -17,6 +18,8 @@ pub mod favicons;
 pub mod generator;
 pub mod hibp;
 pub mod importers;
+#[cfg(target_os = "linux")]
+pub mod protected_folder;
 pub mod quick_unlock;
 pub mod server_url;
 pub mod settings;

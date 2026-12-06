@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ashypass\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-31 15:37-0300\n"
+"POT-Creation-Date: 2026-12-06 17:26-0300\n"
 "PO-Revision-Date: 2026-05-12 19:23\n"
 "Last-Translator: Translation Automator <auto@translator.ai>\n"
 "Language-Team: Greek <el@li.org>\n"
@@ -176,6 +176,9 @@ msgstr "Να επιτρέπεται το TRIM μέσω κρυπτογραφημ�
 
 msgid "Allow the browser extension"
 msgstr "Να επιτρέπεται η επέκταση του προγράμματος περιήγησης"
+
+msgid "Also in the file manager"
+msgstr "Και στη διαχείριση αρχείων"
 
 msgid ""
 "Another device deleted them from the encrypted sync folder. If that was you, "
@@ -440,6 +443,13 @@ msgid "Choose a backup"
 msgstr "Επιλέξτε αντίγραφο ασφαλείας"
 
 msgid ""
+"Choose a folder and Ashy Pass encrypts what is in it. It opens when you "
+"unlock the vault and locks with it."
+msgstr ""
+"Επιλέξτε έναν φάκελο και το Ashy Pass κρυπτογραφεί το περιεχόμενό του. "
+"Ανοίγει όταν ξεκλειδώνετε το θησαυροφυλάκιο και κλειδώνει μαζί του."
+
+msgid ""
 "Choose a master password. It protects everything you keep in Ashy Pass on "
 "this computer."
 msgstr ""
@@ -591,9 +601,6 @@ msgstr "Επιβεβαίωση"
 
 msgid "Confirm Device"
 msgstr "Επιβεβαίωση Συσκευής"
-
-msgid "Confirm Password"
-msgstr "Επιβεβαίωση Κωδικού Πρόσβασης"
 
 msgid "Confirm master password"
 msgstr "Επιβεβαίωση κύριου κωδικού πρόσβασης"
@@ -801,9 +808,6 @@ msgstr "Δεν ήταν δυνατό το ξεκλείδωμα του θησαυ
 msgid "Create"
 msgstr "Δημιουργία"
 
-msgid "Create Master Password"
-msgstr "Δημιουργία Κύριου Κωδικού Πρόσβασης"
-
 msgid "Create backup"
 msgstr "Δημιουργία αντιγράφου ασφαλείας"
 
@@ -908,6 +912,10 @@ msgstr "Συσκευή"
 msgid "Device path"
 msgstr "Διαδρομή συσκευής"
 
+#, rust-format
+msgid "Did not work: {reason}"
+msgstr "Απέτυχε: {reason}"
+
 msgid "Digits"
 msgstr "Ψηφία"
 
@@ -944,6 +952,13 @@ msgstr "Η μονάδα κλειδώθηκε"
 
 msgid "Duplicate items"
 msgstr "Διπλότυπα στοιχεία"
+
+msgid ""
+"Each folder has its own key, kept in your vault. It comes along in vault "
+"backups."
+msgstr ""
+"Κάθε φάκελος έχει το δικό του κλειδί, που φυλάσσεται στο θησαυροφυλάκιό σας. "
+"Περιλαμβάνεται στα αντίγραφα ασφαλείας του θησαυροφυλακίου."
 
 msgid ""
 "Each icon is downloaded from the site itself, which sees your internet "
@@ -988,6 +1003,9 @@ msgstr "Κρυπτογράφηση εξαγωγής KeePass"
 
 msgid "Encrypt again"
 msgstr "Νέα κρυπτογράφηση"
+
+msgid "Encrypt the files of a folder"
+msgstr "Κρυπτογράφηση των αρχείων ενός φακέλου"
 
 msgid "Encrypted as"
 msgstr "Κρυπτογραφήθηκε ως"
@@ -1163,14 +1181,14 @@ msgstr "Η υποδοχή κλειδιού FIDO2 προστέθηκε"
 msgid "FIDO2 vault protection unavailable"
 msgstr "Η προστασία FIDO2 του θησαυροφυλακίου δεν είναι διαθέσιμη"
 
+msgid "FOLDER"
+msgstr "ΦΑΚΕΛΟΣ"
+
 msgid "Failed"
 msgstr "Απέτυχε"
 
 msgid "Failed to scan drives"
 msgstr "Αποτυχία σάρωσης δίσκων"
-
-msgid "Failed to unlock vault"
-msgstr "Αποτυχία ξεκλειδώματος θησαυροφυλακίου"
 
 msgid "Favorite"
 msgstr "Αγαπημένο"
@@ -1393,6 +1411,9 @@ msgstr ""
 msgid "History cleared"
 msgstr "Το ιστορικό εκκαθαρίστηκε"
 
+msgid "How it works"
+msgstr "Πώς λειτουργεί"
+
 msgid "How the master password becomes the encryption key"
 msgstr "Πώς ο κύριος κωδικός πρόσβασης γίνεται κλειδί κρυπτογράφησης"
 
@@ -1511,6 +1532,9 @@ msgstr "Εσωτερικό σφάλμα: η μονάδα δεν ελέγχθηκ
 msgid "It can be restored from Deleted items."
 msgstr "Μπορεί να επαναφερθεί από τα Διαγραμμένα στοιχεία."
 
+msgid "It is empty: what you put in it from now on is encrypted."
+msgstr "Είναι κενός: ό,τι βάζετε σε αυτόν από εδώ και πέρα κρυπτογραφείται."
+
 msgid ""
 "It opens the vault on this computer. Nobody can recover it for you — not "
 "even Ashy Pass."
@@ -1525,9 +1549,30 @@ msgid "Items stay here and in the folder; connecting again merges them"
 msgstr ""
 "Τα στοιχεία παραμένουν εδώ και στον φάκελο· μια νέα σύνδεση τα συγχωνεύει"
 
+msgid ""
+"Its files are decrypted back into the folder, readable by any program, and "
+"the hidden encrypted folder is deleted."
+msgstr ""
+"Τα αρχεία του αποκρυπτογραφούνται πίσω στον φάκελο, ώστε να τα διαβάζει "
+"οποιοδήποτε πρόγραμμα, και ο κρυφός κρυπτογραφημένος φάκελος διαγράφεται."
+
 msgid "Its user, password and other details appear here."
 msgstr ""
 "Ο χρήστης, ο κωδικός πρόσβασης και οι άλλες λεπτομέρειες εμφανίζονται εδώ."
+
+#, rust-format
+msgid ""
+"Its {count} file ({size}) moves into the encrypted area, on the same disk. "
+"Leave it alone until it finishes."
+msgid_plural ""
+"Its {count} files ({size}) move into the encrypted area, on the same disk. "
+"Leave them alone until it finishes."
+msgstr[0] ""
+"Το {count} αρχείο του ({size}) μετακινείται στην κρυπτογραφημένη περιοχή, "
+"στον ίδιο δίσκο. Μην το πειράζετε μέχρι να ολοκληρωθεί η διαδικασία."
+msgstr[1] ""
+"Τα {count} αρχεία του ({size}) μετακινούνται στην κρυπτογραφημένη περιοχή, "
+"στον ίδιο δίσκο. Μην τα πειράζετε μέχρι να ολοκληρωθεί η διαδικασία."
 
 msgid "KeePass export complete"
 msgstr "Η εξαγωγή KeePass ολοκληρώθηκε"
@@ -1630,14 +1675,35 @@ msgstr "Ανοιχτό"
 msgid "Lock"
 msgstr "Κλείδωμα"
 
+msgid "Lock a protected folder"
+msgstr "Κλείδωμα προστατευμένου φακέλου"
+
 msgid "Lock after inactivity"
 msgstr "Κλείδωμα μετά από αδράνεια"
+
+msgid "Lock all"
+msgstr "Κλείδωμα όλων"
 
 msgid "Lock the vault now (Ctrl+L)"
 msgstr "Κλείδωμα του θησαυροφυλακίου τώρα (Ctrl+L)"
 
 msgid "Lock when the screen locks or the computer sleeps"
 msgstr "Κλείδωμα όταν κλειδώνει η οθόνη ή ο υπολογιστής μπαίνει σε αναστολή"
+
+msgid "Lock with Ashy Pass"
+msgstr "Κλείδωμα με το Ashy Pass"
+
+msgid "Locked"
+msgstr "Κλειδωμένος"
+
+msgid "Locked folder - open it with Ashy Pass.txt"
+msgstr "Κλειδωμένος φάκελος - ανοίξτε τον με το Ashy Pass.txt"
+
+msgid "Locked · opens with Ashy Pass"
+msgstr "Κλειδωμένος · ανοίγει με το Ashy Pass"
+
+msgid "Locked, nobody can read them"
+msgstr "Κλειδωμένα, κανείς δεν μπορεί να τα διαβάσει"
 
 msgid "Login name"
 msgstr "Όνομα σύνδεσης"
@@ -1685,9 +1751,6 @@ msgstr "Κύριο μενού"
 msgid "Make a backup"
 msgstr "Δημιουργήστε αντίγραφο ασφαλείας"
 
-msgid "Master Password"
-msgstr "Κύριος Κωδικός Πρόσβασης"
-
 msgid "Master password"
 msgstr "Κύριος κωδικός πρόσβασης"
 
@@ -1727,6 +1790,9 @@ msgstr ""
 msgid "Monochrome"
 msgstr "Μονόχρωμο"
 
+msgid "More"
+msgstr "Περισσότερα"
+
 msgid "More actions"
 msgstr "Περισσότερες ενέργειες"
 
@@ -1739,11 +1805,25 @@ msgstr "Μετακίνηση στα Διαγραμμένα"
 msgid "Moved to Deleted items"
 msgstr "Μετακινήθηκε στα Διαγραμμένα στοιχεία"
 
+#, rust-format
+msgid "Moving files: {done} of {total}"
+msgid_plural "Moving files: {done} of {total}"
+msgstr[0] "Μετακίνηση αρχείων: {done} από {total}"
+msgstr[1] "Μετακίνηση αρχείων: {done} από {total}"
+
 msgid "My passwords"
 msgstr "Οι κωδικοί μου"
 
 msgid "Name"
 msgstr "Όνομα"
+
+msgid ""
+"Names and contents are encrypted, in a hidden folder next to the protected "
+"one. Copying it to a backup or a cloud keeps it encrypted."
+msgstr ""
+"Τα ονόματα και τα περιεχόμενα κρυπτογραφούνται σε έναν κρυφό φάκελο δίπλα "
+"στον προστατευμένο. Αν τον αντιγράψετε σε αντίγραφο ασφαλείας ή στο cloud, "
+"παραμένει κρυπτογραφημένος."
 
 msgid "Names, accounts and sites were searched."
 msgstr "Έγινε αναζήτηση σε ονόματα, λογαριασμούς και ιστοτόπους."
@@ -1841,6 +1921,9 @@ msgstr "Κανένα διπλότυπο στοιχείο"
 msgid "No external drives detected"
 msgstr "Δεν εντοπίστηκαν εξωτερικές μονάδες δίσκου"
 
+msgid "No extra password"
+msgstr "Χωρίς επιπλέον κωδικό πρόσβασης"
+
 msgid "No file chosen"
 msgstr "Δεν επιλέχθηκε αρχείο"
 
@@ -1861,6 +1944,9 @@ msgstr "Δεν βρέθηκαν κωδικοί πρόσβασης για"
 
 msgid "No previous passwords"
 msgstr "Δεν υπάρχουν προηγούμενοι κωδικοί"
+
+msgid "No protected folders"
+msgstr "Δεν υπάρχουν προστατευμένοι φάκελοι"
 
 msgid "No security key or recovery phrase changes can be made in this version."
 msgstr ""
@@ -1983,6 +2069,15 @@ msgid "On"
 msgstr "Ενεργό"
 
 msgid ""
+"On an SSD, traces of the original files can stay on the disk until they are "
+"overwritten. For real secrets, protect an empty folder and put the files in "
+"afterwards."
+msgstr ""
+"Σε δίσκο SSD, ίχνη των αρχικών αρχείων μπορεί να παραμείνουν στον δίσκο "
+"μέχρι να αντικατασταθούν. Για πραγματικά απόρρητα δεδομένα, προστατέψτε έναν "
+"κενό φάκελο και μεταφέρετε τα αρχεία μέσα αργότερα."
+
+msgid ""
 "On the site you want to protect, open the two-step verification settings and "
 "choose an authenticator app. Read the QR code it shows, or copy the setup "
 "key (the letters and numbers shown under the QR code, often behind “Can't "
@@ -2030,6 +2125,14 @@ msgstr ""
 "διαχειριστές ιστορικού προχείρου μπορεί να κρατούν αντίγραφα που το Ashy "
 "Pass δεν μπορεί να αφαιρέσει."
 
+msgid ""
+"Only folders protected by Ashy Pass open and lock with it. Right-click it "
+"and choose Protect with Ashy Pass to protect it."
+msgstr ""
+"Μόνο οι φάκελοι που προστατεύονται από το Ashy Pass ανοίγουν και κλειδώνουν "
+"με αυτό. Για να προστατέψετε αυτόν τον φάκελο, κάντε δεξί κλικ πάνω του και "
+"επιλέξτε «Προστασία με το Ashy Pass»."
+
 msgid "Only needed when a site has specific rules"
 msgstr "Χρειάζεται μόνο όταν ένας ιστότοπος έχει ειδικούς κανόνες"
 
@@ -2037,6 +2140,9 @@ msgid "Only when some entries come from Nextcloud Passwords and others do not"
 msgstr ""
 "Μόνο όταν κάποιες καταχωρήσεις προέρχονται από το Nextcloud Passwords και "
 "άλλες όχι"
+
+msgid "Open"
+msgstr "Άνοιγμα"
 
 msgid "Open Dropbox"
 msgstr "Άνοιγμα του Dropbox"
@@ -2049,6 +2155,9 @@ msgstr ""
 msgid "Open a password and mark the star to find it faster."
 msgstr ""
 "Ανοίξτε έναν κωδικό και πατήστε το αστέρι για να τον βρίσκετε πιο γρήγορα."
+
+msgid "Open a protected folder"
+msgstr "Άνοιγμα προστατευμένου φακέλου"
 
 msgid "Open automatically at login"
 msgstr "Αυτόματο άνοιγμα κατά τη σύνδεση"
@@ -2065,6 +2174,10 @@ msgstr "Άνοιγμα εικόνας…"
 msgid "Open in the store"
 msgstr "Άνοιγμα στο κατάστημα"
 
+msgid "Open or lock it from this page or from the file manager."
+msgstr ""
+"Ανοίξτε ή κλειδώστε τον από αυτήν τη σελίδα ή από τη διαχείριση αρχείων."
+
 msgid "Open the encrypted volume"
 msgstr "Άνοιγμα του κρυπτογραφημένου τόμου"
 
@@ -2073,6 +2186,12 @@ msgstr "Άνοιγμα του ιστότοπου"
 
 msgid "Open website"
 msgstr "Άνοιγμα ιστοτόπου"
+
+msgid "Open when Ashy Pass unlocks"
+msgstr "Άνοιγμα κατά το ξεκλείδωμα του Ashy Pass"
+
+msgid "Open with Ashy Pass"
+msgstr "Άνοιγμα με το Ashy Pass"
 
 msgid "Open your browser once, then connect"
 msgstr "Ανοίξτε μία φορά το πρόγραμμα περιήγησης και μετά συνδέστε"
@@ -2186,9 +2305,6 @@ msgstr "Κωδικός του αντιγράφου ασφαλείας"
 msgid "Password of the backup file"
 msgstr "Κωδικός του αρχείου αντιγράφου ασφαλείας"
 
-msgid "Password too short"
-msgstr "Ο κωδικός πρόσβασης είναι πολύ μικρός"
-
 msgid "Password-protected .kdbx database"
 msgstr "Βάση δεδομένων .kdbx με κωδικό πρόσβασης"
 
@@ -2253,6 +2369,22 @@ msgstr "Προετοιμασία…"
 msgid "Previous passwords kept by Ashy Pass when this one was changed."
 msgstr "Προηγούμενοι κωδικοί που κράτησε το Ashy Pass όταν άλλαξε αυτός."
 
+msgid "Protect"
+msgstr "Προστασία"
+
+msgid "Protect a folder"
+msgstr "Προστασία φακέλου"
+
+msgid "Protect a folder…"
+msgstr "Προστασία φακέλου…"
+
+msgid "Protect with Ashy Pass"
+msgstr "Προστασία με το Ashy Pass"
+
+#, rust-format
+msgid "Protect “{name}”?"
+msgstr "Προστασία του φακέλου «{name}»;"
+
 msgid "Protected by a password you choose"
 msgstr "Προστατεύεται με κωδικό της επιλογής σας"
 
@@ -2260,6 +2392,9 @@ msgid "Protected by a password. Opens in KeePass, KeePassXC and other apps"
 msgstr ""
 "Προστατεύεται με κωδικό πρόσβασης. Ανοίγει στο KeePass, στο KeePassXC και σε "
 "άλλες εφαρμογές"
+
+msgid "Protected folders"
+msgstr "Προστατευμένοι φάκελοι"
 
 msgid "Protection"
 msgstr "Προστασία"
@@ -2296,6 +2431,13 @@ msgstr "Συνιστάται για λογαριασμούς που φυλάτε
 
 msgid "Reconciled items"
 msgstr "Συγχρονισμένα στοιχεία"
+
+#, rust-format
+msgid "Recovery key of “{name}”"
+msgstr "Κλειδί ανάκτησης του φακέλου «{name}»"
+
+msgid "Recovery key…"
+msgstr "Κλειδί ανάκτησης…"
 
 msgid "Refresh listing"
 msgstr "Ανανέωση λίστας"
@@ -2334,11 +2476,21 @@ msgstr "Αφαίρεση φακέλου"
 msgid "Remove from favorites"
 msgstr "Αφαίρεση από τα αγαπημένα"
 
+msgid "Remove protection"
+msgstr "Κατάργηση προστασίας"
+
+msgid "Remove protection…"
+msgstr "Κατάργηση προστασίας…"
+
 msgid "Remove table"
 msgstr "Αφαίρεση πίνακα"
 
 msgid "Remove the old copy?"
 msgstr "Αφαίρεση του παλιού αντιγράφου;"
+
+#, rust-format
+msgid "Remove the protection of “{name}”?"
+msgstr "Κατάργηση της προστασίας του φακέλου «{name}»;"
 
 msgid "Remove the verification code from"
 msgstr "Αφαίρεση του κωδικού επαλήθευσης από"
@@ -2405,6 +2557,12 @@ msgstr "Επαναφορά του αντιγράφου…"
 
 msgid "Retention"
 msgstr "Διατήρηση"
+
+msgid ""
+"Right-click a folder in Files, Dolphin or Nemo to protect, open or lock it."
+msgstr ""
+"Κάντε δεξί κλικ σε έναν φάκελο στα Αρχεία, στο Dolphin ή στο Nemo για να τον "
+"προστατέψετε, να τον ανοίξετε ή να τον κλειδώσετε."
 
 msgid "Rose"
 msgstr "Ρόδο"
@@ -2613,6 +2771,9 @@ msgstr "Εμφάνιση favicons"
 msgid "Show icons beside the codes"
 msgstr "Εμφάνιση εικονιδίων δίπλα στους κωδικούς"
 
+msgid "Show in file manager"
+msgstr "Εμφάνιση στη διαχείριση αρχείων"
+
 msgid "Show only favorites"
 msgstr "Μόνο τα αγαπημένα"
 
@@ -2678,6 +2839,13 @@ msgstr "Βήμα 2 από 3"
 
 msgid "Step 3 of 3"
 msgstr "Βήμα 3 από 3"
+
+msgid "Still open: files in it are in use"
+msgstr "Παραμένει ανοιχτός: κάποια αρχεία του χρησιμοποιούνται"
+
+#, rust-format
+msgid "Still open: in use by {programs}"
+msgstr "Παραμένει ανοιχτός: χρησιμοποιείται από {programs}"
 
 msgid "Strength"
 msgstr "Ισχύς"
@@ -2866,6 +3034,9 @@ msgstr ""
 msgid "The folder is empty."
 msgstr "Ο φάκελος είναι κενός."
 
+msgid "The folder was not protected"
+msgstr "Ο φάκελος δεν προστατεύτηκε"
+
 msgid ""
 "The image is read on this computer only. A screen capture is deleted right "
 "after reading."
@@ -3020,6 +3191,13 @@ msgstr[1] ""
 "Οι {} κωδικοί που περιέχει παραμένουν στο θησαυροφυλάκιο και μετακινούνται "
 "στο «Χωρίς φάκελο»."
 
+msgid ""
+"Their files stay encrypted on the disk. They open when you unlock Ashy Pass "
+"and lock with it."
+msgstr ""
+"Τα αρχεία τους παραμένουν κρυπτογραφημένα στον δίσκο. Ανοίγουν όταν "
+"ξεκλειδώνετε το Ashy Pass και κλειδώνουν μαζί του."
+
 msgid "There is no PIN on this computer. Nothing was changed."
 msgstr "Δεν υπάρχει PIN σε αυτόν τον υπολογιστή. Δεν άλλαξε τίποτα."
 
@@ -3114,6 +3292,16 @@ msgid "This folder is empty"
 msgstr "Αυτός ο φάκελος είναι κενός"
 
 msgid ""
+"This folder is protected by Ashy Pass. Its files are encrypted in the hidden "
+"folder next to it. Unlock Ashy Pass, or right-click the folder and choose "
+"Open with Ashy Pass, to see them."
+msgstr ""
+"Αυτός ο φάκελος προστατεύεται από το Ashy Pass. Τα αρχεία του είναι "
+"κρυπτογραφημένα στον κρυφό φάκελο δίπλα του. Για να τα δείτε, ξεκλειδώστε το "
+"Ashy Pass ή κάντε δεξί κλικ στον φάκελο και επιλέξτε «Άνοιγμα με το Ashy "
+"Pass»."
+
+msgid ""
 "This image could not be opened. Use a PNG, JPEG or WebP picture of up to 20 "
 "MB."
 msgstr ""
@@ -3185,6 +3373,9 @@ msgstr "Ο κάδος είναι άδειος."
 msgid "Trashed entries"
 msgstr "Εγγραφές στον κάδο"
 
+msgid "Try again"
+msgstr "Δοκιμάστε ξανά"
+
 msgid "Turn off"
 msgstr "Απενεργοποίηση"
 
@@ -3248,9 +3439,6 @@ msgstr "Ξεκλείδωμα"
 msgid "Unlock Drive"
 msgstr "Ξεκλείδωμα δίσκου"
 
-msgid "Unlock Vault"
-msgstr "Ξεκλείδωμα Θυρίδας"
-
 msgid "Unlock the vault first"
 msgstr "Ξεκλειδώστε πρώτα το Vault"
 
@@ -3279,6 +3467,9 @@ msgstr "Ξεκλειδώστε με τον κύριο κωδικό πρόσβα�
 
 msgid "Unlock your vault"
 msgstr "Ξεκλειδώστε το θησαυροφυλάκιό σας"
+
+msgid "Unlocked"
+msgstr "Ξεκλείδωτος"
 
 msgid "Unlocked at"
 msgstr "Ξεκλειδώθηκε στις"
@@ -3423,9 +3614,6 @@ msgstr ""
 "Το θησαυροφυλάκιο κλειδώθηκε. Τα ανοιχτά παράθυρα έκλεισαν και οι μη "
 "αποθηκευμένες αλλαγές απορρίφθηκαν."
 
-msgid "Vault must be unlocked to configure"
-msgstr "Το Vault πρέπει να ξεκλειδωθεί για διαμόρφωση"
-
 msgid "Vendor"
 msgstr "Κατασκευαστής"
 
@@ -3526,6 +3714,16 @@ msgstr "Εκκαθάριση συσκευής"
 
 msgid "Wiping device"
 msgstr "Εκκαθάριση συσκευής"
+
+#, rust-format
+msgid ""
+"With this key and the hidden folder “{folder}”, the files open even without "
+"Ashy Pass, using the gocryptfs program. Keep it somewhere safe, away from "
+"this computer."
+msgstr ""
+"Με αυτό το κλειδί και τον κρυφό φάκελο «{folder}», τα αρχεία ανοίγουν ακόμα "
+"και χωρίς το Ashy Pass, με το πρόγραμμα gocryptfs. Φυλάξτε το κάπου ασφαλές, "
+"μακριά από αυτόν τον υπολογιστή."
 
 msgid ""
 "With two-step verification on, pCloud e-mails you about the new sign-in: "
@@ -3635,6 +3833,12 @@ msgid_plural "entries synchronized"
 msgstr[0] "καταχώρηση συγχρονίστηκε"
 msgstr[1] "καταχωρήσεις συγχρονίστηκαν"
 
+msgid "files in the folder are still open in:"
+msgstr "αρχεία του φακέλου είναι ακόμα ανοιχτά σε:"
+
+msgid "files in the folder are still open; close them and try again"
+msgstr "αρχεία του φακέλου είναι ακόμα ανοιχτά· κλείστε τα και δοκιμάστε ξανά"
+
 msgid "flash storage"
 msgstr "μνήμη flash"
 
@@ -3643,6 +3847,9 @@ msgstr "ελεύθερο"
 
 msgid "free of"
 msgstr "ελεύθερο από"
+
+msgid "gocryptfs is not installed; install the gocryptfs package"
+msgstr "το gocryptfs δεν είναι εγκατεστημένο· εγκαταστήστε το πακέτο gocryptfs"
 
 msgid "high"
 msgstr "υψηλή"
@@ -3727,6 +3934,9 @@ msgstr "ο δίσκος είναι γεμάτος"
 
 msgid "the file or folder does not exist"
 msgstr "το αρχείο ή ο φάκελος δεν υπάρχει"
+
+msgid "the saved key does not open this folder"
+msgstr "το αποθηκευμένο κλειδί δεν ανοίγει αυτόν τον φάκελο"
 
 msgid "the vault is locked; unlock it and try again"
 msgstr "η θυρίδα είναι κλειδωμένη· ξεκλειδώστε την και δοκιμάστε ξανά"
@@ -3884,6 +4094,14 @@ msgid "{} word"
 msgid_plural "{} words"
 msgstr[0] "{} λέξη"
 msgstr[1] "{} λέξεις"
+
+#, rust-format
+msgid "“{name}” is not protected"
+msgstr "ο φάκελος «{name}» δεν προστατεύεται"
+
+#, rust-format
+msgid "“{name}” is protected already"
+msgstr "ο φάκελος «{name}» προστατεύεται ήδη"
 
 #, rust-format
 msgid "“{}” is deleted for good. This cannot be undone."

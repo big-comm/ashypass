@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ashypass\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-31 15:37-0300\n"
+"POT-Creation-Date: 2026-12-06 17:26-0300\n"
 "PO-Revision-Date: 2026-05-12 19:47\n"
 "Last-Translator: Translation Automator <auto@translator.ai>\n"
 "Language-Team: Turkish <tr@li.org>\n"
@@ -175,6 +175,9 @@ msgstr "Şifrelenmiş eşleme üzerinden TRIM'e izin ver"
 
 msgid "Allow the browser extension"
 msgstr "Tarayıcı eklentisine izin ver"
+
+msgid "Also in the file manager"
+msgstr "Dosya yöneticisinde de"
 
 msgid ""
 "Another device deleted them from the encrypted sync folder. If that was you, "
@@ -433,6 +436,13 @@ msgid "Choose a backup"
 msgstr "Bir yedek seçin"
 
 msgid ""
+"Choose a folder and Ashy Pass encrypts what is in it. It opens when you "
+"unlock the vault and locks with it."
+msgstr ""
+"Bir klasör seçin, Ashy Pass içindekileri şifrelesin. Kasanın kilidini "
+"açtığınızda açılır ve kasayla birlikte kilitlenir."
+
+msgid ""
 "Choose a master password. It protects everything you keep in Ashy Pass on "
 "this computer."
 msgstr ""
@@ -583,9 +593,6 @@ msgstr "Onayla"
 
 msgid "Confirm Device"
 msgstr "Cihazı Onayla"
-
-msgid "Confirm Password"
-msgstr "Parolayı Onayla"
 
 msgid "Confirm master password"
 msgstr "Ana parolayı onaylayın"
@@ -788,9 +795,6 @@ msgstr "Kasanın kilidi açılamadı"
 msgid "Create"
 msgstr "Oluştur"
 
-msgid "Create Master Password"
-msgstr "Ana Şifre Oluştur"
-
 msgid "Create backup"
 msgstr "Yedek oluştur"
 
@@ -892,6 +896,10 @@ msgstr "Cihaz"
 msgid "Device path"
 msgstr "Aygıt yolu"
 
+#, rust-format
+msgid "Did not work: {reason}"
+msgstr "Başarısız oldu: {reason}"
+
 msgid "Digits"
 msgstr "Basamak Sayısı"
 
@@ -927,6 +935,13 @@ msgstr "Sürücü kilitlendi"
 
 msgid "Duplicate items"
 msgstr "Yinelenen öğeler"
+
+msgid ""
+"Each folder has its own key, kept in your vault. It comes along in vault "
+"backups."
+msgstr ""
+"Her klasörün kasanızda saklanan kendi anahtarı vardır. Bu anahtar kasa "
+"yedeklerine de dahil edilir."
 
 msgid ""
 "Each icon is downloaded from the site itself, which sees your internet "
@@ -970,6 +985,9 @@ msgstr "KeePass dışa aktarımını şifrele"
 
 msgid "Encrypt again"
 msgstr "Yeniden şifrele"
+
+msgid "Encrypt the files of a folder"
+msgstr "Bir klasörün dosyalarını şifrele"
 
 msgid "Encrypted as"
 msgstr "Şifrelenmiş olarak"
@@ -1138,14 +1156,14 @@ msgstr "FIDO2 anahtar yuvası eklendi"
 msgid "FIDO2 vault protection unavailable"
 msgstr "FIDO2 kasa koruması kullanılamıyor"
 
+msgid "FOLDER"
+msgstr "KLASÖR"
+
 msgid "Failed"
 msgstr "Başarısız"
 
 msgid "Failed to scan drives"
 msgstr "Sürücüler taranamadı"
-
-msgid "Failed to unlock vault"
-msgstr "Kasa kilidi açılamadı"
 
 msgid "Favorite"
 msgstr "Favori"
@@ -1362,6 +1380,9 @@ msgstr ""
 msgid "History cleared"
 msgstr "Geçmiş temizlendi"
 
+msgid "How it works"
+msgstr "Nasıl çalışır"
+
 msgid "How the master password becomes the encryption key"
 msgstr "Ana parolanın şifreleme anahtarına nasıl dönüştüğü"
 
@@ -1479,6 +1500,9 @@ msgstr "İç hata: sürücü denetlenmedi"
 msgid "It can be restored from Deleted items."
 msgstr "Silinen öğelerden geri yüklenebilir."
 
+msgid "It is empty: what you put in it from now on is encrypted."
+msgstr "Klasör boş: bundan sonra içine koyduğunuz her şey şifrelenir."
+
 msgid ""
 "It opens the vault on this computer. Nobody can recover it for you — not "
 "even Ashy Pass."
@@ -1492,8 +1516,29 @@ msgstr "İtalik (Ctrl+I)"
 msgid "Items stay here and in the folder; connecting again merges them"
 msgstr "Öğeler burada ve klasörde kalır; yeniden bağlanmak bunları birleştirir"
 
+msgid ""
+"Its files are decrypted back into the folder, readable by any program, and "
+"the hidden encrypted folder is deleted."
+msgstr ""
+"Dosyalarının şifresi çözülerek her programın okuyabileceği şekilde klasöre "
+"geri konur ve gizli şifreli klasör silinir."
+
 msgid "Its user, password and other details appear here."
 msgstr "Kullanıcısı, parolası ve diğer ayrıntıları burada görünür."
+
+#, rust-format
+msgid ""
+"Its {count} file ({size}) moves into the encrypted area, on the same disk. "
+"Leave it alone until it finishes."
+msgid_plural ""
+"Its {count} files ({size}) move into the encrypted area, on the same disk. "
+"Leave them alone until it finishes."
+msgstr[0] ""
+"İçindeki {count} dosya ({size}), aynı diskteki şifreli alana taşınır. İşlem "
+"bitene kadar ona dokunmayın."
+msgstr[1] ""
+"İçindeki {count} dosya ({size}), aynı diskteki şifreli alana taşınır. İşlem "
+"bitene kadar onlara dokunmayın."
 
 msgid "KeePass export complete"
 msgstr "KeePass dışa aktarma tamamlandı"
@@ -1593,14 +1638,35 @@ msgstr "Açık"
 msgid "Lock"
 msgstr "Kilitle"
 
+msgid "Lock a protected folder"
+msgstr "Korumalı bir klasörü kilitle"
+
 msgid "Lock after inactivity"
 msgstr "Hareketsizlikten sonra kilitle"
+
+msgid "Lock all"
+msgstr "Tümünü kilitle"
 
 msgid "Lock the vault now (Ctrl+L)"
 msgstr "Kasayı şimdi kilitle (Ctrl+L)"
 
 msgid "Lock when the screen locks or the computer sleeps"
 msgstr "Ekran kilitlendiğinde veya bilgisayar uyuduğunda kilitle"
+
+msgid "Lock with Ashy Pass"
+msgstr "Ashy Pass ile kilitle"
+
+msgid "Locked"
+msgstr "Kilitli"
+
+msgid "Locked folder - open it with Ashy Pass.txt"
+msgstr "Kilitli klasör - Ashy Pass ile açın.txt"
+
+msgid "Locked · opens with Ashy Pass"
+msgstr "Kilitli · Ashy Pass ile açılır"
+
+msgid "Locked, nobody can read them"
+msgstr "Kilitli, kimse okuyamaz"
 
 msgid "Login name"
 msgstr "Oturum açma adı"
@@ -1646,9 +1712,6 @@ msgstr "Ana menü"
 msgid "Make a backup"
 msgstr "Yedek alın"
 
-msgid "Master Password"
-msgstr "Ana Parola"
-
 msgid "Master password"
 msgstr "Ana parola"
 
@@ -1685,6 +1748,9 @@ msgstr "Modern parola oluşturucu ve şifrelenmiş parola kasası"
 msgid "Monochrome"
 msgstr "Tek renkli"
 
+msgid "More"
+msgstr "Daha fazla"
+
 msgid "More actions"
 msgstr "Diğer eylemler"
 
@@ -1697,11 +1763,24 @@ msgstr "Silinen ögelere taşı"
 msgid "Moved to Deleted items"
 msgstr "Silinen öğelere taşındı"
 
+#, rust-format
+msgid "Moving files: {done} of {total}"
+msgid_plural "Moving files: {done} of {total}"
+msgstr[0] "Dosyalar taşınıyor: {done} / {total}"
+msgstr[1] "Dosyalar taşınıyor: {done} / {total}"
+
 msgid "My passwords"
 msgstr "Parolalarım"
 
 msgid "Name"
 msgstr "Ad"
+
+msgid ""
+"Names and contents are encrypted, in a hidden folder next to the protected "
+"one. Copying it to a backup or a cloud keeps it encrypted."
+msgstr ""
+"Adlar ve içerikler, korumalı klasörün yanındaki gizli bir klasörde "
+"şifrelenir. Bu klasörü bir yedeğe veya buluta kopyaladığınızda şifreli kalır."
 
 msgid "Names, accounts and sites were searched."
 msgstr "Adlar, hesaplar ve siteler arandı."
@@ -1794,6 +1873,9 @@ msgstr "Yinelenen öğe yok"
 msgid "No external drives detected"
 msgstr "Harici sürücü algılanmadı"
 
+msgid "No extra password"
+msgstr "Ek parola gerekmez"
+
 msgid "No file chosen"
 msgstr "Dosya seçilmedi"
 
@@ -1814,6 +1896,9 @@ msgstr "Şunun için parola bulunamadı:"
 
 msgid "No previous passwords"
 msgstr "Önceki parola yok"
+
+msgid "No protected folders"
+msgstr "Korumalı klasör yok"
 
 msgid "No security key or recovery phrase changes can be made in this version."
 msgstr "Bu sürümde güvenlik anahtarı veya kurtarma ifadesi değiştirilemez."
@@ -1929,6 +2014,15 @@ msgid "On"
 msgstr "Açık"
 
 msgid ""
+"On an SSD, traces of the original files can stay on the disk until they are "
+"overwritten. For real secrets, protect an empty folder and put the files in "
+"afterwards."
+msgstr ""
+"SSD'lerde özgün dosyaların izleri, üzerine yazılana kadar diskte kalabilir. "
+"Gerçekten gizli veriler için boş bir klasörü koruyun ve dosyaları sonradan "
+"içine koyun."
+
+msgid ""
 "On the site you want to protect, open the two-step verification settings and "
 "choose an authenticator app. Read the QR code it shows, or copy the setup "
 "key (the letters and numbers shown under the QR code, often behind “Can't "
@@ -1974,12 +2068,22 @@ msgstr ""
 "böylece sonradan başka bir uygulamada kopyaladığınız metin korunur. Pano "
 "geçmişi yöneticileri, Ashy Pass'in kaldıramayacağı kopyalar tutabilir."
 
+msgid ""
+"Only folders protected by Ashy Pass open and lock with it. Right-click it "
+"and choose Protect with Ashy Pass to protect it."
+msgstr ""
+"Yalnızca Ashy Pass ile korunan klasörler onunla açılır ve kilitlenir. Bu "
+"klasörü korumak için sağ tıklayıp “Ashy Pass ile koru” seçeneğini seçin."
+
 msgid "Only needed when a site has specific rules"
 msgstr "Yalnızca sitenin özel kuralları varsa gerekir"
 
 msgid "Only when some entries come from Nextcloud Passwords and others do not"
 msgstr ""
 "Yalnızca bazı kayıtlar Nextcloud Passwords'ten gelip diğerleri gelmediğinde"
+
+msgid "Open"
+msgstr "Aç"
 
 msgid "Open Dropbox"
 msgstr "Dropbox'ı aç"
@@ -1989,6 +2093,9 @@ msgstr "Dropbox'ı açın, Ashy Pass'e izin verin ve gösterilen kodu yapıştı
 
 msgid "Open a password and mark the star to find it faster."
 msgstr "Daha hızlı bulmak için bir parolayı açın ve yıldızı işaretleyin."
+
+msgid "Open a protected folder"
+msgstr "Korumalı bir klasörü aç"
 
 msgid "Open automatically at login"
 msgstr "Oturum açıldığında otomatik aç"
@@ -2005,6 +2112,9 @@ msgstr "Görsel aç…"
 msgid "Open in the store"
 msgstr "Mağazada aç"
 
+msgid "Open or lock it from this page or from the file manager."
+msgstr "Bu sayfadan veya dosya yöneticisinden açın ya da kilitleyin."
+
 msgid "Open the encrypted volume"
 msgstr "Şifreli birimi aç"
 
@@ -2013,6 +2123,12 @@ msgstr "Web sitesini aç"
 
 msgid "Open website"
 msgstr "Web sitesini aç"
+
+msgid "Open when Ashy Pass unlocks"
+msgstr "Ashy Pass'in kilidi açılınca aç"
+
+msgid "Open with Ashy Pass"
+msgstr "Ashy Pass ile aç"
 
 msgid "Open your browser once, then connect"
 msgstr "Tarayıcınızı bir kez açın, ardından bağlayın"
@@ -2121,9 +2237,6 @@ msgstr "Yedeğin parolası"
 msgid "Password of the backup file"
 msgstr "Yedek dosyasının parolası"
 
-msgid "Password too short"
-msgstr "Şifre çok kısa"
-
 msgid "Password-protected .kdbx database"
 msgstr "Parolayla korunan .kdbx veritabanı"
 
@@ -2186,12 +2299,31 @@ msgstr "Hazırlanıyor…"
 msgid "Previous passwords kept by Ashy Pass when this one was changed."
 msgstr "Bu parola değiştirildiğinde Ashy Pass'in sakladığı önceki parolalar."
 
+msgid "Protect"
+msgstr "Koru"
+
+msgid "Protect a folder"
+msgstr "Bir klasörü koru"
+
+msgid "Protect a folder…"
+msgstr "Bir klasörü koru…"
+
+msgid "Protect with Ashy Pass"
+msgstr "Ashy Pass ile koru"
+
+#, rust-format
+msgid "Protect “{name}”?"
+msgstr "“{name}” korunsun mu?"
+
 msgid "Protected by a password you choose"
 msgstr "Seçtiğiniz bir parolayla korunur"
 
 msgid "Protected by a password. Opens in KeePass, KeePassXC and other apps"
 msgstr ""
 "Bir parolayla korunur. KeePass, KeePassXC ve diğer uygulamalarda açılır"
+
+msgid "Protected folders"
+msgstr "Korumalı klasörler"
 
 msgid "Protection"
 msgstr "Koruma"
@@ -2228,6 +2360,13 @@ msgstr "Kasada sakladığınız hesaplar için önerilir."
 
 msgid "Reconciled items"
 msgstr "Uzlaştırılan öğeler"
+
+#, rust-format
+msgid "Recovery key of “{name}”"
+msgstr "“{name}” klasörünün kurtarma anahtarı"
+
+msgid "Recovery key…"
+msgstr "Kurtarma anahtarı…"
 
 msgid "Refresh listing"
 msgstr "Listeyi yenile"
@@ -2266,11 +2405,21 @@ msgstr "Klasörü kaldır"
 msgid "Remove from favorites"
 msgstr "Favorilerden kaldır"
 
+msgid "Remove protection"
+msgstr "Korumayı kaldır"
+
+msgid "Remove protection…"
+msgstr "Korumayı kaldır…"
+
 msgid "Remove table"
 msgstr "Tabloyu kaldır"
 
 msgid "Remove the old copy?"
 msgstr "Eski kopya kaldırılsın mı?"
+
+#, rust-format
+msgid "Remove the protection of “{name}”?"
+msgstr "“{name}” klasörünün koruması kaldırılsın mı?"
 
 msgid "Remove the verification code from"
 msgstr "Doğrulama kodu şuradan kaldırılsın:"
@@ -2336,6 +2485,12 @@ msgstr "Kopya geri yükleniyor…"
 
 msgid "Retention"
 msgstr "Saklama süresi"
+
+msgid ""
+"Right-click a folder in Files, Dolphin or Nemo to protect, open or lock it."
+msgstr ""
+"Bir klasörü korumak, açmak veya kilitlemek için Dosyalar, Dolphin ya da "
+"Nemo'da klasöre sağ tıklayın."
 
 msgid "Rose"
 msgstr "Gül"
@@ -2537,6 +2692,9 @@ msgstr "Favicon'ları göster"
 msgid "Show icons beside the codes"
 msgstr "Kodların yanında simgeleri göster"
 
+msgid "Show in file manager"
+msgstr "Dosya yöneticisinde göster"
+
 msgid "Show only favorites"
 msgstr "Yalnızca favorileri göster"
 
@@ -2602,6 +2760,13 @@ msgstr "Adım 2 / 3"
 
 msgid "Step 3 of 3"
 msgstr "Adım 3 / 3"
+
+msgid "Still open: files in it are in use"
+msgstr "Hâlâ açık: içindeki dosyalar kullanımda"
+
+#, rust-format
+msgid "Still open: in use by {programs}"
+msgstr "Hâlâ açık: {programs} tarafından kullanılıyor"
 
 msgid "Strength"
 msgstr "Güç"
@@ -2778,6 +2943,9 @@ msgstr "Dosyanın üzerine yazılır ve silinir. Mevcut kasanız etkilenmez."
 msgid "The folder is empty."
 msgstr "Klasör boş."
 
+msgid "The folder was not protected"
+msgstr "Klasör korunmadı"
+
 msgid ""
 "The image is read on this computer only. A screen capture is deleted right "
 "after reading."
@@ -2917,6 +3085,13 @@ msgid_plural ""
 msgstr[0] "İçindeki {} parola kasada kalır ve “Klasör yok” bölümüne taşınır."
 msgstr[1] "İçindeki {} parola kasada kalır ve “Klasör yok” bölümüne taşınır."
 
+msgid ""
+"Their files stay encrypted on the disk. They open when you unlock Ashy Pass "
+"and lock with it."
+msgstr ""
+"Bu klasörlerin dosyaları diskte şifreli kalır. Ashy Pass'in kilidini "
+"açtığınızda açılır ve onunla birlikte kilitlenir."
+
 msgid "There is no PIN on this computer. Nothing was changed."
 msgstr "Bu bilgisayarda PIN yok. Hiçbir şey değişmedi."
 
@@ -3007,6 +3182,15 @@ msgid "This folder is empty"
 msgstr "Bu klasör boş"
 
 msgid ""
+"This folder is protected by Ashy Pass. Its files are encrypted in the hidden "
+"folder next to it. Unlock Ashy Pass, or right-click the folder and choose "
+"Open with Ashy Pass, to see them."
+msgstr ""
+"Bu klasör Ashy Pass ile korunuyor. Dosyaları, yanındaki gizli klasörde "
+"şifreli olarak duruyor. Görmek için Ashy Pass'in kilidini açın veya klasöre "
+"sağ tıklayıp “Ashy Pass ile aç” seçeneğini seçin."
+
+msgid ""
 "This image could not be opened. Use a PNG, JPEG or WebP picture of up to 20 "
 "MB."
 msgstr ""
@@ -3075,6 +3259,9 @@ msgstr "Çöp kutusu boş."
 msgid "Trashed entries"
 msgstr "Çöp kutusundaki girişler"
 
+msgid "Try again"
+msgstr "Yeniden dene"
+
 msgid "Turn off"
 msgstr "Kapat"
 
@@ -3134,9 +3321,6 @@ msgstr "Kilidi Aç"
 msgid "Unlock Drive"
 msgstr "Sürücünün Kilidini Aç"
 
-msgid "Unlock Vault"
-msgstr "Kasayı Aç"
-
 msgid "Unlock the vault first"
 msgstr "Önce kasanın kilidini açın"
 
@@ -3163,6 +3347,9 @@ msgstr "Kopyanın ana parolasıyla kilidi açın."
 
 msgid "Unlock your vault"
 msgstr "Kasanızın kilidini açın"
+
+msgid "Unlocked"
+msgstr "Kilidi açık"
 
 msgid "Unlocked at"
 msgstr "Şu saatte kilidi açıldı"
@@ -3300,9 +3487,6 @@ msgstr ""
 "Kasa kilitlendi. Açık pencereler kapatıldı, kaydedilmemiş değişiklikler "
 "atıldı."
 
-msgid "Vault must be unlocked to configure"
-msgstr "Yapılandırmak için kasa kilidi açılmalı"
-
 msgid "Vendor"
 msgstr "Satıcı"
 
@@ -3403,6 +3587,16 @@ msgstr "Cihazı sil"
 
 msgid "Wiping device"
 msgstr "Cihaz siliniyor"
+
+#, rust-format
+msgid ""
+"With this key and the hidden folder “{folder}”, the files open even without "
+"Ashy Pass, using the gocryptfs program. Keep it somewhere safe, away from "
+"this computer."
+msgstr ""
+"Bu anahtar ve “{folder}” gizli klasörüyle dosyalar, gocryptfs programı "
+"kullanılarak Ashy Pass olmadan da açılabilir. Anahtarı bu bilgisayardan "
+"uzakta, güvenli bir yerde saklayın."
 
 msgid ""
 "With two-step verification on, pCloud e-mails you about the new sign-in: "
@@ -3508,6 +3702,12 @@ msgid_plural "entries synchronized"
 msgstr[0] "giriş senkronize edildi"
 msgstr[1] "giriş senkronize edildi"
 
+msgid "files in the folder are still open in:"
+msgstr "klasördeki dosyalar hâlâ şu programlarda açık:"
+
+msgid "files in the folder are still open; close them and try again"
+msgstr "klasördeki dosyalar hâlâ açık; dosyaları kapatıp yeniden deneyin"
+
 msgid "flash storage"
 msgstr "flash depolama"
 
@@ -3516,6 +3716,9 @@ msgstr "boş"
 
 msgid "free of"
 msgstr "boş alan"
+
+msgid "gocryptfs is not installed; install the gocryptfs package"
+msgstr "gocryptfs kurulu değil; gocryptfs paketini kurun"
 
 msgid "high"
 msgstr "yüksek"
@@ -3600,6 +3803,9 @@ msgstr "disk dolu"
 
 msgid "the file or folder does not exist"
 msgstr "dosya veya klasör yok"
+
+msgid "the saved key does not open this folder"
+msgstr "kayıtlı anahtar bu klasörü açmıyor"
 
 msgid "the vault is locked; unlock it and try again"
 msgstr "kasa kilitli; kilidini açıp yeniden deneyin"
@@ -3751,6 +3957,14 @@ msgid "{} word"
 msgid_plural "{} words"
 msgstr[0] "{} kelime"
 msgstr[1] "{} kelime"
+
+#, rust-format
+msgid "“{name}” is not protected"
+msgstr "“{name}” korumalı değil"
+
+#, rust-format
+msgid "“{name}” is protected already"
+msgstr "“{name}” zaten korumalı"
 
 #, rust-format
 msgid "“{}” is deleted for good. This cannot be undone."

@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ashypass\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-31 15:37-0300\n"
+"POT-Creation-Date: 2026-12-06 17:26-0300\n"
 "PO-Revision-Date: 2026-05-12 19:37\n"
 "Last-Translator: Translation Automator <auto@translator.ai>\n"
 "Language-Team: Korean <ko@li.org>\n"
@@ -167,6 +167,9 @@ msgstr "암호화된 매핑을 통한 TRIM 허용"
 
 msgid "Allow the browser extension"
 msgstr "브라우저 확장 허용"
+
+msgid "Also in the file manager"
+msgstr "파일 관리자에서도"
 
 msgid ""
 "Another device deleted them from the encrypted sync folder. If that was you, "
@@ -418,6 +421,13 @@ msgid "Choose a backup"
 msgstr "백업 선택"
 
 msgid ""
+"Choose a folder and Ashy Pass encrypts what is in it. It opens when you "
+"unlock the vault and locks with it."
+msgstr ""
+"폴더를 선택하면 Ashy Pass가 그 안의 내용을 암호화합니다. 폴더는 보관함 잠금"
+"을 해제하면 열리고 보관함과 함께 잠깁니다."
+
+msgid ""
 "Choose a master password. It protects everything you keep in Ashy Pass on "
 "this computer."
 msgstr ""
@@ -568,9 +578,6 @@ msgstr "확인"
 
 msgid "Confirm Device"
 msgstr "장치 확인"
-
-msgid "Confirm Password"
-msgstr "비밀번호 확인"
 
 msgid "Confirm master password"
 msgstr "마스터 비밀번호 확인"
@@ -772,9 +779,6 @@ msgstr "보관함 잠금을 해제할 수 없습니다"
 msgid "Create"
 msgstr "만들기"
 
-msgid "Create Master Password"
-msgstr "마스터 비밀번호 생성"
-
 msgid "Create backup"
 msgstr "백업 만들기"
 
@@ -874,6 +878,10 @@ msgstr "장치"
 msgid "Device path"
 msgstr "장치 경로"
 
+#, rust-format
+msgid "Did not work: {reason}"
+msgstr "실패했습니다: {reason}"
+
 msgid "Digits"
 msgstr "자릿수"
 
@@ -909,6 +917,13 @@ msgstr "드라이브 잠김"
 
 msgid "Duplicate items"
 msgstr "중복 항목"
+
+msgid ""
+"Each folder has its own key, kept in your vault. It comes along in vault "
+"backups."
+msgstr ""
+"폴더마다 고유한 키가 있으며 보관함에 저장됩니다. 이 키는 보관함 백업에도 함"
+"께 포함됩니다."
 
 msgid ""
 "Each icon is downloaded from the site itself, which sees your internet "
@@ -952,6 +967,9 @@ msgstr "KeePass 내보내기 암호화"
 
 msgid "Encrypt again"
 msgstr "다시 암호화"
+
+msgid "Encrypt the files of a folder"
+msgstr "폴더의 파일 암호화"
 
 msgid "Encrypted as"
 msgstr "암호화됨:"
@@ -1117,14 +1135,14 @@ msgstr "FIDO2 키슬롯이 추가되었습니다"
 msgid "FIDO2 vault protection unavailable"
 msgstr "FIDO2 볼트 보호를 사용할 수 없음"
 
+msgid "FOLDER"
+msgstr "FOLDER"
+
 msgid "Failed"
 msgstr "실패"
 
 msgid "Failed to scan drives"
 msgstr "드라이브 검색 실패"
-
-msgid "Failed to unlock vault"
-msgstr "볼트 잠금 해제 실패"
 
 msgid "Favorite"
 msgstr "즐겨찾기"
@@ -1335,6 +1353,9 @@ msgstr ""
 msgid "History cleared"
 msgstr "기록이 지워졌습니다"
 
+msgid "How it works"
+msgstr "작동 방식"
+
 msgid "How the master password becomes the encryption key"
 msgstr "마스터 비밀번호가 암호화 키가 되는 방식"
 
@@ -1449,6 +1470,9 @@ msgstr "내부 오류: 드라이브를 확인하지 않았습니다"
 msgid "It can be restored from Deleted items."
 msgstr "삭제된 항목에서 복원할 수 있습니다."
 
+msgid "It is empty: what you put in it from now on is encrypted."
+msgstr "폴더가 비어 있습니다. 이제부터 이 폴더에 넣는 내용은 암호화됩니다."
+
 msgid ""
 "It opens the vault on this computer. Nobody can recover it for you — not "
 "even Ashy Pass."
@@ -1462,8 +1486,26 @@ msgstr "기울임꼴 (Ctrl+I)"
 msgid "Items stay here and in the folder; connecting again merges them"
 msgstr "항목은 여기와 폴더에 그대로 남으며, 다시 연결하면 병합됩니다"
 
+msgid ""
+"Its files are decrypted back into the folder, readable by any program, and "
+"the hidden encrypted folder is deleted."
+msgstr ""
+"파일이 복호화되어 원래 폴더로 돌아오므로 어떤 프로그램에서든 읽을 수 있으며, "
+"숨겨진 암호화 폴더는 삭제됩니다."
+
 msgid "Its user, password and other details appear here."
 msgstr "사용자, 비밀번호 및 기타 세부 정보가 여기에 표시됩니다."
+
+#, rust-format
+msgid ""
+"Its {count} file ({size}) moves into the encrypted area, on the same disk. "
+"Leave it alone until it finishes."
+msgid_plural ""
+"Its {count} files ({size}) move into the encrypted area, on the same disk. "
+"Leave them alone until it finishes."
+msgstr[0] ""
+"파일 {count}개({size})가 같은 디스크의 암호화 영역으로 이동합니다. 작업이 끝"
+"날 때까지 건드리지 마세요."
 
 msgid "KeePass export complete"
 msgstr "KeePass 내보내기 완료"
@@ -1562,14 +1604,35 @@ msgstr "밝게"
 msgid "Lock"
 msgstr "잠금"
 
+msgid "Lock a protected folder"
+msgstr "보호된 폴더 잠그기"
+
 msgid "Lock after inactivity"
 msgstr "비활성 후 잠금"
+
+msgid "Lock all"
+msgstr "모두 잠금"
 
 msgid "Lock the vault now (Ctrl+L)"
 msgstr "지금 보관함 잠금 (Ctrl+L)"
 
 msgid "Lock when the screen locks or the computer sleeps"
 msgstr "화면이 잠기거나 컴퓨터가 절전 모드로 들어가면 잠금"
+
+msgid "Lock with Ashy Pass"
+msgstr "Ashy Pass로 잠그기"
+
+msgid "Locked"
+msgstr "잠김"
+
+msgid "Locked folder - open it with Ashy Pass.txt"
+msgstr "잠긴 폴더 - Ashy Pass로 여세요.txt"
+
+msgid "Locked · opens with Ashy Pass"
+msgstr "잠김 · Ashy Pass로 열림"
+
+msgid "Locked, nobody can read them"
+msgstr "잠김, 아무도 읽을 수 없음"
 
 msgid "Login name"
 msgstr "로그인 이름"
@@ -1613,9 +1676,6 @@ msgstr "주 메뉴"
 msgid "Make a backup"
 msgstr "백업 만들기"
 
-msgid "Master Password"
-msgstr "마스터 비밀번호"
-
 msgid "Master password"
 msgstr "마스터 비밀번호"
 
@@ -1652,6 +1712,9 @@ msgstr "현대적인 비밀번호 생성기 및 암호화된 비밀번호 볼트
 msgid "Monochrome"
 msgstr "모노크롬"
 
+msgid "More"
+msgstr "더 보기"
+
 msgid "More actions"
 msgstr "추가 작업"
 
@@ -1664,11 +1727,23 @@ msgstr "삭제된 항목으로 이동"
 msgid "Moved to Deleted items"
 msgstr "삭제된 항목으로 이동함"
 
+#, rust-format
+msgid "Moving files: {done} of {total}"
+msgid_plural "Moving files: {done} of {total}"
+msgstr[0] "파일 이동 중: {done}/{total}"
+
 msgid "My passwords"
 msgstr "내 비밀번호"
 
 msgid "Name"
 msgstr "이름"
+
+msgid ""
+"Names and contents are encrypted, in a hidden folder next to the protected "
+"one. Copying it to a backup or a cloud keeps it encrypted."
+msgstr ""
+"파일 이름과 내용은 보호된 폴더 옆의 숨겨진 폴더에 암호화되어 저장됩니다. 이 "
+"폴더를 백업이나 클라우드에 복사해도 암호화된 상태가 유지됩니다."
 
 msgid "Names, accounts and sites were searched."
 msgstr "이름, 계정, 사이트에서 검색했습니다."
@@ -1760,6 +1835,9 @@ msgstr "중복 항목 없음"
 msgid "No external drives detected"
 msgstr "외부 드라이브가 감지되지 않음"
 
+msgid "No extra password"
+msgstr "추가 비밀번호 없음"
+
 msgid "No file chosen"
 msgstr "선택한 파일 없음"
 
@@ -1780,6 +1858,9 @@ msgstr "다음에 대한 비밀번호 없음:"
 
 msgid "No previous passwords"
 msgstr "이전 비밀번호 없음"
+
+msgid "No protected folders"
+msgstr "보호된 폴더 없음"
 
 msgid "No security key or recovery phrase changes can be made in this version."
 msgstr "이 버전에서는 보안 키 또는 복구 문구를 변경할 수 없습니다."
@@ -1893,6 +1974,14 @@ msgid "On"
 msgstr "켜짐"
 
 msgid ""
+"On an SSD, traces of the original files can stay on the disk until they are "
+"overwritten. For real secrets, protect an empty folder and put the files in "
+"afterwards."
+msgstr ""
+"SSD에서는 원본 파일의 흔적이 덮어쓰일 때까지 디스크에 남아 있을 수 있습니다. "
+"정말 중요한 비밀이라면 빈 폴더를 보호한 다음 파일을 넣으세요."
+
+msgid ""
 "On the site you want to protect, open the two-step verification settings and "
 "choose an authenticator app. Read the QR code it shows, or copy the setup "
 "key (the letters and numbers shown under the QR code, often behind “Can't "
@@ -1933,11 +2022,21 @@ msgstr ""
 "에서 복사한 텍스트는 유지됩니다. 클립보드 기록 관리자는 Ashy Pass가 제거할 "
 "수 없는 사본을 보관할 수 있습니다."
 
+msgid ""
+"Only folders protected by Ashy Pass open and lock with it. Right-click it "
+"and choose Protect with Ashy Pass to protect it."
+msgstr ""
+"Ashy Pass와 함께 열리고 잠기는 폴더는 Ashy Pass로 보호된 폴더뿐입니다. 보호하"
+"려면 폴더를 마우스 오른쪽 버튼으로 클릭하고 'Ashy Pass로 보호'를 선택하세요."
+
 msgid "Only needed when a site has specific rules"
 msgstr "사이트에 특정 규칙이 있을 때만 필요합니다"
 
 msgid "Only when some entries come from Nextcloud Passwords and others do not"
 msgstr "일부 항목만 Nextcloud Passwords에서 온 경우에만"
+
+msgid "Open"
+msgstr "열기"
 
 msgid "Open Dropbox"
 msgstr "Dropbox 열기"
@@ -1947,6 +2046,9 @@ msgstr "Dropbox를 열고 Ashy Pass를 허용한 다음 표시된 코드를 붙�
 
 msgid "Open a password and mark the star to find it faster."
 msgstr "비밀번호를 열고 별표를 눌러 더 빨리 찾으세요."
+
+msgid "Open a protected folder"
+msgstr "보호된 폴더 열기"
 
 msgid "Open automatically at login"
 msgstr "로그인 시 자동으로 열기"
@@ -1963,6 +2065,9 @@ msgstr "이미지 열기…"
 msgid "Open in the store"
 msgstr "스토어에서 열기"
 
+msgid "Open or lock it from this page or from the file manager."
+msgstr "이 페이지나 파일 관리자에서 열거나 잠글 수 있습니다."
+
 msgid "Open the encrypted volume"
 msgstr "암호화된 볼륨 열기"
 
@@ -1971,6 +2076,12 @@ msgstr "웹사이트 열기"
 
 msgid "Open website"
 msgstr "웹사이트 열기"
+
+msgid "Open when Ashy Pass unlocks"
+msgstr "Ashy Pass 잠금 해제 시 열기"
+
+msgid "Open with Ashy Pass"
+msgstr "Ashy Pass로 열기"
 
 msgid "Open your browser once, then connect"
 msgstr "브라우저를 한 번 연 다음 연결하세요"
@@ -2077,9 +2188,6 @@ msgstr "백업 비밀번호"
 msgid "Password of the backup file"
 msgstr "백업 파일 비밀번호"
 
-msgid "Password too short"
-msgstr "비밀번호가 너무 짧습니다"
-
 msgid "Password-protected .kdbx database"
 msgstr "비밀번호로 보호된 .kdbx 데이터베이스"
 
@@ -2140,12 +2248,31 @@ msgstr "준비 중…"
 msgid "Previous passwords kept by Ashy Pass when this one was changed."
 msgstr "이 비밀번호가 변경될 때 Ashy Pass가 보관한 이전 비밀번호입니다."
 
+msgid "Protect"
+msgstr "보호"
+
+msgid "Protect a folder"
+msgstr "폴더 보호"
+
+msgid "Protect a folder…"
+msgstr "폴더 보호…"
+
+msgid "Protect with Ashy Pass"
+msgstr "Ashy Pass로 보호"
+
+#, rust-format
+msgid "Protect “{name}”?"
+msgstr "“{name}” 폴더를 보호할까요?"
+
 msgid "Protected by a password you choose"
 msgstr "직접 정한 비밀번호로 보호됨"
 
 msgid "Protected by a password. Opens in KeePass, KeePassXC and other apps"
 msgstr ""
 "비밀번호로 보호됩니다. KeePass, KeePassXC 및 다른 앱에서 열 수 있습니다"
+
+msgid "Protected folders"
+msgstr "보호된 폴더"
 
 msgid "Protection"
 msgstr "보호"
@@ -2183,6 +2310,13 @@ msgstr "보관함에 보관하는 계정에 권장됩니다."
 msgid "Reconciled items"
 msgstr "조정된 항목"
 
+#, rust-format
+msgid "Recovery key of “{name}”"
+msgstr "“{name}”의 복구 키"
+
+msgid "Recovery key…"
+msgstr "복구 키…"
+
 msgid "Refresh listing"
 msgstr "목록 새로고침"
 
@@ -2219,11 +2353,21 @@ msgstr "폴더 제거"
 msgid "Remove from favorites"
 msgstr "즐겨찾기에서 제거"
 
+msgid "Remove protection"
+msgstr "보호 해제"
+
+msgid "Remove protection…"
+msgstr "보호 해제…"
+
 msgid "Remove table"
 msgstr "표 제거"
 
 msgid "Remove the old copy?"
 msgstr "이전 백업을 제거할까요?"
+
+#, rust-format
+msgid "Remove the protection of “{name}”?"
+msgstr "“{name}” 폴더의 보호를 해제할까요?"
 
 msgid "Remove the verification code from"
 msgstr "다음에서 인증 코드 제거:"
@@ -2288,6 +2432,12 @@ msgstr "백업 복원 중…"
 
 msgid "Retention"
 msgstr "보관 기간"
+
+msgid ""
+"Right-click a folder in Files, Dolphin or Nemo to protect, open or lock it."
+msgstr ""
+"'파일', Dolphin 또는 Nemo에서 폴더를 마우스 오른쪽 버튼으로 클릭하면 보호하거"
+"나 열거나 잠글 수 있습니다."
 
 msgid "Rose"
 msgstr "로즈"
@@ -2486,6 +2636,9 @@ msgstr "파비콘 표시"
 msgid "Show icons beside the codes"
 msgstr "코드 옆에 아이콘 표시"
 
+msgid "Show in file manager"
+msgstr "파일 관리자에서 보기"
+
 msgid "Show only favorites"
 msgstr "즐겨찾기만 표시"
 
@@ -2551,6 +2704,13 @@ msgstr "2/3단계"
 
 msgid "Step 3 of 3"
 msgstr "3/3단계"
+
+msgid "Still open: files in it are in use"
+msgstr "아직 열려 있음: 사용 중인 파일이 있습니다"
+
+#, rust-format
+msgid "Still open: in use by {programs}"
+msgstr "아직 열려 있음: {programs}에서 사용 중"
 
 msgid "Strength"
 msgstr "보안 강도"
@@ -2724,6 +2884,9 @@ msgstr "파일을 덮어쓴 후 삭제합니다. 현재 보관함에는 영향�
 msgid "The folder is empty."
 msgstr "폴더가 비어 있습니다."
 
+msgid "The folder was not protected"
+msgstr "폴더를 보호하지 못했습니다"
+
 msgid ""
 "The image is read on this computer only. A screen capture is deleted right "
 "after reading."
@@ -2861,6 +3024,13 @@ msgid_plural ""
 "The {} passwords in it stay in the vault and move to “No folder”."
 msgstr[0] "이 폴더의 비밀번호 {}개는 보관함에 남아 “폴더 없음”으로 이동합니다."
 
+msgid ""
+"Their files stay encrypted on the disk. They open when you unlock Ashy Pass "
+"and lock with it."
+msgstr ""
+"폴더의 파일은 디스크에 암호화된 상태로 유지됩니다. Ashy Pass 잠금을 해제하면 "
+"열리고 Ashy Pass와 함께 잠깁니다."
+
 msgid "There is no PIN on this computer. Nothing was changed."
 msgstr "이 컴퓨터에는 PIN이 없습니다. 아무것도 변경되지 않았습니다."
 
@@ -2951,6 +3121,15 @@ msgid "This folder is empty"
 msgstr "이 폴더는 비어 있습니다"
 
 msgid ""
+"This folder is protected by Ashy Pass. Its files are encrypted in the hidden "
+"folder next to it. Unlock Ashy Pass, or right-click the folder and choose "
+"Open with Ashy Pass, to see them."
+msgstr ""
+"이 폴더는 Ashy Pass로 보호되어 있습니다. 파일은 옆에 있는 숨겨진 폴더에 암호"
+"화되어 있습니다. 파일을 보려면 Ashy Pass 잠금을 해제하거나, 폴더를 마우스 오"
+"른쪽 버튼으로 클릭하고 'Ashy Pass로 열기'를 선택하세요."
+
+msgid ""
 "This image could not be opened. Use a PNG, JPEG or WebP picture of up to 20 "
 "MB."
 msgstr ""
@@ -3018,6 +3197,9 @@ msgstr "휴지통이 비어 있습니다."
 msgid "Trashed entries"
 msgstr "휴지통 항목"
 
+msgid "Try again"
+msgstr "다시 시도"
+
 msgid "Turn off"
 msgstr "끄기"
 
@@ -3076,9 +3258,6 @@ msgstr "잠금 해제"
 msgid "Unlock Drive"
 msgstr "드라이브 잠금 해제"
 
-msgid "Unlock Vault"
-msgstr "보관함 잠금 해제"
-
 msgid "Unlock the vault first"
 msgstr "먼저 보관함을 잠금 해제하세요"
 
@@ -3106,6 +3285,9 @@ msgstr "백업의 마스터 비밀번호로 잠금을 해제하세요."
 
 msgid "Unlock your vault"
 msgstr "보관함 잠금 해제"
+
+msgid "Unlocked"
+msgstr "잠금 해제됨"
 
 msgid "Unlocked at"
 msgstr "잠금 해제 시간"
@@ -3241,9 +3423,6 @@ msgstr ""
 "보관함이 잠겼습니다. 열려 있던 창이 닫히고 저장하지 않은 변경 사항은 버려졌습"
 "니다."
 
-msgid "Vault must be unlocked to configure"
-msgstr "구성하려면 보관함을 잠금 해제해야 함"
-
 msgid "Vendor"
 msgstr "제조사"
 
@@ -3343,6 +3522,15 @@ msgstr "장치 초기화"
 
 msgid "Wiping device"
 msgstr "장치 초기화 중"
+
+#, rust-format
+msgid ""
+"With this key and the hidden folder “{folder}”, the files open even without "
+"Ashy Pass, using the gocryptfs program. Keep it somewhere safe, away from "
+"this computer."
+msgstr ""
+"이 키와 숨겨진 폴더 “{folder}”가 있으면 Ashy Pass 없이도 gocryptfs 프로그램으"
+"로 파일을 열 수 있습니다. 이 컴퓨터가 아닌 안전한 곳에 보관하세요."
 
 msgid ""
 "With two-step verification on, pCloud e-mails you about the new sign-in: "
@@ -3448,6 +3636,12 @@ msgid "entry synchronized"
 msgid_plural "entries synchronized"
 msgstr[0] "건의 항목이 동기화됨"
 
+msgid "files in the folder are still open in:"
+msgstr "폴더의 파일이 아직 다음 프로그램에서 열려 있습니다:"
+
+msgid "files in the folder are still open; close them and try again"
+msgstr "폴더의 파일이 아직 열려 있습니다. 파일을 닫고 다시 시도하세요"
+
 msgid "flash storage"
 msgstr "플래시 저장소"
 
@@ -3456,6 +3650,9 @@ msgstr "사용 가능"
 
 msgid "free of"
 msgstr "중 사용 가능"
+
+msgid "gocryptfs is not installed; install the gocryptfs package"
+msgstr "gocryptfs가 설치되어 있지 않습니다. gocryptfs 패키지를 설치하세요"
 
 msgid "high"
 msgstr "높음"
@@ -3536,6 +3733,9 @@ msgstr "디스크가 가득 찼습니다"
 
 msgid "the file or folder does not exist"
 msgstr "파일 또는 폴더가 없습니다"
+
+msgid "the saved key does not open this folder"
+msgstr "저장된 키로는 이 폴더를 열 수 없습니다"
 
 msgid "the vault is locked; unlock it and try again"
 msgstr "보관함이 잠겨 있습니다. 잠금을 해제한 다음 다시 시도하세요"
@@ -3667,6 +3867,14 @@ msgstr[0] "{}개는 조정되어 가져옵니다."
 msgid "{} word"
 msgid_plural "{} words"
 msgstr[0] "{}단어"
+
+#, rust-format
+msgid "“{name}” is not protected"
+msgstr "“{name}” 폴더는 보호되어 있지 않습니다"
+
+#, rust-format
+msgid "“{name}” is protected already"
+msgstr "“{name}” 폴더는 이미 보호되어 있습니다"
 
 #, rust-format
 msgid "“{}” is deleted for good. This cannot be undone."

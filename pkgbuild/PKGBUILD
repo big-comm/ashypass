@@ -14,12 +14,15 @@ depends=(
     'util-linux'
     'e2fsprogs'
     'polkit'
+    'gocryptfs'
+    'fuse3'
 )
 optdepends=(
     'btrfs-progs: Btrfs filesystem support for encrypted drives'
     'xfsprogs: XFS filesystem support for encrypted drives'
     'systemd: FIDO2 token enrolment via systemd-cryptenroll'
     'udisks2: unmount an unlocked drive before locking it'
+    'nautilus-python: protect, open and lock folders from the Files context menu'
 )
 makedepends=(
     'rust'

@@ -34,6 +34,17 @@ xgettext \
     --output="$POT" \
     "${SOURCES[@]}"
 
+# The Files (Nautilus) context menu translates through the same domain.
+xgettext \
+    --join-existing \
+    --from-code=UTF-8 \
+    --language=Python \
+    --keyword=_ \
+    --no-location \
+    --sort-output \
+    --output="$POT" \
+    usr/share/nautilus-python/extensions/ashypass.py
+
 echo "[2/3] Merging $POT into existing .po files"
 shopt -s nullglob
 for po in "$LOCALE_DIR"/*.po; do

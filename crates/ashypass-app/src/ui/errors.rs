@@ -33,6 +33,18 @@ fn describe_core(error: &ashypass_core::Error) -> String {
             tr!("this unlock no longer opens the vault; enter the master password").to_string()
         }
         Error::Io(io) => describe_io(io),
+        Error::GocryptfsMissing => {
+            tr!("gocryptfs is not installed; install the gocryptfs package").to_string()
+        }
+        Error::WrongFolderKey => tr!("the saved key does not open this folder").to_string(),
+        Error::FolderInUse { programs } if programs.is_empty() => {
+            tr!("files in the folder are still open; close them and try again").to_string()
+        }
+        Error::FolderInUse { programs } => format!(
+            "{} {}",
+            tr!("files in the folder are still open in:"),
+            programs.join(", ")
+        ),
         other => other.to_string(),
     }
 }

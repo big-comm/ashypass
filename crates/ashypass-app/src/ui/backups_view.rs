@@ -14,7 +14,7 @@ use crate::state::SharedState;
 use crate::tr;
 use crate::trn;
 use crate::ui::settings_dialog::{self, ImportSource};
-use crate::ui::widgets::{page_heading, Chrome};
+use crate::ui::widgets::{explanation_group, page_content, page_heading, Chrome};
 use adw::prelude::*;
 use gtk::{gio, glib};
 use serde::{Deserialize, Serialize};
@@ -82,14 +82,7 @@ impl BackupsView {
         let nav = adw::NavigationView::new();
 
         // ---- Main page -------------------------------------------------
-        let content = gtk::Box::builder()
-            .orientation(gtk::Orientation::Vertical)
-            .spacing(20)
-            .margin_top(12)
-            .margin_bottom(24)
-            .margin_start(18)
-            .margin_end(18)
-            .build();
+        let content = page_content();
         content.append(&page_heading(
             tr!("Backups"),
             Some(tr!(
@@ -122,10 +115,7 @@ impl BackupsView {
             .build();
         content.append(&data_group);
 
-        let about = adw::PreferencesGroup::builder()
-            .title(tr!("About the backup"))
-            .build();
-        for (icon, title, subtitle) in [
+        content.append(&explanation_group(tr!("About the backup"), &[
             (
                 "channel-secure-symbolic",
                 tr!("Protected by a password you choose"),
@@ -141,16 +131,7 @@ impl BackupsView {
                 tr!("Where it goes"),
                 tr!("Wherever you save the file. Keep it off this computer too — on a USB drive or in your own cloud storage."),
             ),
-        ] {
-            let row = adw::ActionRow::builder()
-                .title(title)
-                .subtitle(subtitle)
-                .use_markup(false)
-                .build();
-            row.add_prefix(&gtk::Image::from_icon_name(icon));
-            about.add(&row);
-        }
-        content.append(&about);
+        ]));
 
         let import_row = adw::ActionRow::builder()
             .title(tr!("Import passwords"))

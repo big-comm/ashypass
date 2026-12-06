@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ashypass\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-31 15:37-0300\n"
+"POT-Creation-Date: 2026-12-06 17:26-0300\n"
 "PO-Revision-Date: 2026-05-12 19:31\n"
 "Last-Translator: Translation Automator <auto@translator.ai>\n"
 "Language-Team: Croatian <hr@li.org>\n"
@@ -174,6 +174,9 @@ msgstr "Dopusti TRIM kroz enkriptirano preslikavanje"
 
 msgid "Allow the browser extension"
 msgstr "Dopusti proširenje preglednika"
+
+msgid "Also in the file manager"
+msgstr "I u upravitelju datoteka"
 
 msgid ""
 "Another device deleted them from the encrypted sync folder. If that was you, "
@@ -431,6 +434,13 @@ msgid "Choose a backup"
 msgstr "Odaberi kopiju"
 
 msgid ""
+"Choose a folder and Ashy Pass encrypts what is in it. It opens when you "
+"unlock the vault and locks with it."
+msgstr ""
+"Odaberite mapu i Ashy Pass šifrirat će njezin sadržaj. Mapa se otvara kad "
+"otključate trezor i zaključava se zajedno s njim."
+
+msgid ""
 "Choose a master password. It protects everything you keep in Ashy Pass on "
 "this computer."
 msgstr ""
@@ -581,9 +591,6 @@ msgstr "Potvrdi"
 
 msgid "Confirm Device"
 msgstr "Potvrdi uređaj"
-
-msgid "Confirm Password"
-msgstr "Potvrdi lozinku"
 
 msgid "Confirm master password"
 msgstr "Potvrdi glavnu lozinku"
@@ -787,9 +794,6 @@ msgstr "Nije moguće otključati trezor"
 msgid "Create"
 msgstr "Stvori"
 
-msgid "Create Master Password"
-msgstr "Kreiraj glavnu lozinku"
-
 msgid "Create backup"
 msgstr "Izradi sigurnosnu kopiju"
 
@@ -893,6 +897,10 @@ msgstr "Uređaj"
 msgid "Device path"
 msgstr "Putanja uređaja"
 
+#, rust-format
+msgid "Did not work: {reason}"
+msgstr "Nije uspjelo: {reason}"
+
 msgid "Digits"
 msgstr "Znamenke"
 
@@ -928,6 +936,13 @@ msgstr "Pogon zaključan"
 
 msgid "Duplicate items"
 msgstr "Duplicirane stavke"
+
+msgid ""
+"Each folder has its own key, kept in your vault. It comes along in vault "
+"backups."
+msgstr ""
+"Svaka mapa ima vlastiti ključ, pohranjen u vašem trezoru. Uključen je i u "
+"sigurnosne kopije trezora."
 
 msgid ""
 "Each icon is downloaded from the site itself, which sees your internet "
@@ -971,6 +986,9 @@ msgstr "Šifriraj KeePass izvoz"
 
 msgid "Encrypt again"
 msgstr "Ponovno šifriraj"
+
+msgid "Encrypt the files of a folder"
+msgstr "Šifriraj datoteke mape"
 
 msgid "Encrypted as"
 msgstr "Šifrirano kao"
@@ -1140,14 +1158,14 @@ msgstr "FIDO2 ključni utor dodan"
 msgid "FIDO2 vault protection unavailable"
 msgstr "FIDO2 zaštita trezora nije dostupna"
 
+msgid "FOLDER"
+msgstr "MAPA"
+
 msgid "Failed"
 msgstr "Neuspješno"
 
 msgid "Failed to scan drives"
 msgstr "Skeniranje pogona nije uspjelo"
-
-msgid "Failed to unlock vault"
-msgstr "Otključavanje trezora nije uspjelo"
 
 msgid "Favorite"
 msgstr "Omiljeno"
@@ -1363,6 +1381,9 @@ msgstr ""
 msgid "History cleared"
 msgstr "Povijest očišćena"
 
+msgid "How it works"
+msgstr "Kako to radi"
+
 msgid "How the master password becomes the encryption key"
 msgstr "Kako glavna lozinka postaje ključ šifriranja"
 
@@ -1482,6 +1503,9 @@ msgstr "Interna pogreška: pogon nije provjeren"
 msgid "It can be restored from Deleted items."
 msgstr "Može se vratiti iz Izbrisanih stavki."
 
+msgid "It is empty: what you put in it from now on is encrypted."
+msgstr "Prazna je: sve što od sada stavite u nju bit će šifrirano."
+
 msgid ""
 "It opens the vault on this computer. Nobody can recover it for you — not "
 "even Ashy Pass."
@@ -1495,8 +1519,32 @@ msgstr "Kurziv (Ctrl+I)"
 msgid "Items stay here and in the folder; connecting again merges them"
 msgstr "Stavke ostaju ovdje i u mapi; ponovno povezivanje ih spaja"
 
+msgid ""
+"Its files are decrypted back into the folder, readable by any program, and "
+"the hidden encrypted folder is deleted."
+msgstr ""
+"Njezine se datoteke dešifriraju natrag u mapu, gdje ih može čitati bilo koji "
+"program, a skrivena šifrirana mapa se briše."
+
 msgid "Its user, password and other details appear here."
 msgstr "Ovdje se prikazuju korisnik, lozinka i ostale pojedinosti."
+
+#, rust-format
+msgid ""
+"Its {count} file ({size}) moves into the encrypted area, on the same disk. "
+"Leave it alone until it finishes."
+msgid_plural ""
+"Its {count} files ({size}) move into the encrypted area, on the same disk. "
+"Leave them alone until it finishes."
+msgstr[0] ""
+"{count} datoteka ({size}) iz mape premjestit će se u šifrirano područje na "
+"istom disku. Ne dirajte je dok premještanje ne završi."
+msgstr[1] ""
+"{count} datoteke ({size}) iz mape premjestit će se u šifrirano područje na "
+"istom disku. Ne dirajte ih dok premještanje ne završi."
+msgstr[2] ""
+"{count} datoteka ({size}) iz mape premjestit će se u šifrirano područje na "
+"istom disku. Ne dirajte ih dok premještanje ne završi."
 
 msgid "KeePass export complete"
 msgstr "KeePass izvoz dovršen"
@@ -1597,14 +1645,35 @@ msgstr "Svijetlo"
 msgid "Lock"
 msgstr "Zaključaj"
 
+msgid "Lock a protected folder"
+msgstr "Zaključaj zaštićenu mapu"
+
 msgid "Lock after inactivity"
 msgstr "Zaključaj nakon neaktivnosti"
+
+msgid "Lock all"
+msgstr "Zaključaj sve"
 
 msgid "Lock the vault now (Ctrl+L)"
 msgstr "Zaključaj trezor sada (Ctrl+L)"
 
 msgid "Lock when the screen locks or the computer sleeps"
 msgstr "Zaključaj kad se zaslon zaključa ili računalo uspava"
+
+msgid "Lock with Ashy Pass"
+msgstr "Zaključaj pomoću Ashy Passa"
+
+msgid "Locked"
+msgstr "Zaključana"
+
+msgid "Locked folder - open it with Ashy Pass.txt"
+msgstr "Zaključana mapa - otvorite je pomoću Ashy Passa.txt"
+
+msgid "Locked · opens with Ashy Pass"
+msgstr "Zaključana · otvara se pomoću Ashy Passa"
+
+msgid "Locked, nobody can read them"
+msgstr "Zaključane, nitko ih ne može čitati"
 
 msgid "Login name"
 msgstr "Korisničko ime"
@@ -1650,9 +1719,6 @@ msgstr "Glavni izbornik"
 msgid "Make a backup"
 msgstr "Napravite sigurnosnu kopiju"
 
-msgid "Master Password"
-msgstr "Glavna lozinka"
-
 msgid "Master password"
 msgstr "Glavna lozinka"
 
@@ -1690,6 +1756,9 @@ msgstr "Moderan generator lozinki i šifrirani trezor lozinki"
 msgid "Monochrome"
 msgstr "Jednobojna"
 
+msgid "More"
+msgstr "Više"
+
 msgid "More actions"
 msgstr "Više radnji"
 
@@ -1702,11 +1771,25 @@ msgstr "Premjesti u Izbrisane stavke"
 msgid "Moved to Deleted items"
 msgstr "Premješteno u Izbrisane stavke"
 
+#, rust-format
+msgid "Moving files: {done} of {total}"
+msgid_plural "Moving files: {done} of {total}"
+msgstr[0] "Premještanje datoteka: {done} od {total}"
+msgstr[1] "Premještanje datoteka: {done} od {total}"
+msgstr[2] "Premještanje datoteka: {done} od {total}"
+
 msgid "My passwords"
 msgstr "Moje lozinke"
 
 msgid "Name"
 msgstr "Naziv"
+
+msgid ""
+"Names and contents are encrypted, in a hidden folder next to the protected "
+"one. Copying it to a backup or a cloud keeps it encrypted."
+msgstr ""
+"Nazivi i sadržaj datoteka šifrirani su u skrivenoj mapi pokraj zaštićene. "
+"Kad se kopira u sigurnosnu kopiju ili oblak, ostaje šifrirana."
 
 msgid "Names, accounts and sites were searched."
 msgstr "Pretraženi su nazivi, računi i web-mjesta."
@@ -1800,6 +1883,9 @@ msgstr "Nema dupliciranih stavki"
 msgid "No external drives detected"
 msgstr "Nisu otkriveni vanjski pogoni"
 
+msgid "No extra password"
+msgstr "Bez dodatne lozinke"
+
 msgid "No file chosen"
 msgstr "Nije odabrana datoteka"
 
@@ -1820,6 +1906,9 @@ msgstr "Nema lozinki za"
 
 msgid "No previous passwords"
 msgstr "Nema prethodnih lozinki"
+
+msgid "No protected folders"
+msgstr "Nema zaštićenih mapa"
 
 msgid "No security key or recovery phrase changes can be made in this version."
 msgstr ""
@@ -1937,6 +2026,15 @@ msgid "On"
 msgstr "Uključeno"
 
 msgid ""
+"On an SSD, traces of the original files can stay on the disk until they are "
+"overwritten. For real secrets, protect an empty folder and put the files in "
+"afterwards."
+msgstr ""
+"Na SSD-u tragovi izvornih datoteka mogu ostati na disku dok se ne prepišu. "
+"Za doista povjerljive podatke zaštitite praznu mapu i tek zatim u nju "
+"stavite datoteke."
+
+msgid ""
 "On the site you want to protect, open the two-step verification settings and "
 "choose an authenticator app. Read the QR code it shows, or copy the setup "
 "key (the letters and numbers shown under the QR code, often behind “Can't "
@@ -1984,11 +2082,22 @@ msgstr ""
 "tekst koji ste kasnije kopirali u drugoj aplikaciji zadržava. Upravitelji "
 "povijesti međuspremnika mogu čuvati kopije koje Ashy Pass ne može ukloniti."
 
+msgid ""
+"Only folders protected by Ashy Pass open and lock with it. Right-click it "
+"and choose Protect with Ashy Pass to protect it."
+msgstr ""
+"Pomoću Ashy Passa otvaraju se i zaključavaju samo mape koje on štiti. Da "
+"biste zaštitili ovu mapu, desnom tipkom miša kliknite na nju i odaberite "
+"Zaštiti pomoću Ashy Passa."
+
 msgid "Only needed when a site has specific rules"
 msgstr "Potrebno samo kada web-mjesto ima posebna pravila"
 
 msgid "Only when some entries come from Nextcloud Passwords and others do not"
 msgstr "Samo kada neki unosi dolaze iz Nextcloud Passwords, a drugi ne"
+
+msgid "Open"
+msgstr "Otvori"
 
 msgid "Open Dropbox"
 msgstr "Otvori Dropbox"
@@ -1998,6 +2107,9 @@ msgstr "Otvorite Dropbox, dopustite Ashy Pass i zalijepite prikazani kod"
 
 msgid "Open a password and mark the star to find it faster."
 msgstr "Otvorite lozinku i označite zvjezdicu da je brže pronađete."
+
+msgid "Open a protected folder"
+msgstr "Otvori zaštićenu mapu"
 
 msgid "Open automatically at login"
 msgstr "Otvori automatski pri prijavi"
@@ -2014,6 +2126,10 @@ msgstr "Otvori sliku…"
 msgid "Open in the store"
 msgstr "Otvori u trgovini"
 
+msgid "Open or lock it from this page or from the file manager."
+msgstr ""
+"Otvarajte je i zaključavajte na ovoj stranici ili u upravitelju datoteka."
+
 msgid "Open the encrypted volume"
 msgstr "Otvori šifrirani volumen"
 
@@ -2022,6 +2138,12 @@ msgstr "Otvori web-mjesto"
 
 msgid "Open website"
 msgstr "Otvori web-mjesto"
+
+msgid "Open when Ashy Pass unlocks"
+msgstr "Otvori pri otključavanju Ashy Passa"
+
+msgid "Open with Ashy Pass"
+msgstr "Otvori pomoću Ashy Passa"
 
 msgid "Open your browser once, then connect"
 msgstr "Jednom otvorite preglednik, zatim povežite"
@@ -2130,9 +2252,6 @@ msgstr "Lozinka kopije"
 msgid "Password of the backup file"
 msgstr "Lozinka datoteke kopije"
 
-msgid "Password too short"
-msgstr "Lozinka je prekratka"
-
 msgid "Password-protected .kdbx database"
 msgstr "Baza podataka .kdbx zaštićena lozinkom"
 
@@ -2195,12 +2314,31 @@ msgstr "Priprema…"
 msgid "Previous passwords kept by Ashy Pass when this one was changed."
 msgstr "Prethodne lozinke koje je Ashy Pass sačuvao kada je ova promijenjena."
 
+msgid "Protect"
+msgstr "Zaštiti"
+
+msgid "Protect a folder"
+msgstr "Zaštiti mapu"
+
+msgid "Protect a folder…"
+msgstr "Zaštiti mapu…"
+
+msgid "Protect with Ashy Pass"
+msgstr "Zaštiti pomoću Ashy Passa"
+
+#, rust-format
+msgid "Protect “{name}”?"
+msgstr "Zaštititi mapu „{name}”?"
+
 msgid "Protected by a password you choose"
 msgstr "Zaštićena lozinkom koju vi odaberete"
 
 msgid "Protected by a password. Opens in KeePass, KeePassXC and other apps"
 msgstr ""
 "Zaštićeno lozinkom. Otvara se u KeePassu, KeePassXC-u i drugim aplikacijama"
+
+msgid "Protected folders"
+msgstr "Zaštićene mape"
 
 msgid "Protection"
 msgstr "Zaštita"
@@ -2237,6 +2375,13 @@ msgstr "Preporučeno za račune koje čuvate u trezoru."
 
 msgid "Reconciled items"
 msgstr "Usklađene stavke"
+
+#, rust-format
+msgid "Recovery key of “{name}”"
+msgstr "Ključ za oporavak mape „{name}”"
+
+msgid "Recovery key…"
+msgstr "Ključ za oporavak…"
 
 msgid "Refresh listing"
 msgstr "Osvježi popis"
@@ -2275,11 +2420,21 @@ msgstr "Ukloni mapu"
 msgid "Remove from favorites"
 msgstr "Ukloni iz favorita"
 
+msgid "Remove protection"
+msgstr "Ukloni zaštitu"
+
+msgid "Remove protection…"
+msgstr "Ukloni zaštitu…"
+
 msgid "Remove table"
 msgstr "Ukloni tablicu"
 
 msgid "Remove the old copy?"
 msgstr "Ukloniti staru kopiju?"
+
+#, rust-format
+msgid "Remove the protection of “{name}”?"
+msgstr "Ukloniti zaštitu mape „{name}”?"
 
 msgid "Remove the verification code from"
 msgstr "Ukloni kôd za provjeru iz"
@@ -2343,6 +2498,12 @@ msgstr "Vraćanje kopije…"
 
 msgid "Retention"
 msgstr "Zadržavanje"
+
+msgid ""
+"Right-click a folder in Files, Dolphin or Nemo to protect, open or lock it."
+msgstr ""
+"Desnom tipkom miša kliknite na mapu u programu Datoteke, Dolphin ili Nemo da "
+"biste je zaštitili, otvorili ili zaključali."
 
 msgid "Rose"
 msgstr "Ruža"
@@ -2545,6 +2706,9 @@ msgstr "Prikaži favikone"
 msgid "Show icons beside the codes"
 msgstr "Prikaži ikone uz kodove"
 
+msgid "Show in file manager"
+msgstr "Prikaži u upravitelju datoteka"
+
 msgid "Show only favorites"
 msgstr "Prikaži samo favorite"
 
@@ -2610,6 +2774,13 @@ msgstr "Korak 2 od 3"
 
 msgid "Step 3 of 3"
 msgstr "Korak 3 od 3"
+
+msgid "Still open: files in it are in use"
+msgstr "Još otvorena: datoteke u njoj su u upotrebi"
+
+#, rust-format
+msgid "Still open: in use by {programs}"
+msgstr "Još otvorena: koristi je {programs}"
 
 msgid "Strength"
 msgstr "Jačina"
@@ -2787,6 +2958,9 @@ msgstr "Datoteka se prepisuje i briše. Trenutni trezor nije zahvaćen."
 msgid "The folder is empty."
 msgstr "Mapa je prazna."
 
+msgid "The folder was not protected"
+msgstr "Mapa nije stavljena pod zaštitu"
+
 msgid ""
 "The image is read on this computer only. A screen capture is deleted right "
 "after reading."
@@ -2936,6 +3110,13 @@ msgstr[0] "{} lozinka u njoj ostaje u trezoru i premješta se u „Bez mape”."
 msgstr[1] "{} lozinke u njoj ostaju u trezoru i premještaju se u „Bez mape”."
 msgstr[2] "{} lozinki u njoj ostaje u trezoru i premješta se u „Bez mape”."
 
+msgid ""
+"Their files stay encrypted on the disk. They open when you unlock Ashy Pass "
+"and lock with it."
+msgstr ""
+"Njihove datoteke ostaju šifrirane na disku. Mape se otvaraju kad otključate "
+"Ashy Pass i zaključavaju se zajedno s njim."
+
 msgid "There is no PIN on this computer. Nothing was changed."
 msgstr "Na ovom računalu nema PIN-a. Ništa nije promijenjeno."
 
@@ -3027,6 +3208,15 @@ msgid "This folder is empty"
 msgstr "Ova mapa je prazna"
 
 msgid ""
+"This folder is protected by Ashy Pass. Its files are encrypted in the hidden "
+"folder next to it. Unlock Ashy Pass, or right-click the folder and choose "
+"Open with Ashy Pass, to see them."
+msgstr ""
+"Ovu mapu štiti Ashy Pass. Njezine su datoteke šifrirane u skrivenoj mapi "
+"pokraj nje. Da biste ih vidjeli, otključajte Ashy Pass ili desnom tipkom "
+"miša kliknite na mapu i odaberite Otvori pomoću Ashy Passa."
+
+msgid ""
 "This image could not be opened. Use a PNG, JPEG or WebP picture of up to 20 "
 "MB."
 msgstr ""
@@ -3096,6 +3286,9 @@ msgstr "Smeće je prazno."
 msgid "Trashed entries"
 msgstr "Unosi u smeću"
 
+msgid "Try again"
+msgstr "Pokušaj ponovno"
+
 msgid "Turn off"
 msgstr "Isključi"
 
@@ -3157,9 +3350,6 @@ msgstr "Otključaj"
 msgid "Unlock Drive"
 msgstr "Otključaj pogon"
 
-msgid "Unlock Vault"
-msgstr "Otključaj trezor"
-
 msgid "Unlock the vault first"
 msgstr "Prvo otključajte spremište"
 
@@ -3185,6 +3375,9 @@ msgstr "Otključajte glavnom lozinkom kopije."
 
 msgid "Unlock your vault"
 msgstr "Otključajte svoj trezor"
+
+msgid "Unlocked"
+msgstr "Otključana"
 
 msgid "Unlocked at"
 msgstr "Otključano u"
@@ -3324,9 +3517,6 @@ msgstr ""
 "Trezor zaključan. Otvoreni prozori su zatvoreni, a nespremljene promjene "
 "odbačene."
 
-msgid "Vault must be unlocked to configure"
-msgstr "Spremište mora biti otključano za konfiguraciju"
-
 msgid "Vendor"
 msgstr "Proizvođač"
 
@@ -3427,6 +3617,16 @@ msgstr "Obriši uređaj"
 
 msgid "Wiping device"
 msgstr "Brisanje uređaja"
+
+#, rust-format
+msgid ""
+"With this key and the hidden folder “{folder}”, the files open even without "
+"Ashy Pass, using the gocryptfs program. Keep it somewhere safe, away from "
+"this computer."
+msgstr ""
+"S ovim ključem i skrivenom mapom „{folder}” datoteke se mogu otvoriti i bez "
+"Ashy Passa, pomoću programa gocryptfs. Čuvajte ga na sigurnom mjestu, "
+"podalje od ovog računala."
 
 msgid ""
 "With two-step verification on, pCloud e-mails you about the new sign-in: "
@@ -3533,6 +3733,12 @@ msgstr[0] "sinkronizirana stavka"
 msgstr[1] "sinkronizirane stavke"
 msgstr[2] "sinkroniziranih stavki"
 
+msgid "files in the folder are still open in:"
+msgstr "datoteke u mapi još su otvorene u:"
+
+msgid "files in the folder are still open; close them and try again"
+msgstr "datoteke u mapi još su otvorene; zatvorite ih i pokušajte ponovno"
+
 msgid "flash storage"
 msgstr "flash pohrana"
 
@@ -3541,6 +3747,9 @@ msgstr "slobodno"
 
 msgid "free of"
 msgstr "slobodno od"
+
+msgid "gocryptfs is not installed; install the gocryptfs package"
+msgstr "gocryptfs nije instaliran; instalirajte paket gocryptfs"
 
 msgid "high"
 msgstr "visoka"
@@ -3629,6 +3838,9 @@ msgstr "disk je pun"
 
 msgid "the file or folder does not exist"
 msgstr "datoteka ili mapa ne postoji"
+
+msgid "the saved key does not open this folder"
+msgstr "spremljeni ključ ne otvara ovu mapu"
 
 msgid "the vault is locked; unlock it and try again"
 msgstr "trezor je zaključan; otključajte ga i pokušajte ponovno"
@@ -3802,6 +4014,14 @@ msgid_plural "{} words"
 msgstr[0] "{} riječ"
 msgstr[1] "{} riječi"
 msgstr[2] "{} riječi"
+
+#, rust-format
+msgid "“{name}” is not protected"
+msgstr "Mapa „{name}” nije zaštićena"
+
+#, rust-format
+msgid "“{name}” is protected already"
+msgstr "Mapa „{name}” već je zaštićena"
 
 #, rust-format
 msgid "“{}” is deleted for good. This cannot be undone."

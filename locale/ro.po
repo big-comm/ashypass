@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ashypass\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-31 15:37-0300\n"
+"POT-Creation-Date: 2026-12-06 17:26-0300\n"
 "PO-Revision-Date: 2026-05-12 19:43\n"
 "Last-Translator: Translation Automator <auto@translator.ai>\n"
 "Language-Team: Romanian <ro@li.org>\n"
@@ -177,6 +177,9 @@ msgstr "Permite TRIM prin maparea criptată"
 
 msgid "Allow the browser extension"
 msgstr "Permite extensia de navigator"
+
+msgid "Also in the file manager"
+msgstr "Și în managerul de fișiere"
 
 msgid ""
 "Another device deleted them from the encrypted sync folder. If that was you, "
@@ -436,6 +439,13 @@ msgid "Choose a backup"
 msgstr "Alege o copie de rezervă"
 
 msgid ""
+"Choose a folder and Ashy Pass encrypts what is in it. It opens when you "
+"unlock the vault and locks with it."
+msgstr ""
+"Alegeți un dosar, iar Ashy Pass îi criptează conținutul. Dosarul se deschide "
+"când deblocați seiful și se blochează odată cu acesta."
+
+msgid ""
 "Choose a master password. It protects everything you keep in Ashy Pass on "
 "this computer."
 msgstr ""
@@ -586,9 +596,6 @@ msgstr "Confirmă"
 
 msgid "Confirm Device"
 msgstr "Confirmă dispozitivul"
-
-msgid "Confirm Password"
-msgstr "Confirmă parola"
 
 msgid "Confirm master password"
 msgstr "Confirmați parola principală"
@@ -793,9 +800,6 @@ msgstr "Nu s-a putut debloca seiful"
 msgid "Create"
 msgstr "Creează"
 
-msgid "Create Master Password"
-msgstr "Creează parola principală"
-
 msgid "Create backup"
 msgstr "Creează copie de rezervă"
 
@@ -900,6 +904,10 @@ msgstr "Dispozitiv"
 msgid "Device path"
 msgstr "Calea dispozitivului"
 
+#, rust-format
+msgid "Did not work: {reason}"
+msgstr "Nu a funcționat: {reason}"
+
 msgid "Digits"
 msgstr "Cifre"
 
@@ -935,6 +943,13 @@ msgstr "Unitate blocată"
 
 msgid "Duplicate items"
 msgstr "Elemente duplicate"
+
+msgid ""
+"Each folder has its own key, kept in your vault. It comes along in vault "
+"backups."
+msgstr ""
+"Fiecare dosar are propria cheie, păstrată în seiful dumneavoastră. Aceasta "
+"este inclusă în copiile de rezervă ale seifului."
 
 msgid ""
 "Each icon is downloaded from the site itself, which sees your internet "
@@ -979,6 +994,9 @@ msgstr "Criptați exportul KeePass"
 
 msgid "Encrypt again"
 msgstr "Criptează din nou"
+
+msgid "Encrypt the files of a folder"
+msgstr "Criptează fișierele unui dosar"
 
 msgid "Encrypted as"
 msgstr "Criptat ca"
@@ -1149,14 +1167,14 @@ msgstr "Slot cheie FIDO2 adăugat"
 msgid "FIDO2 vault protection unavailable"
 msgstr "Protecția FIDO2 a seifului nu este disponibilă"
 
+msgid "FOLDER"
+msgstr "DOSAR"
+
 msgid "Failed"
 msgstr "Eșuat"
 
 msgid "Failed to scan drives"
 msgstr "Scanarea unităților a eșuat"
-
-msgid "Failed to unlock vault"
-msgstr "Nu s-a putut debloca seiful"
 
 msgid "Favorite"
 msgstr "Favorit"
@@ -1373,6 +1391,9 @@ msgstr ""
 msgid "History cleared"
 msgstr "Istoric șters"
 
+msgid "How it works"
+msgstr "Cum funcționează"
+
 msgid "How the master password becomes the encryption key"
 msgstr "Cum devine parola principală cheia de criptare"
 
@@ -1492,6 +1513,9 @@ msgstr "Eroare internă: unitatea nu a fost verificată"
 msgid "It can be restored from Deleted items."
 msgstr "Poate fi restaurat din Elemente șterse."
 
+msgid "It is empty: what you put in it from now on is encrypted."
+msgstr "Este gol: tot ce puneți în el de acum înainte este criptat."
+
 msgid ""
 "It opens the vault on this computer. Nobody can recover it for you — not "
 "even Ashy Pass."
@@ -1505,8 +1529,32 @@ msgstr "Cursiv (Ctrl+I)"
 msgid "Items stay here and in the folder; connecting again merges them"
 msgstr "Elementele rămân aici și în folder; reconectarea le îmbină"
 
+msgid ""
+"Its files are decrypted back into the folder, readable by any program, and "
+"the hidden encrypted folder is deleted."
+msgstr ""
+"Fișierele sale sunt decriptate înapoi în dosar, lizibile pentru orice "
+"program, iar dosarul criptat ascuns este șters."
+
 msgid "Its user, password and other details appear here."
 msgstr "Utilizatorul, parola și celelalte detalii apar aici."
+
+#, rust-format
+msgid ""
+"Its {count} file ({size}) moves into the encrypted area, on the same disk. "
+"Leave it alone until it finishes."
+msgid_plural ""
+"Its {count} files ({size}) move into the encrypted area, on the same disk. "
+"Leave them alone until it finishes."
+msgstr[0] ""
+"Conține {count} fișier ({size}), care va fi mutat în zona criptată, pe "
+"același disc. Nu-l atingeți până la finalizare."
+msgstr[1] ""
+"Conține {count} fișiere ({size}), care vor fi mutate în zona criptată, pe "
+"același disc. Nu le atingeți până la finalizare."
+msgstr[2] ""
+"Conține {count} de fișiere ({size}), care vor fi mutate în zona criptată, pe "
+"același disc. Nu le atingeți până la finalizare."
 
 msgid "KeePass export complete"
 msgstr "Export KeePass finalizat"
@@ -1608,14 +1656,35 @@ msgstr "Luminos"
 msgid "Lock"
 msgstr "Blochează"
 
+msgid "Lock a protected folder"
+msgstr "Blochează un dosar protejat"
+
 msgid "Lock after inactivity"
 msgstr "Blochează după inactivitate"
+
+msgid "Lock all"
+msgstr "Blochează toate"
 
 msgid "Lock the vault now (Ctrl+L)"
 msgstr "Blochează seiful acum (Ctrl+L)"
 
 msgid "Lock when the screen locks or the computer sleeps"
 msgstr "Blochează când ecranul se blochează sau calculatorul intră în repaus"
+
+msgid "Lock with Ashy Pass"
+msgstr "Blochează cu Ashy Pass"
+
+msgid "Locked"
+msgstr "Blocat"
+
+msgid "Locked folder - open it with Ashy Pass.txt"
+msgstr "Dosar blocat - deschideți-l cu Ashy Pass.txt"
+
+msgid "Locked · opens with Ashy Pass"
+msgstr "Blocat · se deschide cu Ashy Pass"
+
+msgid "Locked, nobody can read them"
+msgstr "Blocate, nimeni nu le poate citi"
 
 msgid "Login name"
 msgstr "Nume de autentificare"
@@ -1661,9 +1730,6 @@ msgstr "Meniu principal"
 msgid "Make a backup"
 msgstr "Fă o copie de rezervă"
 
-msgid "Master Password"
-msgstr "Parola principală"
-
 msgid "Master password"
 msgstr "Parola principală"
 
@@ -1702,6 +1768,9 @@ msgstr "Generator modern de parole și seif de parole criptat"
 msgid "Monochrome"
 msgstr "Monocrom"
 
+msgid "More"
+msgstr "Mai multe"
+
 msgid "More actions"
 msgstr "Mai multe acțiuni"
 
@@ -1714,11 +1783,26 @@ msgstr "Mută în Elemente șterse"
 msgid "Moved to Deleted items"
 msgstr "Mutat în Elemente șterse"
 
+#, rust-format
+msgid "Moving files: {done} of {total}"
+msgid_plural "Moving files: {done} of {total}"
+msgstr[0] "Se mută fișierele: {done} din {total}"
+msgstr[1] "Se mută fișierele: {done} din {total}"
+msgstr[2] "Se mută fișierele: {done} din {total}"
+
 msgid "My passwords"
 msgstr "Parolele mele"
 
 msgid "Name"
 msgstr "Nume"
+
+msgid ""
+"Names and contents are encrypted, in a hidden folder next to the protected "
+"one. Copying it to a backup or a cloud keeps it encrypted."
+msgstr ""
+"Numele și conținutul sunt criptate, într-un dosar ascuns de lângă cel "
+"protejat. Dacă îl copiați într-o copie de rezervă sau în cloud, rămâne "
+"criptat."
 
 msgid "Names, accounts and sites were searched."
 msgstr "S-a căutat în nume, conturi și site-uri."
@@ -1813,6 +1897,9 @@ msgstr "Niciun element duplicat"
 msgid "No external drives detected"
 msgstr "Nu s-au detectat unități externe"
 
+msgid "No extra password"
+msgstr "Fără parolă suplimentară"
+
 msgid "No file chosen"
 msgstr "Niciun fișier ales"
 
@@ -1833,6 +1920,9 @@ msgstr "Nu s-au găsit parole pentru"
 
 msgid "No previous passwords"
 msgstr "Nicio parolă anterioară"
+
+msgid "No protected folders"
+msgstr "Niciun dosar protejat"
 
 msgid "No security key or recovery phrase changes can be made in this version."
 msgstr ""
@@ -1950,6 +2040,15 @@ msgid "On"
 msgstr "Activat"
 
 msgid ""
+"On an SSD, traces of the original files can stay on the disk until they are "
+"overwritten. For real secrets, protect an empty folder and put the files in "
+"afterwards."
+msgstr ""
+"Pe un SSD, urme ale fișierelor originale pot rămâne pe disc până când sunt "
+"suprascrise. Pentru secrete reale, protejați un dosar gol și puneți "
+"fișierele în el abia după aceea."
+
+msgid ""
 "On the site you want to protect, open the two-step verification settings and "
 "choose an authenticator app. Read the QR code it shows, or copy the setup "
 "key (the letters and numbers shown under the QR code, often behind “Can't "
@@ -1999,11 +2098,22 @@ msgstr ""
 "istoric al clipboardului pot păstra copii pe care Ashy Pass nu le poate "
 "elimina."
 
+msgid ""
+"Only folders protected by Ashy Pass open and lock with it. Right-click it "
+"and choose Protect with Ashy Pass to protect it."
+msgstr ""
+"Doar dosarele protejate de Ashy Pass se deschid și se blochează odată cu "
+"acesta. Pentru a proteja acest dosar, faceți clic dreapta pe el și alegeți "
+"„Protejează cu Ashy Pass”."
+
 msgid "Only needed when a site has specific rules"
 msgstr "Necesar doar când un site are reguli specifice"
 
 msgid "Only when some entries come from Nextcloud Passwords and others do not"
 msgstr "Doar când unele intrări provin din Nextcloud Passwords și altele nu"
+
+msgid "Open"
+msgstr "Deschide"
 
 msgid "Open Dropbox"
 msgstr "Deschide Dropbox"
@@ -2013,6 +2123,9 @@ msgstr "Deschideți Dropbox, permiteți Ashy Pass și lipiți codul afișat"
 
 msgid "Open a password and mark the star to find it faster."
 msgstr "Deschideți o parolă și marcați steaua pentru a o găsi mai repede."
+
+msgid "Open a protected folder"
+msgstr "Deschide un dosar protejat"
 
 msgid "Open automatically at login"
 msgstr "Deschide automat la autentificare"
@@ -2029,6 +2142,10 @@ msgstr "Deschide imaginea…"
 msgid "Open in the store"
 msgstr "Deschide în magazin"
 
+msgid "Open or lock it from this page or from the file manager."
+msgstr ""
+"Deschideți-l sau blocați-l din această pagină ori din managerul de fișiere."
+
 msgid "Open the encrypted volume"
 msgstr "Deschide volumul criptat"
 
@@ -2037,6 +2154,12 @@ msgstr "Deschide site-ul"
 
 msgid "Open website"
 msgstr "Deschide site-ul"
+
+msgid "Open when Ashy Pass unlocks"
+msgstr "Deschide la deblocarea Ashy Pass"
+
+msgid "Open with Ashy Pass"
+msgstr "Deschide cu Ashy Pass"
 
 msgid "Open your browser once, then connect"
 msgstr "Deschide browserul o dată, apoi conectează"
@@ -2145,9 +2268,6 @@ msgstr "Parola copiei de rezervă"
 msgid "Password of the backup file"
 msgstr "Parola fișierului copiei de rezervă"
 
-msgid "Password too short"
-msgstr "Parola este prea scurtă"
-
 msgid "Password-protected .kdbx database"
 msgstr "Bază de date .kdbx protejată cu parolă"
 
@@ -2210,12 +2330,31 @@ msgstr "Se pregătește…"
 msgid "Previous passwords kept by Ashy Pass when this one was changed."
 msgstr "Parole anterioare păstrate de Ashy Pass când aceasta a fost schimbată."
 
+msgid "Protect"
+msgstr "Protejează"
+
+msgid "Protect a folder"
+msgstr "Protejează un dosar"
+
+msgid "Protect a folder…"
+msgstr "Protejează un dosar…"
+
+msgid "Protect with Ashy Pass"
+msgstr "Protejează cu Ashy Pass"
+
+#, rust-format
+msgid "Protect “{name}”?"
+msgstr "Protejați dosarul „{name}”?"
+
 msgid "Protected by a password you choose"
 msgstr "Protejată cu o parolă aleasă de dumneavoastră"
 
 msgid "Protected by a password. Opens in KeePass, KeePassXC and other apps"
 msgstr ""
 "Protejat cu o parolă. Se deschide în KeePass, KeePassXC și alte aplicații"
+
+msgid "Protected folders"
+msgstr "Dosare protejate"
 
 msgid "Protection"
 msgstr "Protecție"
@@ -2252,6 +2391,13 @@ msgstr "Recomandat pentru conturile pe care le păstrați în seif."
 
 msgid "Reconciled items"
 msgstr "Elemente reconciliate"
+
+#, rust-format
+msgid "Recovery key of “{name}”"
+msgstr "Cheia de recuperare pentru „{name}”"
+
+msgid "Recovery key…"
+msgstr "Cheie de recuperare…"
 
 msgid "Refresh listing"
 msgstr "Reîmprospătează lista"
@@ -2290,11 +2436,21 @@ msgstr "Elimină dosarul"
 msgid "Remove from favorites"
 msgstr "Elimină de la favorite"
 
+msgid "Remove protection"
+msgstr "Elimină protecția"
+
+msgid "Remove protection…"
+msgstr "Elimină protecția…"
+
 msgid "Remove table"
 msgstr "Elimină tabelul"
 
 msgid "Remove the old copy?"
 msgstr "Eliminați copia veche?"
+
+#, rust-format
+msgid "Remove the protection of “{name}”?"
+msgstr "Eliminați protecția dosarului „{name}”?"
 
 msgid "Remove the verification code from"
 msgstr "Elimină codul de verificare de la"
@@ -2360,6 +2516,12 @@ msgstr "Se restaurează copia…"
 
 msgid "Retention"
 msgstr "Păstrare"
+
+msgid ""
+"Right-click a folder in Files, Dolphin or Nemo to protect, open or lock it."
+msgstr ""
+"Faceți clic dreapta pe un dosar în aplicația Fișiere, Dolphin sau Nemo "
+"pentru a-l proteja, deschide sau bloca."
 
 msgid "Rose"
 msgstr "Trandafir"
@@ -2563,6 +2725,9 @@ msgstr "Afișează favicon-uri"
 msgid "Show icons beside the codes"
 msgstr "Afișează pictograme lângă coduri"
 
+msgid "Show in file manager"
+msgstr "Arată în managerul de fișiere"
+
 msgid "Show only favorites"
 msgstr "Afișează doar favoritele"
 
@@ -2628,6 +2793,13 @@ msgstr "Pasul 2 din 3"
 
 msgid "Step 3 of 3"
 msgstr "Pasul 3 din 3"
+
+msgid "Still open: files in it are in use"
+msgstr "Încă deschis: fișierele din el sunt în uz"
+
+#, rust-format
+msgid "Still open: in use by {programs}"
+msgstr "Încă deschis: folosit de {programs}"
 
 msgid "Strength"
 msgstr "Putere"
@@ -2810,6 +2982,9 @@ msgstr "Fișierul este suprascris și șters. Seiful curent nu este afectat."
 msgid "The folder is empty."
 msgstr "Dosarul este gol."
 
+msgid "The folder was not protected"
+msgstr "Dosarul nu a fost protejat"
+
 msgid ""
 "The image is read on this computer only. A screen capture is deleted right "
 "after reading."
@@ -2965,6 +3140,13 @@ msgstr[1] "Cele {} parole din el rămân în seif și sunt mutate în „Fără 
 msgstr[2] ""
 "Cele {} de parole din el rămân în seif și sunt mutate în „Fără dosar”."
 
+msgid ""
+"Their files stay encrypted on the disk. They open when you unlock Ashy Pass "
+"and lock with it."
+msgstr ""
+"Fișierele lor rămân criptate pe disc. Dosarele se deschid când deblocați "
+"Ashy Pass și se blochează odată cu acesta."
+
 msgid "There is no PIN on this computer. Nothing was changed."
 msgstr "Pe acest calculator nu există PIN. Nu s-a modificat nimic."
 
@@ -3057,6 +3239,15 @@ msgid "This folder is empty"
 msgstr "Acest dosar este gol"
 
 msgid ""
+"This folder is protected by Ashy Pass. Its files are encrypted in the hidden "
+"folder next to it. Unlock Ashy Pass, or right-click the folder and choose "
+"Open with Ashy Pass, to see them."
+msgstr ""
+"Acest dosar este protejat de Ashy Pass. Fișierele sale sunt criptate în "
+"dosarul ascuns de lângă el. Pentru a le vedea, deblocați Ashy Pass sau "
+"faceți clic dreapta pe dosar și alegeți „Deschide cu Ashy Pass”."
+
+msgid ""
 "This image could not be opened. Use a PNG, JPEG or WebP picture of up to 20 "
 "MB."
 msgstr ""
@@ -3126,6 +3317,9 @@ msgstr "Coșul de gunoi este gol."
 msgid "Trashed entries"
 msgstr "Intrări în coșul de gunoi"
 
+msgid "Try again"
+msgstr "Încearcă din nou"
+
 msgid "Turn off"
 msgstr "Dezactivează"
 
@@ -3187,9 +3381,6 @@ msgstr "Deblocați"
 msgid "Unlock Drive"
 msgstr "Deblochează unitatea"
 
-msgid "Unlock Vault"
-msgstr "Deblochează seiful"
-
 msgid "Unlock the vault first"
 msgstr "Deblocați mai întâi seiful"
 
@@ -3216,6 +3407,9 @@ msgstr "Deblocați cu parola principală a copiei."
 
 msgid "Unlock your vault"
 msgstr "Deblocați-vă seiful"
+
+msgid "Unlocked"
+msgstr "Deblocat"
 
 msgid "Unlocked at"
 msgstr "Deblocat la"
@@ -3355,9 +3549,6 @@ msgstr ""
 "Seif blocat. Ferestrele deschise au fost închise, iar modificările nesalvate "
 "au fost renunțate."
 
-msgid "Vault must be unlocked to configure"
-msgstr "Seiful trebuie deblocat pentru configurare"
-
 msgid "Vendor"
 msgstr "Producător"
 
@@ -3458,6 +3649,16 @@ msgstr "Șterge dispozitivul"
 
 msgid "Wiping device"
 msgstr "Ștergerea dispozitivului"
+
+#, rust-format
+msgid ""
+"With this key and the hidden folder “{folder}”, the files open even without "
+"Ashy Pass, using the gocryptfs program. Keep it somewhere safe, away from "
+"this computer."
+msgstr ""
+"Cu această cheie și dosarul ascuns „{folder}”, fișierele se pot deschide "
+"chiar și fără Ashy Pass, folosind programul gocryptfs. Păstrați-o într-un "
+"loc sigur, departe de acest calculator."
 
 msgid ""
 "With two-step verification on, pCloud e-mails you about the new sign-in: "
@@ -3564,6 +3765,13 @@ msgstr[0] "intrare sincronizată"
 msgstr[1] "intrări sincronizate"
 msgstr[2] "de intrări sincronizate"
 
+msgid "files in the folder are still open in:"
+msgstr "fișierele din dosar sunt încă deschise în:"
+
+msgid "files in the folder are still open; close them and try again"
+msgstr ""
+"fișierele din dosar sunt încă deschise; închideți-le și încercați din nou"
+
 msgid "flash storage"
 msgstr "memorie flash"
 
@@ -3572,6 +3780,9 @@ msgstr "liber"
 
 msgid "free of"
 msgstr "liber din"
+
+msgid "gocryptfs is not installed; install the gocryptfs package"
+msgstr "gocryptfs nu este instalat; instalați pachetul gocryptfs"
 
 msgid "high"
 msgstr "ridicată"
@@ -3660,6 +3871,9 @@ msgstr "discul este plin"
 
 msgid "the file or folder does not exist"
 msgstr "fișierul sau dosarul nu există"
+
+msgid "the saved key does not open this folder"
+msgstr "cheia salvată nu deschide acest dosar"
 
 msgid "the vault is locked; unlock it and try again"
 msgstr "seiful este blocat; deblochează-l și încearcă din nou"
@@ -3833,6 +4047,14 @@ msgid_plural "{} words"
 msgstr[0] "{} cuvânt"
 msgstr[1] "{} cuvinte"
 msgstr[2] "{} de cuvinte"
+
+#, rust-format
+msgid "“{name}” is not protected"
+msgstr "Dosarul „{name}” nu este protejat"
+
+#, rust-format
+msgid "“{name}” is protected already"
+msgstr "Dosarul „{name}” este deja protejat"
 
 #, rust-format
 msgid "“{}” is deleted for good. This cannot be undone."

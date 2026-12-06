@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ashypass\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-31 15:37-0300\n"
+"POT-Creation-Date: 2026-12-06 17:26-0300\n"
 "PO-Revision-Date: 2026-05-12 19:38\n"
 "Last-Translator: Translation Automator <auto@translator.ai>\n"
 "Language-Team: Dutch <nl@li.org>\n"
@@ -174,6 +174,9 @@ msgstr "TRIM toestaan via versleutelde toewijzing"
 
 msgid "Allow the browser extension"
 msgstr "Browserextensie toestaan"
+
+msgid "Also in the file manager"
+msgstr "Ook in de bestandsbeheerder"
 
 msgid ""
 "Another device deleted them from the encrypted sync folder. If that was you, "
@@ -433,6 +436,13 @@ msgid "Choose a backup"
 msgstr "Een back-up kiezen"
 
 msgid ""
+"Choose a folder and Ashy Pass encrypts what is in it. It opens when you "
+"unlock the vault and locks with it."
+msgstr ""
+"Kies een map en Ashy Pass versleutelt de inhoud. De map gaat open wanneer u "
+"de kluis ontgrendelt en wordt samen met de kluis vergrendeld."
+
+msgid ""
 "Choose a master password. It protects everything you keep in Ashy Pass on "
 "this computer."
 msgstr ""
@@ -583,9 +593,6 @@ msgstr "Bevestigen"
 
 msgid "Confirm Device"
 msgstr "Apparaat bevestigen"
-
-msgid "Confirm Password"
-msgstr "Bevestig wachtwoord"
 
 msgid "Confirm master password"
 msgstr "Hoofdwachtwoord bevestigen"
@@ -788,9 +795,6 @@ msgstr "Kan de kluis niet ontgrendelen"
 msgid "Create"
 msgstr "Aanmaken"
 
-msgid "Create Master Password"
-msgstr "Hoofdwachtwoord aanmaken"
-
 msgid "Create backup"
 msgstr "Back-up maken"
 
@@ -896,6 +900,10 @@ msgstr "Apparaat"
 msgid "Device path"
 msgstr "Apparaatpad"
 
+#, rust-format
+msgid "Did not work: {reason}"
+msgstr "Mislukt: {reason}"
+
 msgid "Digits"
 msgstr "Cijfers"
 
@@ -931,6 +939,13 @@ msgstr "Schijf vergrendeld"
 
 msgid "Duplicate items"
 msgstr "Dubbele items"
+
+msgid ""
+"Each folder has its own key, kept in your vault. It comes along in vault "
+"backups."
+msgstr ""
+"Elke map heeft een eigen sleutel, die in uw kluis wordt bewaard. Deze gaat "
+"mee in back-ups van de kluis."
 
 msgid ""
 "Each icon is downloaded from the site itself, which sees your internet "
@@ -974,6 +989,9 @@ msgstr "Versleutel KeePass-export"
 
 msgid "Encrypt again"
 msgstr "Opnieuw versleutelen"
+
+msgid "Encrypt the files of a folder"
+msgstr "De bestanden van een map versleutelen"
 
 msgid "Encrypted as"
 msgstr "Versleuteld als"
@@ -1145,14 +1163,14 @@ msgstr "FIDO2-sleutelsleuf toegevoegd"
 msgid "FIDO2 vault protection unavailable"
 msgstr "FIDO2-beveiliging van kluis niet beschikbaar"
 
+msgid "FOLDER"
+msgstr "MAP"
+
 msgid "Failed"
 msgstr "Mislukt"
 
 msgid "Failed to scan drives"
 msgstr "Scannen van schijven mislukt"
-
-msgid "Failed to unlock vault"
-msgstr "Ontgrendelen van kluis mislukt"
 
 msgid "Favorite"
 msgstr "Favoriet"
@@ -1369,6 +1387,9 @@ msgstr ""
 msgid "History cleared"
 msgstr "Geschiedenis gewist"
 
+msgid "How it works"
+msgstr "Hoe het werkt"
+
 msgid "How the master password becomes the encryption key"
 msgstr "Hoe het hoofdwachtwoord de versleutelingssleutel wordt"
 
@@ -1486,6 +1507,9 @@ msgstr "Interne fout: de schijf is niet gecontroleerd"
 msgid "It can be restored from Deleted items."
 msgstr "Het kan worden teruggezet vanuit Verwijderde items."
 
+msgid "It is empty: what you put in it from now on is encrypted."
+msgstr "De map is leeg: wat u er vanaf nu in zet, wordt versleuteld."
+
 msgid ""
 "It opens the vault on this computer. Nobody can recover it for you — not "
 "even Ashy Pass."
@@ -1499,8 +1523,29 @@ msgstr "Cursief (Ctrl+I)"
 msgid "Items stay here and in the folder; connecting again merges them"
 msgstr "Items blijven hier en in de map; opnieuw verbinden voegt ze samen"
 
+msgid ""
+"Its files are decrypted back into the folder, readable by any program, and "
+"the hidden encrypted folder is deleted."
+msgstr ""
+"De bestanden worden terug in de map ontsleuteld en zijn dan voor elk "
+"programma leesbaar. De verborgen versleutelde map wordt verwijderd."
+
 msgid "Its user, password and other details appear here."
 msgstr "De gebruiker, het wachtwoord en andere details verschijnen hier."
+
+#, rust-format
+msgid ""
+"Its {count} file ({size}) moves into the encrypted area, on the same disk. "
+"Leave it alone until it finishes."
+msgid_plural ""
+"Its {count} files ({size}) move into the encrypted area, on the same disk. "
+"Leave them alone until it finishes."
+msgstr[0] ""
+"{count} bestand ({size}) wordt verplaatst naar het versleutelde gedeelte, op "
+"dezelfde schijf. Laat het met rust totdat dit klaar is."
+msgstr[1] ""
+"{count} bestanden ({size}) worden verplaatst naar het versleutelde gedeelte, "
+"op dezelfde schijf. Laat ze met rust totdat dit klaar is."
 
 msgid "KeePass export complete"
 msgstr "KeePass-export voltooid"
@@ -1600,8 +1645,14 @@ msgstr "Licht"
 msgid "Lock"
 msgstr "Vergrendelen"
 
+msgid "Lock a protected folder"
+msgstr "Een beveiligde map vergrendelen"
+
 msgid "Lock after inactivity"
 msgstr "Vergrendelen na inactiviteit"
+
+msgid "Lock all"
+msgstr "Alles vergrendelen"
 
 msgid "Lock the vault now (Ctrl+L)"
 msgstr "De kluis nu vergrendelen (Ctrl+L)"
@@ -1609,6 +1660,21 @@ msgstr "De kluis nu vergrendelen (Ctrl+L)"
 msgid "Lock when the screen locks or the computer sleeps"
 msgstr ""
 "Vergrendelen als het scherm vergrendelt of de computer in slaapstand gaat"
+
+msgid "Lock with Ashy Pass"
+msgstr "Vergrendelen met Ashy Pass"
+
+msgid "Locked"
+msgstr "Vergrendeld"
+
+msgid "Locked folder - open it with Ashy Pass.txt"
+msgstr "Vergrendelde map - open met Ashy Pass.txt"
+
+msgid "Locked · opens with Ashy Pass"
+msgstr "Vergrendeld · opent met Ashy Pass"
+
+msgid "Locked, nobody can read them"
+msgstr "Vergrendeld, niemand kan ze lezen"
 
 msgid "Login name"
 msgstr "Inlognaam"
@@ -1655,9 +1721,6 @@ msgstr "Hoofdmenu"
 msgid "Make a backup"
 msgstr "Maak een back-up"
 
-msgid "Master Password"
-msgstr "Hoofdwachtwoord"
-
 msgid "Master password"
 msgstr "Hoofdwachtwoord"
 
@@ -1696,6 +1759,9 @@ msgstr "Moderne wachtwoordgenerator en versleutelde wachtwoordkluis"
 msgid "Monochrome"
 msgstr "Monochroom"
 
+msgid "More"
+msgstr "Meer"
+
 msgid "More actions"
 msgstr "Meer acties"
 
@@ -1708,11 +1774,24 @@ msgstr "Naar Verwijderde items verplaatsen"
 msgid "Moved to Deleted items"
 msgstr "Verplaatst naar Verwijderde items"
 
+#, rust-format
+msgid "Moving files: {done} of {total}"
+msgid_plural "Moving files: {done} of {total}"
+msgstr[0] "Bestanden verplaatsen: {done} van {total}"
+msgstr[1] "Bestanden verplaatsen: {done} van {total}"
+
 msgid "My passwords"
 msgstr "Mijn wachtwoorden"
 
 msgid "Name"
 msgstr "Naam"
+
+msgid ""
+"Names and contents are encrypted, in a hidden folder next to the protected "
+"one. Copying it to a backup or a cloud keeps it encrypted."
+msgstr ""
+"Namen en inhoud worden versleuteld, in een verborgen map naast de beveiligde "
+"map. Bij kopiëren naar een back-up of de cloud blijft deze versleuteld."
 
 msgid "Names, accounts and sites were searched."
 msgstr "Er is gezocht in namen, accounts en websites."
@@ -1806,6 +1885,9 @@ msgstr "Geen dubbele items"
 msgid "No external drives detected"
 msgstr "Geen externe schijven gedetecteerd"
 
+msgid "No extra password"
+msgstr "Geen extra wachtwoord"
+
 msgid "No file chosen"
 msgstr "Geen bestand gekozen"
 
@@ -1826,6 +1908,9 @@ msgstr "Geen wachtwoorden gevonden voor"
 
 msgid "No previous passwords"
 msgstr "Geen eerdere wachtwoorden"
+
+msgid "No protected folders"
+msgstr "Geen beveiligde mappen"
 
 msgid "No security key or recovery phrase changes can be made in this version."
 msgstr ""
@@ -1945,6 +2030,15 @@ msgid "On"
 msgstr "Aan"
 
 msgid ""
+"On an SSD, traces of the original files can stay on the disk until they are "
+"overwritten. For real secrets, protect an empty folder and put the files in "
+"afterwards."
+msgstr ""
+"Op een SSD kunnen sporen van de oorspronkelijke bestanden op de schijf "
+"achterblijven totdat ze worden overschreven. Beveilig voor echt geheime "
+"gegevens een lege map en zet de bestanden er pas daarna in."
+
+msgid ""
 "On the site you want to protect, open the two-step verification settings and "
 "choose an authenticator app. Read the QR code it shows, or copy the setup "
 "key (the letters and numbers shown under the QR code, often behind “Can't "
@@ -1991,11 +2085,22 @@ msgstr ""
 "Klembordgeschiedenisbeheerders kunnen kopieën bewaren die Ashy Pass niet kan "
 "verwijderen."
 
+msgid ""
+"Only folders protected by Ashy Pass open and lock with it. Right-click it "
+"and choose Protect with Ashy Pass to protect it."
+msgstr ""
+"Alleen mappen die door Ashy Pass zijn beveiligd, worden ermee geopend en "
+"vergrendeld. Klik met de rechtermuisknop op de map en kies Beveiligen met "
+"Ashy Pass om deze te beveiligen."
+
 msgid "Only needed when a site has specific rules"
 msgstr "Alleen nodig als een website specifieke regels heeft"
 
 msgid "Only when some entries come from Nextcloud Passwords and others do not"
 msgstr "Alleen als sommige items uit Nextcloud Passwords komen en andere niet"
+
+msgid "Open"
+msgstr "Openen"
 
 msgid "Open Dropbox"
 msgstr "Dropbox openen"
@@ -2005,6 +2110,9 @@ msgstr "Open Dropbox, sta Ashy Pass toe en plak de getoonde code"
 
 msgid "Open a password and mark the star to find it faster."
 msgstr "Open een wachtwoord en markeer de ster om het sneller te vinden."
+
+msgid "Open a protected folder"
+msgstr "Een beveiligde map openen"
 
 msgid "Open automatically at login"
 msgstr "Automatisch openen bij aanmelden"
@@ -2021,6 +2129,9 @@ msgstr "Afbeelding openen…"
 msgid "Open in the store"
 msgstr "Openen in de winkel"
 
+msgid "Open or lock it from this page or from the file manager."
+msgstr "Open of vergrendel de map op deze pagina of in de bestandsbeheerder."
+
 msgid "Open the encrypted volume"
 msgstr "Het versleutelde volume openen"
 
@@ -2029,6 +2140,12 @@ msgstr "De website openen"
 
 msgid "Open website"
 msgstr "Website openen"
+
+msgid "Open when Ashy Pass unlocks"
+msgstr "Openen wanneer Ashy Pass ontgrendelt"
+
+msgid "Open with Ashy Pass"
+msgstr "Openen met Ashy Pass"
 
 msgid "Open your browser once, then connect"
 msgstr "Open uw browser één keer en maak dan verbinding"
@@ -2138,9 +2255,6 @@ msgstr "Wachtwoord van de back-up"
 msgid "Password of the backup file"
 msgstr "Wachtwoord van het back-upbestand"
 
-msgid "Password too short"
-msgstr "Wachtwoord te kort"
-
 msgid "Password-protected .kdbx database"
 msgstr "Met wachtwoord beveiligde .kdbx-database"
 
@@ -2205,12 +2319,31 @@ msgstr ""
 "Eerdere wachtwoorden die Ashy Pass bewaarde toen dit wachtwoord werd "
 "gewijzigd."
 
+msgid "Protect"
+msgstr "Beveiligen"
+
+msgid "Protect a folder"
+msgstr "Een map beveiligen"
+
+msgid "Protect a folder…"
+msgstr "Een map beveiligen…"
+
+msgid "Protect with Ashy Pass"
+msgstr "Beveiligen met Ashy Pass"
+
+#, rust-format
+msgid "Protect “{name}”?"
+msgstr "“{name}” beveiligen?"
+
 msgid "Protected by a password you choose"
 msgstr "Beveiligd met een wachtwoord naar keuze"
 
 msgid "Protected by a password. Opens in KeePass, KeePassXC and other apps"
 msgstr ""
 "Beveiligd met een wachtwoord. Opent in KeePass, KeePassXC en andere apps"
+
+msgid "Protected folders"
+msgstr "Beveiligde mappen"
 
 msgid "Protection"
 msgstr "Beveiliging"
@@ -2247,6 +2380,13 @@ msgstr "Aanbevolen voor accounts die u in de kluis bewaart."
 
 msgid "Reconciled items"
 msgstr "Items gereconcilieerd"
+
+#, rust-format
+msgid "Recovery key of “{name}”"
+msgstr "Herstelsleutel van “{name}”"
+
+msgid "Recovery key…"
+msgstr "Herstelsleutel…"
 
 msgid "Refresh listing"
 msgstr "Lijst vernieuwen"
@@ -2285,11 +2425,21 @@ msgstr "Map verwijderen"
 msgid "Remove from favorites"
 msgstr "Uit favorieten verwijderen"
 
+msgid "Remove protection"
+msgstr "Beveiliging opheffen"
+
+msgid "Remove protection…"
+msgstr "Beveiliging opheffen…"
+
 msgid "Remove table"
 msgstr "Tabel verwijderen"
 
 msgid "Remove the old copy?"
 msgstr "De oude kopie verwijderen?"
+
+#, rust-format
+msgid "Remove the protection of “{name}”?"
+msgstr "Beveiliging van “{name}” opheffen?"
 
 msgid "Remove the verification code from"
 msgstr "De verificatiecode verwijderen van"
@@ -2354,6 +2504,12 @@ msgstr "Kopie terugzetten…"
 
 msgid "Retention"
 msgstr "Bewaartermijn"
+
+msgid ""
+"Right-click a folder in Files, Dolphin or Nemo to protect, open or lock it."
+msgstr ""
+"Klik met de rechtermuisknop op een map in Files, Dolphin of Nemo om deze te "
+"beveiligen, te openen of te vergrendelen."
 
 msgid "Rose"
 msgstr "Roos"
@@ -2559,6 +2715,9 @@ msgstr "Favicons weergeven"
 msgid "Show icons beside the codes"
 msgstr "Pictogrammen naast de codes tonen"
 
+msgid "Show in file manager"
+msgstr "Weergeven in bestandsbeheerder"
+
 msgid "Show only favorites"
 msgstr "Alleen favorieten tonen"
 
@@ -2624,6 +2783,13 @@ msgstr "Stap 2 van 3"
 
 msgid "Step 3 of 3"
 msgstr "Stap 3 van 3"
+
+msgid "Still open: files in it are in use"
+msgstr "Nog open: bestanden erin zijn in gebruik"
+
+#, rust-format
+msgid "Still open: in use by {programs}"
+msgstr "Nog open: in gebruik door {programs}"
 
 msgid "Strength"
 msgstr "Sterkte"
@@ -2811,6 +2977,9 @@ msgstr ""
 msgid "The folder is empty."
 msgstr "De map is leeg."
 
+msgid "The folder was not protected"
+msgstr "De map is niet beveiligd"
+
 msgid ""
 "The image is read on this computer only. A screen capture is deleted right "
 "after reading."
@@ -2963,6 +3132,13 @@ msgstr[0] "Het {} wachtwoord erin blijft in de kluis en gaat naar “Geen map”
 msgstr[1] ""
 "De {} wachtwoorden erin blijven in de kluis en gaan naar “Geen map”."
 
+msgid ""
+"Their files stay encrypted on the disk. They open when you unlock Ashy Pass "
+"and lock with it."
+msgstr ""
+"Hun bestanden blijven versleuteld op de schijf. Ze gaan open wanneer u Ashy "
+"Pass ontgrendelt en worden samen met Ashy Pass vergrendeld."
+
 msgid "There is no PIN on this computer. Nothing was changed."
 msgstr "Er is geen pincode op deze computer. Er is niets gewijzigd."
 
@@ -3057,6 +3233,15 @@ msgid "This folder is empty"
 msgstr "Deze map is leeg"
 
 msgid ""
+"This folder is protected by Ashy Pass. Its files are encrypted in the hidden "
+"folder next to it. Unlock Ashy Pass, or right-click the folder and choose "
+"Open with Ashy Pass, to see them."
+msgstr ""
+"Deze map is beveiligd door Ashy Pass. De bestanden staan versleuteld in de "
+"verborgen map ernaast. Ontgrendel Ashy Pass, of klik met de rechtermuisknop "
+"op de map en kies Openen met Ashy Pass, om ze te zien."
+
+msgid ""
 "This image could not be opened. Use a PNG, JPEG or WebP picture of up to 20 "
 "MB."
 msgstr ""
@@ -3127,6 +3312,9 @@ msgstr "Prullenbak is leeg."
 msgid "Trashed entries"
 msgstr "Verwijderde items"
 
+msgid "Try again"
+msgstr "Opnieuw proberen"
+
 msgid "Turn off"
 msgstr "Uitschakelen"
 
@@ -3188,9 +3376,6 @@ msgstr "Ontgrendelen"
 msgid "Unlock Drive"
 msgstr "Schijf ontgrendelen"
 
-msgid "Unlock Vault"
-msgstr "Kluis ontgrendelen"
-
 msgid "Unlock the vault first"
 msgstr "Ontgrendel eerst de kluis"
 
@@ -3219,6 +3404,9 @@ msgstr "Ontgrendel met het hoofdwachtwoord van de kopie."
 
 msgid "Unlock your vault"
 msgstr "Ontgrendel uw kluis"
+
+msgid "Unlocked"
+msgstr "Ontgrendeld"
 
 msgid "Unlocked at"
 msgstr "Ontgrendeld om"
@@ -3360,9 +3548,6 @@ msgstr ""
 "Kluis vergrendeld. Open vensters zijn gesloten en niet-opgeslagen "
 "wijzigingen zijn verworpen."
 
-msgid "Vault must be unlocked to configure"
-msgstr "Kluis moet zijn ontgrendeld om te configureren"
-
 msgid "Vendor"
 msgstr "Fabrikant"
 
@@ -3463,6 +3648,16 @@ msgstr "Apparaat wissen"
 
 msgid "Wiping device"
 msgstr "Apparaat wissen"
+
+#, rust-format
+msgid ""
+"With this key and the hidden folder “{folder}”, the files open even without "
+"Ashy Pass, using the gocryptfs program. Keep it somewhere safe, away from "
+"this computer."
+msgstr ""
+"Met deze sleutel en de verborgen map “{folder}” zijn de bestanden ook zonder "
+"Ashy Pass te openen, met het programma gocryptfs. Bewaar de sleutel op een "
+"veilige plek, niet op deze computer."
 
 msgid ""
 "With two-step verification on, pCloud e-mails you about the new sign-in: "
@@ -3570,6 +3765,12 @@ msgid_plural "entries synchronized"
 msgstr[0] "item gesynchroniseerd"
 msgstr[1] "items gesynchroniseerd"
 
+msgid "files in the folder are still open in:"
+msgstr "bestanden in de map zijn nog geopend in:"
+
+msgid "files in the folder are still open; close them and try again"
+msgstr "bestanden in de map zijn nog geopend; sluit ze en probeer het opnieuw"
+
 msgid "flash storage"
 msgstr "flashopslag"
 
@@ -3578,6 +3779,9 @@ msgstr "vrij"
 
 msgid "free of"
 msgstr "vrij van"
+
+msgid "gocryptfs is not installed; install the gocryptfs package"
+msgstr "gocryptfs is niet geïnstalleerd; installeer het pakket gocryptfs"
 
 msgid "high"
 msgstr "hoog"
@@ -3662,6 +3866,9 @@ msgstr "de schijf is vol"
 
 msgid "the file or folder does not exist"
 msgstr "het bestand of de map bestaat niet"
+
+msgid "the saved key does not open this folder"
+msgstr "de opgeslagen sleutel opent deze map niet"
 
 msgid "the vault is locked; unlock it and try again"
 msgstr "de kluis is vergrendeld; ontgrendel hem en probeer het opnieuw"
@@ -3815,6 +4022,14 @@ msgid "{} word"
 msgid_plural "{} words"
 msgstr[0] "{} woord"
 msgstr[1] "{} woorden"
+
+#, rust-format
+msgid "“{name}” is not protected"
+msgstr "“{name}” is niet beveiligd"
+
+#, rust-format
+msgid "“{name}” is protected already"
+msgstr "“{name}” is al beveiligd"
 
 #, rust-format
 msgid "“{}” is deleted for good. This cannot be undone."
