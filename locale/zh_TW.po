@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ashypass\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-06 17:26-0300\n"
+"POT-Creation-Date: 2026-12-07 11:35-0300\n"
 "PO-Revision-Date: 2026-05-12 19:49\n"
 "Last-Translator: Translation Automator <auto@translator.ai>\n"
 "Language-Team: Chinese (traditional) <zh_TW@li.org>\n"
@@ -2282,6 +2282,9 @@ msgstr "遠端版本："
 msgid "Remove"
 msgstr "刪除"
 
+msgid "Remove and Continue"
+msgstr "移除並繼續"
+
 msgid "Remove attachment"
 msgstr "移除附件"
 
@@ -2817,6 +2820,32 @@ msgstr ""
 msgid ""
 "The file is overwritten and deleted. Your current vault is not affected."
 msgstr "該檔案將被覆寫並刪除。當前保險庫不受影響。"
+
+#, rust-format
+msgid ""
+"The folder holds a device file, or a socket or pipe in use by a program, "
+"which cannot be encrypted. Move it out of the folder, or close the program, "
+"then try again."
+msgid_plural ""
+"The folder holds {count} sockets, pipes or device files, which cannot be "
+"encrypted, and some are devices or in use by a program. Move them out of the "
+"folder, or close the programs, then try again."
+msgstr[0] ""
+"資料夾中有 {count} 個無法加密的通訊端、管道或裝置檔案，其中部分是裝置或正被程"
+"式使用。請將它們移出該資料夾，或關閉相關程式，然後重試。"
+
+#, rust-format
+msgid ""
+"The folder holds a socket or pipe: a file programs use to talk to each "
+"other, which holds no data and cannot be encrypted. No program is using it "
+"now, so it can be removed."
+msgid_plural ""
+"The folder holds {count} sockets or pipes: files programs use to talk to "
+"each other, which hold no data and cannot be encrypted. No program is using "
+"them now, so they can be removed."
+msgstr[0] ""
+"資料夾中有 {count} 個通訊端或管道：程式之間通訊所用的檔案。它們不含資料，也無"
+"法加密。目前沒有程式在使用它們，因此可以移除。"
 
 msgid "The folder is empty."
 msgstr "資料夾為空。"
@@ -3503,6 +3532,11 @@ msgstr "你的保險庫未被更改。副本已儲存在："
 msgid "allocated"
 msgstr "已分配"
 
+#, rust-format
+msgid "and {count} more"
+msgid_plural "and {count} more"
+msgstr[0] "以及另外 {count} 個"
+
 msgid "breached"
 msgstr "已洩露密碼"
 
@@ -3607,6 +3641,9 @@ msgstr "已檢視"
 
 msgid "sent:"
 msgstr "已傳送："
+
+msgid "sockets, pipes or device files cannot be encrypted:"
+msgstr "通訊端、管道和裝置檔案無法加密："
 
 msgid "solid-state"
 msgstr "固態硬碟"
@@ -3750,6 +3787,10 @@ msgstr[0] "{} 個將在調整後匯入。"
 msgid "{} word"
 msgid_plural "{} words"
 msgstr[0] "{} 個單詞"
+
+#, rust-format
+msgid "“{name}” cannot be protected yet"
+msgstr "暫時無法保護「{name}」"
 
 #, rust-format
 msgid "“{name}” is not protected"

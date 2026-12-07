@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-06 17:27-0300\n"
+"POT-Creation-Date: 2026-12-07 11:37-0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -2205,6 +2205,9 @@ msgstr ""
 msgid "Remove"
 msgstr ""
 
+msgid "Remove and Continue"
+msgstr ""
+
 msgid "Remove attachment"
 msgstr ""
 
@@ -2732,6 +2735,30 @@ msgstr ""
 msgid ""
 "The file is overwritten and deleted. Your current vault is not affected."
 msgstr ""
+
+#, rust-format
+msgid ""
+"The folder holds a device file, or a socket or pipe in use by a program, "
+"which cannot be encrypted. Move it out of the folder, or close the program, "
+"then try again."
+msgid_plural ""
+"The folder holds {count} sockets, pipes or device files, which cannot be "
+"encrypted, and some are devices or in use by a program. Move them out of the "
+"folder, or close the programs, then try again."
+msgstr[0] ""
+msgstr[1] ""
+
+#, rust-format
+msgid ""
+"The folder holds a socket or pipe: a file programs use to talk to each "
+"other, which holds no data and cannot be encrypted. No program is using it "
+"now, so it can be removed."
+msgid_plural ""
+"The folder holds {count} sockets or pipes: files programs use to talk to "
+"each other, which hold no data and cannot be encrypted. No program is using "
+"them now, so they can be removed."
+msgstr[0] ""
+msgstr[1] ""
 
 msgid "The folder is empty."
 msgstr ""
@@ -3389,6 +3416,12 @@ msgstr ""
 msgid "allocated"
 msgstr ""
 
+#, rust-format
+msgid "and {count} more"
+msgid_plural "and {count} more"
+msgstr[0] ""
+msgstr[1] ""
+
 msgid "breached"
 msgstr ""
 
@@ -3497,6 +3530,9 @@ msgid "seen"
 msgstr ""
 
 msgid "sent:"
+msgstr ""
+
+msgid "sockets, pipes or device files cannot be encrypted:"
 msgstr ""
 
 msgid "solid-state"
@@ -3660,6 +3696,10 @@ msgid "{} word"
 msgid_plural "{} words"
 msgstr[0] ""
 msgstr[1] ""
+
+#, rust-format
+msgid "“{name}” cannot be protected yet"
+msgstr ""
 
 #, rust-format
 msgid "“{name}” is not protected"

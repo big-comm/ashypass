@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ashypass\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-06 17:26-0300\n"
+"POT-Creation-Date: 2026-12-07 11:35-0300\n"
 "PO-Revision-Date: 2026-05-12 19:34\n"
 "Last-Translator: Translation Automator <auto@translator.ai>\n"
 "Language-Team: Icelandic <is@li.org>\n"
@@ -2378,6 +2378,9 @@ msgstr "Fjartengd kynslóð:"
 msgid "Remove"
 msgstr "Fjarlægja"
 
+msgid "Remove and Continue"
+msgstr "Fjarlægja og halda áfram"
+
 msgid "Remove attachment"
 msgstr "Fjarlægja viðhengi"
 
@@ -2932,6 +2935,42 @@ msgid ""
 msgstr ""
 "Skrifað er yfir skrána og henni eytt. Núverandi hvelfing þín verður ekki "
 "fyrir áhrifum."
+
+#, rust-format
+msgid ""
+"The folder holds a device file, or a socket or pipe in use by a program, "
+"which cannot be encrypted. Move it out of the folder, or close the program, "
+"then try again."
+msgid_plural ""
+"The folder holds {count} sockets, pipes or device files, which cannot be "
+"encrypted, and some are devices or in use by a program. Move them out of the "
+"folder, or close the programs, then try again."
+msgstr[0] ""
+"Í möppunni er {count} tækjaskrá, eða sökkull eða pípa sem forrit notar, og "
+"ekki er hægt að dulkóða hana. Færðu hana úr möppunni eða lokaðu forritinu og "
+"reyndu aftur."
+msgstr[1] ""
+"Í möppunni eru {count} sökklar, pípur eða tækjaskrár sem ekki er hægt að "
+"dulkóða, og sumar eru tæki eða forrit notar þær. Færðu þær úr möppunni eða "
+"lokaðu forritunum og reyndu aftur."
+
+#, rust-format
+msgid ""
+"The folder holds a socket or pipe: a file programs use to talk to each "
+"other, which holds no data and cannot be encrypted. No program is using it "
+"now, so it can be removed."
+msgid_plural ""
+"The folder holds {count} sockets or pipes: files programs use to talk to "
+"each other, which hold no data and cannot be encrypted. No program is using "
+"them now, so they can be removed."
+msgstr[0] ""
+"Í möppunni er {count} sökkull eða pípa: skrá sem forrit nota til að tala "
+"saman. Hún geymir engin gögn og ekki er hægt að dulkóða hana. Ekkert forrit "
+"notar hana núna, svo það má fjarlægja hana."
+msgstr[1] ""
+"Í möppunni eru {count} sökklar eða pípur: skrár sem forrit nota til að tala "
+"saman. Þær geyma engin gögn og ekki er hægt að dulkóða þær. Ekkert forrit "
+"notar þær núna, svo það má fjarlægja þær."
 
 msgid "The folder is empty."
 msgstr "Mappan er tóm."
@@ -3682,6 +3721,12 @@ msgstr "Hvelfingunni þinni var ekki breytt. Afritið var vistað í:"
 msgid "allocated"
 msgstr "úthlutað"
 
+#, rust-format
+msgid "and {count} more"
+msgid_plural "and {count} more"
+msgstr[0] "og {count} í viðbót"
+msgstr[1] "og {count} í viðbót"
+
 msgid "breached"
 msgstr "brotist inn"
 
@@ -3791,6 +3836,9 @@ msgstr "séð"
 
 msgid "sent:"
 msgstr "sent:"
+
+msgid "sockets, pipes or device files cannot be encrypted:"
+msgstr "ekki er hægt að dulkóða sökkla, pípur og tækjaskrár:"
 
 msgid "solid-state"
 msgstr "solid-state"
@@ -3957,6 +4005,10 @@ msgid "{} word"
 msgid_plural "{} words"
 msgstr[0] "{} orð"
 msgstr[1] "{} orð"
+
+#, rust-format
+msgid "“{name}” cannot be protected yet"
+msgstr "Ekki er enn hægt að verja „{name}“"
 
 #, rust-format
 msgid "“{name}” is not protected"

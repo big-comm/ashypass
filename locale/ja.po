@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ashypass\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-06 17:26-0300\n"
+"POT-Creation-Date: 2026-12-07 11:35-0300\n"
 "PO-Revision-Date: 2026-05-12 19:36\n"
 "Last-Translator: Translation Automator <auto@translator.ai>\n"
 "Language-Team: Japanese <ja@li.org>\n"
@@ -2378,6 +2378,9 @@ msgstr "リモートの世代:"
 msgid "Remove"
 msgstr "削除"
 
+msgid "Remove and Continue"
+msgstr "削除して続行"
+
 msgid "Remove attachment"
 msgstr "添付ファイルを削除"
 
@@ -2930,6 +2933,34 @@ msgstr ""
 msgid ""
 "The file is overwritten and deleted. Your current vault is not affected."
 msgstr "ファイルは上書きされて削除されます。現在のボールトには影響しません。"
+
+#, rust-format
+msgid ""
+"The folder holds a device file, or a socket or pipe in use by a program, "
+"which cannot be encrypted. Move it out of the folder, or close the program, "
+"then try again."
+msgid_plural ""
+"The folder holds {count} sockets, pipes or device files, which cannot be "
+"encrypted, and some are devices or in use by a program. Move them out of the "
+"folder, or close the programs, then try again."
+msgstr[0] ""
+"フォルダに、暗号化できないソケット、パイプ、またはデバイスファイルが {count} "
+"個あり、その一部はデバイスか、プログラムが使用中です。フォルダの外へ移動する"
+"か、プログラムを終了してから、もう一度お試しください。"
+
+#, rust-format
+msgid ""
+"The folder holds a socket or pipe: a file programs use to talk to each "
+"other, which holds no data and cannot be encrypted. No program is using it "
+"now, so it can be removed."
+msgid_plural ""
+"The folder holds {count} sockets or pipes: files programs use to talk to "
+"each other, which hold no data and cannot be encrypted. No program is using "
+"them now, so they can be removed."
+msgstr[0] ""
+"フォルダに、プログラム同士の通信に使われるソケットまたはパイプが {count} 個あ"
+"ります。これらはデータを持たず、暗号化できません。現在どのプログラムも使用し"
+"ていないため、削除できます。"
 
 msgid "The folder is empty."
 msgstr "フォルダは空です。"
@@ -3683,6 +3714,11 @@ msgstr "ボールトは変更されていません。コピーの保存先:"
 msgid "allocated"
 msgstr "割り当て済み"
 
+#, rust-format
+msgid "and {count} more"
+msgid_plural "and {count} more"
+msgstr[0] "ほか {count} 件"
+
 msgid "breached"
 msgstr "漏洩"
 
@@ -3790,6 +3826,9 @@ msgstr "表示済み"
 
 msgid "sent:"
 msgstr "送信:"
+
+msgid "sockets, pipes or device files cannot be encrypted:"
+msgstr "ソケット、パイプ、デバイスファイルは暗号化できません:"
 
 msgid "solid-state"
 msgstr "ソリッドステート"
@@ -3938,6 +3977,10 @@ msgstr[0] "{} 件は調整してインポートされます。"
 msgid "{} word"
 msgid_plural "{} words"
 msgstr[0] "{} 語"
+
+#, rust-format
+msgid "“{name}” cannot be protected yet"
+msgstr "「{name}」はまだ保護できません"
 
 #, rust-format
 msgid "“{name}” is not protected"

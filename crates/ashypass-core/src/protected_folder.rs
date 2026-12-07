@@ -269,9 +269,9 @@ pub fn finish_protecting(
 ///
 /// # Errors
 /// `WrongFolderKey` when `secrets` do not open `cipher`;
-/// `GocryptfsMissing`; `InvalidInput` when the encrypted files are gone or
-/// a file cannot be encrypted; `ToolFailed`; `Io` when a file cannot be
-/// moved.
+/// `GocryptfsMissing`; `InvalidInput` when the encrypted files are gone;
+/// `SpecialFiles` when a file cannot be encrypted; `ToolFailed`; `Io` when
+/// a file cannot be moved.
 pub fn open(
     cipher: &Path,
     mount: &Path,
@@ -398,6 +398,12 @@ pub fn lock(mount: &Path) -> Result<()> {
 /// `mount`, sorted, each once. Processes of other users are not readable
 /// and cannot hold a user's FUSE mount anyway.
 fn programs_using(mount: &Path) -> Vec<String> {
+    programs_holding(|target| target.starts_with(mount))
+}
+
+/// Names of the processes with an open file or working folder for which
+/// `holds` is true, sorted, each once.
+fn programs_holding(holds: impl Fn(&Path) -> bool) -> Vec<String> {
     let mut names = std::collections::BTreeSet::new();
     let Ok(processes) = std::fs::read_dir("/proc") else {
         return Vec::new();
@@ -412,7 +418,7 @@ fn programs_using(mount: &Path) -> Vec<String> {
             .map(|fd| fd.path())
             .chain([dir.join("cwd")])
             .filter_map(|link| std::fs::read_link(link).ok())
-            .any(|target| target.starts_with(mount));
+            .any(|target| holds(&target));
         if !holds {
             continue;
         }
@@ -510,7 +516,8 @@ impl Drop for Staging {
 /// see before protecting it.
 ///
 /// # Errors
-/// `Io`; `InvalidInput` for a special file that cannot be encrypted.
+/// `Io`; `SpecialFiles` naming every socket, pipe or device file in it,
+/// which cannot be encrypted.
 pub fn measure(folder: &Path) -> Result<(usize, u64)> {
     let mut entries = Vec::new();
     collect_entries(folder, &[], &mut entries)?;
@@ -578,8 +585,25 @@ struct TreeEntry {
 }
 
 /// Every entry under `dir`, parents before their children. Device files,
-/// sockets and pipes are refused: they cannot be stored encrypted.
+/// sockets and pipes are refused, all of them named in one
+/// `SpecialFiles`: they cannot be stored encrypted.
 fn collect_entries(dir: &Path, skip: &[&Path], out: &mut Vec<TreeEntry>) -> Result<()> {
+    let mut special = Vec::new();
+    walk(dir, skip, out, &mut special)?;
+    if special.is_empty() {
+        Ok(())
+    } else {
+        special.sort();
+        Err(Error::SpecialFiles { paths: special })
+    }
+}
+
+fn walk(
+    dir: &Path,
+    skip: &[&Path],
+    out: &mut Vec<TreeEntry>,
+    special: &mut Vec<PathBuf>,
+) -> Result<()> {
     for entry in std::fs::read_dir(dir)? {
         let path = entry?.path();
         if skip.contains(&path.as_path()) {
@@ -593,7 +617,7 @@ fn collect_entries(dir: &Path, skip: &[&Path], out: &mut Vec<TreeEntry>) -> Resu
                 meta,
                 is_dir: true,
             });
-            collect_entries(&path, &[], out)?;
+            walk(&path, &[], out, special)?;
         } else if kind.is_file() || kind.is_symlink() {
             out.push(TreeEntry {
                 path,
@@ -601,11 +625,57 @@ fn collect_entries(dir: &Path, skip: &[&Path], out: &mut Vec<TreeEntry>) -> Resu
                 is_dir: false,
             });
         } else {
-            return Err(Error::InvalidInput(format!(
-                "a special file cannot be encrypted: {}",
-                path.display()
-            )));
+            special.push(path);
         }
+    }
+    Ok(())
+}
+
+/// `path` is a socket no program listens on, or a pipe no program has
+/// open: a leftover that can be deleted. Device files never are, and
+/// anything that cannot be checked counts as in use.
+pub fn is_leftover(path: &Path) -> bool {
+    use std::os::unix::fs::FileTypeExt as _;
+    let Ok(meta) = std::fs::symlink_metadata(path) else {
+        return false;
+    };
+    let kind = meta.file_type();
+    if kind.is_socket() {
+        // What a program does before reusing a socket path: a refused
+        // connection means nobody is listening on it.
+        return matches!(
+            std::os::unix::net::UnixStream::connect(path),
+            Err(error) if error.kind() == std::io::ErrorKind::ConnectionRefused
+        );
+    }
+    if kind.is_fifo() {
+        // /proc shows open files by their real path.
+        let Ok(real) = path.canonicalize() else {
+            return false;
+        };
+        return programs_holding(|target| target == real).is_empty();
+    }
+    false
+}
+
+/// Delete the special files `paths` that [`measure`] found under `folder`.
+/// Each is checked again first; if any is outside `folder` or is not a
+/// leftover, nothing is deleted.
+///
+/// # Errors
+/// `InvalidInput` naming a file that is not a leftover; `Io`.
+pub fn remove_leftovers(folder: &Path, paths: &[PathBuf]) -> Result<()> {
+    if let Some(kept) = paths
+        .iter()
+        .find(|path| !path.starts_with(folder) || !is_leftover(path))
+    {
+        return Err(Error::InvalidInput(format!(
+            "still in use or not a leftover: {}",
+            kept.display()
+        )));
+    }
+    for path in paths {
+        std::fs::remove_file(path)?;
     }
     Ok(())
 }
@@ -764,9 +834,90 @@ mod tests {
         std::fs::create_dir(&to).unwrap();
         std::fs::write(from.join("a.txt"), "alpha").unwrap();
         let socket = std::os::unix::net::UnixListener::bind(from.join("s.sock")).unwrap();
-        assert!(move_tree(&from, &to, &[], &mut |_| {}).is_err());
+        assert!(matches!(
+            move_tree(&from, &to, &[], &mut |_| {}),
+            Err(Error::SpecialFiles { .. })
+        ));
         assert!(from.join("a.txt").exists());
         drop(socket);
+    }
+
+    #[test]
+    fn measure_names_every_special_file() {
+        let dir = tempfile::tempdir().unwrap();
+        std::fs::create_dir_all(dir.path().join("x/y")).unwrap();
+        std::fs::write(dir.path().join("a"), "1").unwrap();
+        let first = std::os::unix::net::UnixListener::bind(dir.path().join("x/one")).unwrap();
+        let second = std::os::unix::net::UnixListener::bind(dir.path().join("x/y/two")).unwrap();
+        match measure(dir.path()) {
+            Err(Error::SpecialFiles { paths }) => {
+                assert_eq!(
+                    paths,
+                    vec![dir.path().join("x/one"), dir.path().join("x/y/two")]
+                );
+            }
+            other => panic!("expected SpecialFiles, got {other:?}"),
+        }
+        drop((first, second));
+    }
+
+    #[test]
+    fn only_unused_sockets_and_pipes_are_leftovers() {
+        let dir = tempfile::tempdir().unwrap();
+        let live = dir.path().join("live");
+        let stale = dir.path().join("stale");
+        let listener = std::os::unix::net::UnixListener::bind(&live).unwrap();
+        // Dropping a listener leaves its socket file behind.
+        drop(std::os::unix::net::UnixListener::bind(&stale).unwrap());
+        assert!(!is_leftover(&live));
+        assert!(is_leftover(&stale));
+
+        let pipe = dir.path().join("pipe");
+        assert!(Command::new("mkfifo")
+            .arg(&pipe)
+            .status()
+            .unwrap()
+            .success());
+        assert!(is_leftover(&pipe));
+        // Opening for reading and writing does not wait for a writer.
+        let held = std::fs::File::options()
+            .read(true)
+            .write(true)
+            .open(&pipe)
+            .unwrap();
+        assert!(!is_leftover(&pipe));
+        drop(held);
+
+        let plain = dir.path().join("plain");
+        std::fs::write(&plain, "x").unwrap();
+        assert!(!is_leftover(&plain));
+        assert!(!is_leftover(&dir.path().join("missing")));
+        drop(listener);
+    }
+
+    #[test]
+    fn remove_leftovers_deletes_all_or_nothing() {
+        let dir = tempfile::tempdir().unwrap();
+        let folder = dir.path().join("folder");
+        std::fs::create_dir(&folder).unwrap();
+        let stale = folder.join("stale");
+        let live = folder.join("live");
+        drop(std::os::unix::net::UnixListener::bind(&stale).unwrap());
+        let listener = std::os::unix::net::UnixListener::bind(&live).unwrap();
+
+        assert!(remove_leftovers(&folder, &[stale.clone(), live.clone()]).is_err());
+        assert!(stale.exists() && live.exists());
+
+        let outside = dir.path().join("outside");
+        drop(std::os::unix::net::UnixListener::bind(&outside).unwrap());
+        assert!(remove_leftovers(&folder, std::slice::from_ref(&outside)).is_err());
+        assert!(outside.exists());
+
+        remove_leftovers(&folder, std::slice::from_ref(&stale)).unwrap();
+        assert!(!stale.exists());
+        drop(listener);
+        remove_leftovers(&folder, std::slice::from_ref(&live)).unwrap();
+        assert_eq!(measure(&folder).unwrap(), (0, 0));
     }
 
     /// Needs gocryptfs and FUSE: `cargo test -p ashypass-core -- --ignored protect`.

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ashypass\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-06 17:26-0300\n"
+"POT-Creation-Date: 2026-12-07 11:35-0300\n"
 "PO-Revision-Date: 2026-07-09 21:42-0300\n"
 "Last-Translator: Ashy Pass contributors\n"
 "Language-Team: Portuguese\n"
@@ -2460,6 +2460,9 @@ msgstr "Geração remota:"
 msgid "Remove"
 msgstr "Remover"
 
+msgid "Remove and Continue"
+msgstr "Remover e continuar"
+
 msgid "Remove attachment"
 msgstr "Remover anexo"
 
@@ -3026,6 +3029,42 @@ msgstr ""
 msgid ""
 "The file is overwritten and deleted. Your current vault is not affected."
 msgstr "O ficheiro é sobrescrito e apagado. O seu cofre atual não é afetado."
+
+#, rust-format
+msgid ""
+"The folder holds a device file, or a socket or pipe in use by a program, "
+"which cannot be encrypted. Move it out of the folder, or close the program, "
+"then try again."
+msgid_plural ""
+"The folder holds {count} sockets, pipes or device files, which cannot be "
+"encrypted, and some are devices or in use by a program. Move them out of the "
+"folder, or close the programs, then try again."
+msgstr[0] ""
+"A pasta contém um ficheiro de dispositivo, ou um socket ou pipe em uso por "
+"um programa, que não pode ser encriptado. Mova-o para fora da pasta ou feche "
+"o programa e tente novamente."
+msgstr[1] ""
+"A pasta contém {count} sockets, pipes ou ficheiros de dispositivo que não "
+"podem ser encriptados, e alguns são dispositivos ou estão em uso por um "
+"programa. Mova-os para fora da pasta ou feche os programas e tente novamente."
+
+#, rust-format
+msgid ""
+"The folder holds a socket or pipe: a file programs use to talk to each "
+"other, which holds no data and cannot be encrypted. No program is using it "
+"now, so it can be removed."
+msgid_plural ""
+"The folder holds {count} sockets or pipes: files programs use to talk to "
+"each other, which hold no data and cannot be encrypted. No program is using "
+"them now, so they can be removed."
+msgstr[0] ""
+"A pasta contém um socket ou pipe: um ficheiro que os programas usam para "
+"comunicar entre si. Não guarda dados e não pode ser encriptado. Nenhum "
+"programa o está a usar agora, por isso pode ser removido."
+msgstr[1] ""
+"A pasta contém {count} sockets ou pipes: ficheiros que os programas usam "
+"para comunicar entre si. Não guardam dados e não podem ser encriptados. "
+"Nenhum programa os está a usar agora, por isso podem ser removidos."
 
 msgid "The folder is empty."
 msgstr "A pasta está vazia."
@@ -3793,6 +3832,12 @@ msgstr "O seu cofre não foi alterado. A cópia foi guardada em:"
 msgid "allocated"
 msgstr "alocado"
 
+#, rust-format
+msgid "and {count} more"
+msgid_plural "and {count} more"
+msgstr[0] "e mais {count}"
+msgstr[1] "e mais {count}"
+
 msgid "breached"
 msgstr "comprometida"
 
@@ -3902,6 +3947,9 @@ msgstr "vista"
 
 msgid "sent:"
 msgstr "enviados:"
+
+msgid "sockets, pipes or device files cannot be encrypted:"
+msgstr "sockets, pipes e ficheiros de dispositivo não podem ser encriptados:"
 
 msgid "solid-state"
 msgstr "estado sólido"
@@ -4071,6 +4119,10 @@ msgid "{} word"
 msgid_plural "{} words"
 msgstr[0] "{} palavra"
 msgstr[1] "{} palavras"
+
+#, rust-format
+msgid "“{name}” cannot be protected yet"
+msgstr "Ainda não é possível proteger “{name}”"
 
 #, rust-format
 msgid "“{name}” is not protected"

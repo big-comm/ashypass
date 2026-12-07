@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ashypass\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-06 17:26-0300\n"
+"POT-Creation-Date: 2026-12-07 11:35-0300\n"
 "PO-Revision-Date: 2026-05-12 19:38\n"
 "Last-Translator: Translation Automator <auto@translator.ai>\n"
 "Language-Team: Dutch <nl@li.org>\n"
@@ -2410,6 +2410,9 @@ msgstr "Externe generatie:"
 msgid "Remove"
 msgstr "Verwijderen"
 
+msgid "Remove and Continue"
+msgstr "Verwijderen en doorgaan"
+
 msgid "Remove attachment"
 msgstr "Bijlage verwijderen"
 
@@ -2973,6 +2976,44 @@ msgid ""
 msgstr ""
 "Het bestand wordt overschreven en verwijderd. Uw huidige kluis wordt niet "
 "beïnvloed."
+
+#, rust-format
+msgid ""
+"The folder holds a device file, or a socket or pipe in use by a program, "
+"which cannot be encrypted. Move it out of the folder, or close the program, "
+"then try again."
+msgid_plural ""
+"The folder holds {count} sockets, pipes or device files, which cannot be "
+"encrypted, and some are devices or in use by a program. Move them out of the "
+"folder, or close the programs, then try again."
+msgstr[0] ""
+"De map bevat een apparaatbestand, of een socket of pipe die door een "
+"programma wordt gebruikt, en dat kan niet worden versleuteld. Verplaats het "
+"naar buiten de map of sluit het programma en probeer het opnieuw."
+msgstr[1] ""
+"De map bevat {count} sockets, pipes of apparaatbestanden die niet kunnen "
+"worden versleuteld, en sommige zijn apparaten of worden door een programma "
+"gebruikt. Verplaats ze naar buiten de map of sluit de programma's en probeer "
+"het opnieuw."
+
+#, rust-format
+msgid ""
+"The folder holds a socket or pipe: a file programs use to talk to each "
+"other, which holds no data and cannot be encrypted. No program is using it "
+"now, so it can be removed."
+msgid_plural ""
+"The folder holds {count} sockets or pipes: files programs use to talk to "
+"each other, which hold no data and cannot be encrypted. No program is using "
+"them now, so they can be removed."
+msgstr[0] ""
+"De map bevat een socket of pipe: een bestand waarmee programma's met elkaar "
+"communiceren. Het bevat geen gegevens en kan niet worden versleuteld. Geen "
+"enkel programma gebruikt het nu, dus het kan worden verwijderd."
+msgstr[1] ""
+"De map bevat {count} sockets of pipes: bestanden waarmee programma's met "
+"elkaar communiceren. Ze bevatten geen gegevens en kunnen niet worden "
+"versleuteld. Geen enkel programma gebruikt ze nu, dus ze kunnen worden "
+"verwijderd."
 
 msgid "The folder is empty."
 msgstr "De map is leeg."
@@ -3745,6 +3786,12 @@ msgstr "Uw kluis is niet gewijzigd. De kopie is opgeslagen in:"
 msgid "allocated"
 msgstr "toegewezen"
 
+#, rust-format
+msgid "and {count} more"
+msgid_plural "and {count} more"
+msgstr[0] "en nog {count}"
+msgstr[1] "en nog {count}"
+
 msgid "breached"
 msgstr "gelekt"
 
@@ -3854,6 +3901,9 @@ msgstr "gezien"
 
 msgid "sent:"
 msgstr "verzonden:"
+
+msgid "sockets, pipes or device files cannot be encrypted:"
+msgstr "sockets, pipes en apparaatbestanden kunnen niet worden versleuteld:"
 
 msgid "solid-state"
 msgstr "solid-state"
@@ -4022,6 +4072,10 @@ msgid "{} word"
 msgid_plural "{} words"
 msgstr[0] "{} woord"
 msgstr[1] "{} woorden"
+
+#, rust-format
+msgid "“{name}” cannot be protected yet"
+msgstr "“{name}” kan nog niet worden beveiligd"
 
 #, rust-format
 msgid "“{name}” is not protected"

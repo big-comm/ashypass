@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ashypass\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-06 17:26-0300\n"
+"POT-Creation-Date: 2026-12-07 11:35-0300\n"
 "PO-Revision-Date: 2026-07-09 21:42-0300\n"
 "Last-Translator: Ashy Pass contributors\n"
 "Language-Team: English\n"
@@ -2408,6 +2408,9 @@ msgstr "Remote generation:"
 msgid "Remove"
 msgstr "Remove"
 
+msgid "Remove and Continue"
+msgstr "Remove and Continue"
+
 msgid "Remove attachment"
 msgstr "Remove attachment"
 
@@ -2963,6 +2966,42 @@ msgid ""
 "The file is overwritten and deleted. Your current vault is not affected."
 msgstr ""
 "The file is overwritten and deleted. Your current vault is not affected."
+
+#, rust-format
+msgid ""
+"The folder holds a device file, or a socket or pipe in use by a program, "
+"which cannot be encrypted. Move it out of the folder, or close the program, "
+"then try again."
+msgid_plural ""
+"The folder holds {count} sockets, pipes or device files, which cannot be "
+"encrypted, and some are devices or in use by a program. Move them out of the "
+"folder, or close the programs, then try again."
+msgstr[0] ""
+"The folder holds a device file, or a socket or pipe in use by a program, "
+"which cannot be encrypted. Move it out of the folder, or close the program, "
+"then try again."
+msgstr[1] ""
+"The folder holds {count} sockets, pipes or device files, which cannot be "
+"encrypted, and some are devices or in use by a program. Move them out of the "
+"folder, or close the programs, then try again."
+
+#, rust-format
+msgid ""
+"The folder holds a socket or pipe: a file programs use to talk to each "
+"other, which holds no data and cannot be encrypted. No program is using it "
+"now, so it can be removed."
+msgid_plural ""
+"The folder holds {count} sockets or pipes: files programs use to talk to "
+"each other, which hold no data and cannot be encrypted. No program is using "
+"them now, so they can be removed."
+msgstr[0] ""
+"The folder holds a socket or pipe: a file programs use to talk to each "
+"other, which holds no data and cannot be encrypted. No program is using it "
+"now, so it can be removed."
+msgstr[1] ""
+"The folder holds {count} sockets or pipes: files programs use to talk to "
+"each other, which hold no data and cannot be encrypted. No program is using "
+"them now, so they can be removed."
 
 msgid "The folder is empty."
 msgstr "The folder is empty."
@@ -3714,6 +3753,12 @@ msgstr "Your vault was not changed. The copy was saved at:"
 msgid "allocated"
 msgstr "allocated"
 
+#, rust-format
+msgid "and {count} more"
+msgid_plural "and {count} more"
+msgstr[0] "and {count} more"
+msgstr[1] "and {count} more"
+
 msgid "breached"
 msgstr "breached"
 
@@ -3823,6 +3868,9 @@ msgstr "seen"
 
 msgid "sent:"
 msgstr "sent:"
+
+msgid "sockets, pipes or device files cannot be encrypted:"
+msgstr "sockets, pipes or device files cannot be encrypted:"
 
 msgid "solid-state"
 msgstr "solid-state"
@@ -3989,6 +4037,10 @@ msgid "{} word"
 msgid_plural "{} words"
 msgstr[0] "{} word"
 msgstr[1] "{} words"
+
+#, rust-format
+msgid "“{name}” cannot be protected yet"
+msgstr "“{name}” cannot be protected yet"
 
 #, rust-format
 msgid "“{name}” is not protected"

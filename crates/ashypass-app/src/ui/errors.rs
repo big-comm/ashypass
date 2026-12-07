@@ -45,6 +45,16 @@ fn describe_core(error: &ashypass_core::Error) -> String {
             tr!("files in the folder are still open in:"),
             programs.join(", ")
         ),
+        // A socket or pipe that appeared after the folder was counted.
+        Error::SpecialFiles { paths } => format!(
+            "{} {}",
+            tr!("sockets, pipes or device files cannot be encrypted:"),
+            paths
+                .iter()
+                .map(|path| path.display().to_string())
+                .collect::<Vec<_>>()
+                .join(", ")
+        ),
         other => other.to_string(),
     }
 }

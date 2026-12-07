@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ashypass\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-06 17:26-0300\n"
+"POT-Creation-Date: 2026-12-07 11:35-0300\n"
 "PO-Revision-Date: 2026-05-12 19:47\n"
 "Last-Translator: Translation Automator <auto@translator.ai>\n"
 "Language-Team: Turkish <tr@li.org>\n"
@@ -2390,6 +2390,9 @@ msgstr "Uzaktaki nesil:"
 msgid "Remove"
 msgstr "Kaldır"
 
+msgid "Remove and Continue"
+msgstr "Kaldır ve devam et"
+
 msgid "Remove attachment"
 msgstr "Eki kaldır"
 
@@ -2939,6 +2942,42 @@ msgstr ""
 msgid ""
 "The file is overwritten and deleted. Your current vault is not affected."
 msgstr "Dosyanın üzerine yazılır ve silinir. Mevcut kasanız etkilenmez."
+
+#, rust-format
+msgid ""
+"The folder holds a device file, or a socket or pipe in use by a program, "
+"which cannot be encrypted. Move it out of the folder, or close the program, "
+"then try again."
+msgid_plural ""
+"The folder holds {count} sockets, pipes or device files, which cannot be "
+"encrypted, and some are devices or in use by a program. Move them out of the "
+"folder, or close the programs, then try again."
+msgstr[0] ""
+"Klasörde şifrelenemeyen bir aygıt dosyası ya da bir programın kullandığı bir "
+"soket veya kanal var. Onu klasörün dışına taşıyın veya programı kapatıp "
+"yeniden deneyin."
+msgstr[1] ""
+"Klasörde şifrelenemeyen {count} soket, kanal veya aygıt dosyası var ve "
+"bunların bazıları aygıt ya da bir program tarafından kullanılıyor. Onları "
+"klasörün dışına taşıyın veya programları kapatıp yeniden deneyin."
+
+#, rust-format
+msgid ""
+"The folder holds a socket or pipe: a file programs use to talk to each "
+"other, which holds no data and cannot be encrypted. No program is using it "
+"now, so it can be removed."
+msgid_plural ""
+"The folder holds {count} sockets or pipes: files programs use to talk to "
+"each other, which hold no data and cannot be encrypted. No program is using "
+"them now, so they can be removed."
+msgstr[0] ""
+"Klasörde bir soket veya kanal var: programların birbiriyle konuşmak için "
+"kullandığı bir dosya. Veri içermez ve şifrelenemez. Şu anda hiçbir program "
+"kullanmadığı için kaldırılabilir."
+msgstr[1] ""
+"Klasörde {count} soket veya kanal var: programların birbiriyle konuşmak için "
+"kullandığı dosyalar. Veri içermezler ve şifrelenemezler. Şu anda hiçbir "
+"program kullanmadığı için kaldırılabilirler."
 
 msgid "The folder is empty."
 msgstr "Klasör boş."
@@ -3682,6 +3721,12 @@ msgstr "Kasanız değiştirilmedi. Kopya şuraya kaydedildi:"
 msgid "allocated"
 msgstr "ayrılmış"
 
+#, rust-format
+msgid "and {count} more"
+msgid_plural "and {count} more"
+msgstr[0] "ve {count} tane daha"
+msgstr[1] "ve {count} tane daha"
+
 msgid "breached"
 msgstr "ele geçirilmiş"
 
@@ -3791,6 +3836,9 @@ msgstr "görüldü"
 
 msgid "sent:"
 msgstr "gönderilen:"
+
+msgid "sockets, pipes or device files cannot be encrypted:"
+msgstr "soketler, kanallar ve aygıt dosyaları şifrelenemez:"
 
 msgid "solid-state"
 msgstr "katı hal"
@@ -3957,6 +4005,10 @@ msgid "{} word"
 msgid_plural "{} words"
 msgstr[0] "{} kelime"
 msgstr[1] "{} kelime"
+
+#, rust-format
+msgid "“{name}” cannot be protected yet"
+msgstr "“{name}” henüz korunamıyor"
 
 #, rust-format
 msgid "“{name}” is not protected"

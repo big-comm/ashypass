@@ -302,6 +302,9 @@ impl Inner {
                 let Some(inner) = weak.upgrade() else { return };
                 match size {
                     Ok((files, bytes)) => inner.show_protect_dialog(path, files, bytes),
+                    Err(ashypass_core::Error::SpecialFiles { paths }) => {
+                        inner.check_special_files(path, paths);
+                    }
                     Err(error) => inner.show_message(
                         tr!("The folder was not protected"),
                         &crate::ui::errors::describe(&error),
@@ -309,6 +312,89 @@ impl Inner {
                 }
             },
         );
+    }
+
+    /// The folder holds sockets, pipes or device files, which cannot be
+    /// encrypted. Sockets and pipes no program uses are leftovers the
+    /// person can have removed; anything else they must deal with first.
+    fn check_special_files(self: &Rc<Self>, path: PathBuf, special: Vec<PathBuf>) {
+        let weak = Rc::downgrade(self);
+        let checked = special.clone();
+        crate::ui::settings_dialog::run_background(
+            move || {
+                checked
+                    .iter()
+                    .all(|file| ashypass_core::protected_folder::is_leftover(file))
+            },
+            move |all_leftovers| {
+                if let Some(inner) = weak.upgrade() {
+                    inner.show_special_files_dialog(path, special, all_leftovers);
+                }
+            },
+        );
+    }
+
+    fn show_special_files_dialog(
+        self: &Rc<Self>,
+        path: PathBuf,
+        special: Vec<PathBuf>,
+        all_leftovers: bool,
+    ) {
+        let explanation = if all_leftovers {
+            trn!(
+                "The folder holds a socket or pipe: a file programs use to talk to each other, which holds no data and cannot be encrypted. No program is using it now, so it can be removed.",
+                "The folder holds {count} sockets or pipes: files programs use to talk to each other, which hold no data and cannot be encrypted. No program is using them now, so they can be removed.",
+                special.len()
+            )
+        } else {
+            trn!(
+                "The folder holds a device file, or a socket or pipe in use by a program, which cannot be encrypted. Move it out of the folder, or close the program, then try again.",
+                "The folder holds {count} sockets, pipes or device files, which cannot be encrypted, and some are devices or in use by a program. Move them out of the folder, or close the programs, then try again.",
+                special.len()
+            )
+        }
+        .replace("{count}", &special.len().to_string());
+        let dialog = big_gtk_kit::alert::Alert::builder(Some(&self.list_group))
+            .heading(tr!("“{name}” cannot be protected yet").replace("{name}", &folder_name(&path)))
+            .body(format!(
+                "{explanation}\n\n{}",
+                special_file_list(&path, &special)
+            ))
+            .default_response("cancel")
+            .close_response("cancel")
+            .build();
+        if !all_leftovers {
+            dialog.add_response("cancel", tr!("Close"));
+            dialog.present();
+            return;
+        }
+        dialog.add_response("cancel", tr!("Cancel"));
+        dialog.add_response("remove", tr!("Remove and Continue"));
+        dialog.set_response_appearance("remove", adw::ResponseAppearance::Destructive);
+        let weak = Rc::downgrade(self);
+        dialog.connect_response(Some("remove"), move |_, _| {
+            let folder = path.clone();
+            let removed = special.clone();
+            let weak = weak.clone();
+            crate::ui::settings_dialog::run_background(
+                move || ashypass_core::protected_folder::remove_leftovers(&folder, &removed),
+                {
+                    let path = path.clone();
+                    move |result| {
+                        let Some(inner) = weak.upgrade() else { return };
+                        match result {
+                            // Counted again: the next step shows what moves.
+                            Ok(()) => inner.confirm_protect(path),
+                            Err(error) => inner.show_message(
+                                tr!("The folder was not protected"),
+                                &crate::ui::errors::describe(&error),
+                            ),
+                        }
+                    }
+                },
+            );
+        });
+        dialog.present();
     }
 
     fn show_protect_dialog(self: &Rc<Self>, path: PathBuf, files: usize, bytes: u64) {
@@ -419,6 +505,31 @@ impl Inner {
         dialog.add_response("close", tr!("Close"));
         dialog.present();
     }
+}
+
+/// How many special files the dialog names; the rest are counted.
+const SPECIAL_FILES_SHOWN: usize = 8;
+
+/// `special`, one per line and inside `folder`, the first few named.
+fn special_file_list(folder: &Path, special: &[PathBuf]) -> String {
+    let mut lines: Vec<String> = special
+        .iter()
+        .take(SPECIAL_FILES_SHOWN)
+        .map(|file| {
+            file.strip_prefix(folder)
+                .unwrap_or(file)
+                .display()
+                .to_string()
+        })
+        .collect();
+    let rest = special.len().saturating_sub(SPECIAL_FILES_SHOWN);
+    if rest > 0 {
+        lines.push(
+            trn!("and {count} more", "and {count} more", rest)
+                .replace("{count}", &rest.to_string()),
+        );
+    }
+    lines.join("\n")
 }
 
 fn protect_body(files: usize, bytes: u64) -> String {

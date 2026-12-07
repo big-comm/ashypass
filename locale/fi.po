@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ashypass\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-06 17:26-0300\n"
+"POT-Creation-Date: 2026-12-07 11:35-0300\n"
 "PO-Revision-Date: 2026-05-12 19:28\n"
 "Last-Translator: Translation Automator <auto@translator.ai>\n"
 "Language-Team: Finnish <fi@li.org>\n"
@@ -2386,6 +2386,9 @@ msgstr "Etäsukupolvi:"
 msgid "Remove"
 msgstr "Poista"
 
+msgid "Remove and Continue"
+msgstr "Poista ja jatka"
+
 msgid "Remove attachment"
 msgstr "Poista liite"
 
@@ -2939,6 +2942,41 @@ msgstr ""
 msgid ""
 "The file is overwritten and deleted. Your current vault is not affected."
 msgstr "Tiedosto ylikirjoitetaan ja poistetaan. Nykyiseen holviisi ei kosketa."
+
+#, rust-format
+msgid ""
+"The folder holds a device file, or a socket or pipe in use by a program, "
+"which cannot be encrypted. Move it out of the folder, or close the program, "
+"then try again."
+msgid_plural ""
+"The folder holds {count} sockets, pipes or device files, which cannot be "
+"encrypted, and some are devices or in use by a program. Move them out of the "
+"folder, or close the programs, then try again."
+msgstr[0] ""
+"Kansiossa on laitetiedosto tai ohjelman käyttämä pistoke tai putki, jota ei "
+"voi salata. Siirrä se pois kansiosta tai sulje ohjelma ja yritä uudelleen."
+msgstr[1] ""
+"Kansiossa on {count} pistoketta, putkea tai laitetiedostoa, joita ei voi "
+"salata, ja osa niistä on laitteita tai ohjelman käytössä. Siirrä ne pois "
+"kansiosta tai sulje ohjelmat ja yritä uudelleen."
+
+#, rust-format
+msgid ""
+"The folder holds a socket or pipe: a file programs use to talk to each "
+"other, which holds no data and cannot be encrypted. No program is using it "
+"now, so it can be removed."
+msgid_plural ""
+"The folder holds {count} sockets or pipes: files programs use to talk to "
+"each other, which hold no data and cannot be encrypted. No program is using "
+"them now, so they can be removed."
+msgstr[0] ""
+"Kansiossa on pistoke tai putki: tiedosto, jonka kautta ohjelmat viestivät "
+"keskenään. Se ei sisällä tietoja, eikä sitä voi salata. Mikään ohjelma ei "
+"käytä sitä nyt, joten sen voi poistaa."
+msgstr[1] ""
+"Kansiossa on {count} pistoketta tai putkea: tiedostoja, joiden kautta "
+"ohjelmat viestivät keskenään. Ne eivät sisällä tietoja, eikä niitä voi "
+"salata. Mikään ohjelma ei käytä niitä nyt, joten ne voi poistaa."
 
 msgid "The folder is empty."
 msgstr "Kansio on tyhjä."
@@ -3691,6 +3729,12 @@ msgstr "Holviasi ei muutettu. Kopio tallennettiin sijaintiin:"
 msgid "allocated"
 msgstr "varattu"
 
+#, rust-format
+msgid "and {count} more"
+msgid_plural "and {count} more"
+msgstr[0] "ja {count} muu"
+msgstr[1] "ja {count} muuta"
+
 msgid "breached"
 msgstr "tietovuodossa"
 
@@ -3800,6 +3844,9 @@ msgstr "nähty"
 
 msgid "sent:"
 msgstr "lähetetty:"
+
+msgid "sockets, pipes or device files cannot be encrypted:"
+msgstr "pistokkeita, putkia ja laitetiedostoja ei voi salata:"
 
 msgid "solid-state"
 msgstr "puolijohde"
@@ -3966,6 +4013,10 @@ msgid "{} word"
 msgid_plural "{} words"
 msgstr[0] "{} sana"
 msgstr[1] "{} sanaa"
+
+#, rust-format
+msgid "“{name}” cannot be protected yet"
+msgstr "Kansiota ”{name}” ei voi vielä suojata"
 
 #, rust-format
 msgid "“{name}” is not protected"

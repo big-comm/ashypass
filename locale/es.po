@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ashypass\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-06 17:26-0300\n"
+"POT-Creation-Date: 2026-12-07 11:35-0300\n"
 "PO-Revision-Date: 2026-05-12 19:25\n"
 "Last-Translator: Translation Automator <auto@translator.ai>\n"
 "Language-Team: Spanish <es@li.org>\n"
@@ -2407,6 +2407,9 @@ msgstr "Generación remota:"
 msgid "Remove"
 msgstr "Eliminar"
 
+msgid "Remove and Continue"
+msgstr "Quitar y continuar"
+
 msgid "Remove attachment"
 msgstr "Eliminar adjunto"
 
@@ -2966,6 +2969,42 @@ msgid ""
 "The file is overwritten and deleted. Your current vault is not affected."
 msgstr ""
 "El archivo se sobrescribe y se elimina. Tu bóveda actual no se ve afectada."
+
+#, rust-format
+msgid ""
+"The folder holds a device file, or a socket or pipe in use by a program, "
+"which cannot be encrypted. Move it out of the folder, or close the program, "
+"then try again."
+msgid_plural ""
+"The folder holds {count} sockets, pipes or device files, which cannot be "
+"encrypted, and some are devices or in use by a program. Move them out of the "
+"folder, or close the programs, then try again."
+msgstr[0] ""
+"La carpeta contiene un archivo de dispositivo, o un socket o una tubería que "
+"usa un programa, y no se puede cifrar. Muévelo fuera de la carpeta o cierra "
+"el programa y vuelve a intentarlo."
+msgstr[1] ""
+"La carpeta contiene {count} sockets, tuberías o archivos de dispositivo que "
+"no se pueden cifrar, y algunos son dispositivos o los usa un programa. "
+"Muévelos fuera de la carpeta o cierra los programas y vuelve a intentarlo."
+
+#, rust-format
+msgid ""
+"The folder holds a socket or pipe: a file programs use to talk to each "
+"other, which holds no data and cannot be encrypted. No program is using it "
+"now, so it can be removed."
+msgid_plural ""
+"The folder holds {count} sockets or pipes: files programs use to talk to "
+"each other, which hold no data and cannot be encrypted. No program is using "
+"them now, so they can be removed."
+msgstr[0] ""
+"La carpeta contiene un socket o una tubería: un archivo que los programas "
+"usan para comunicarse entre sí. No guarda datos y no se puede cifrar. Ningún "
+"programa lo está usando ahora, así que se puede quitar."
+msgstr[1] ""
+"La carpeta contiene {count} sockets o tuberías: archivos que los programas "
+"usan para comunicarse entre sí. No guardan datos y no se pueden cifrar. "
+"Ningún programa los está usando ahora, así que se pueden quitar."
 
 msgid "The folder is empty."
 msgstr "La carpeta está vacía."
@@ -3731,6 +3770,12 @@ msgstr "Tu bóveda no ha cambiado. La copia se guardó en:"
 msgid "allocated"
 msgstr "asignado"
 
+#, rust-format
+msgid "and {count} more"
+msgid_plural "and {count} more"
+msgstr[0] "y {count} más"
+msgstr[1] "y {count} más"
+
 msgid "breached"
 msgstr "vulnerada"
 
@@ -3841,6 +3886,10 @@ msgstr "vista"
 
 msgid "sent:"
 msgstr "enviados:"
+
+msgid "sockets, pipes or device files cannot be encrypted:"
+msgstr ""
+"los sockets, las tuberías y los archivos de dispositivo no se pueden cifrar:"
 
 msgid "solid-state"
 msgstr "estado sólido"
@@ -4007,6 +4056,10 @@ msgid "{} word"
 msgid_plural "{} words"
 msgstr[0] "{} palabra"
 msgstr[1] "{} palabras"
+
+#, rust-format
+msgid "“{name}” cannot be protected yet"
+msgstr "Aún no se puede proteger «{name}»"
 
 #, rust-format
 msgid "“{name}” is not protected"

@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ashypass\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-06 17:26-0300\n"
+"POT-Creation-Date: 2026-12-07 11:35-0300\n"
 "PO-Revision-Date: 2026-05-12 19:29\n"
 "Last-Translator: Translation Automator <auto@translator.ai>\n"
 "Language-Team: French <fr@li.org>\n"
@@ -2441,6 +2441,9 @@ msgstr "Génération distante :"
 msgid "Remove"
 msgstr "Supprimer"
 
+msgid "Remove and Continue"
+msgstr "Supprimer et continuer"
+
 msgid "Remove attachment"
 msgstr "Supprimer la pièce jointe"
 
@@ -3009,6 +3012,45 @@ msgid ""
 "The file is overwritten and deleted. Your current vault is not affected."
 msgstr ""
 "Le fichier est écrasé puis supprimé. Votre coffre actuel n’est pas affecté."
+
+#, rust-format
+msgid ""
+"The folder holds a device file, or a socket or pipe in use by a program, "
+"which cannot be encrypted. Move it out of the folder, or close the program, "
+"then try again."
+msgid_plural ""
+"The folder holds {count} sockets, pipes or device files, which cannot be "
+"encrypted, and some are devices or in use by a program. Move them out of the "
+"folder, or close the programs, then try again."
+msgstr[0] ""
+"Le dossier contient un fichier de périphérique, ou un socket ou un tube "
+"utilisé par un programme, qui ne peut pas être chiffré. Déplacez-le hors du "
+"dossier ou fermez le programme, puis réessayez."
+msgstr[1] ""
+"Le dossier contient {count} sockets, tubes ou fichiers de périphérique qui "
+"ne peuvent pas être chiffrés, dont certains sont des périphériques ou sont "
+"utilisés par un programme. Déplacez-les hors du dossier ou fermez les "
+"programmes, puis réessayez."
+
+#, rust-format
+msgid ""
+"The folder holds a socket or pipe: a file programs use to talk to each "
+"other, which holds no data and cannot be encrypted. No program is using it "
+"now, so it can be removed."
+msgid_plural ""
+"The folder holds {count} sockets or pipes: files programs use to talk to "
+"each other, which hold no data and cannot be encrypted. No program is using "
+"them now, so they can be removed."
+msgstr[0] ""
+"Le dossier contient un socket ou un tube : un fichier par lequel des "
+"programmes communiquent entre eux. Il ne contient aucune donnée et ne peut "
+"pas être chiffré. Aucun programme ne l'utilise en ce moment, il peut donc "
+"être supprimé."
+msgstr[1] ""
+"Le dossier contient {count} sockets ou tubes : des fichiers par lesquels des "
+"programmes communiquent entre eux. Ils ne contiennent aucune donnée et ne "
+"peuvent pas être chiffrés. Aucun programme ne les utilise en ce moment, ils "
+"peuvent donc être supprimés."
 
 msgid "The folder is empty."
 msgstr "Le dossier est vide."
@@ -3786,6 +3828,12 @@ msgstr "Votre coffre n’a pas été modifié. La copie a été enregistrée ici
 msgid "allocated"
 msgstr "alloué"
 
+#, rust-format
+msgid "and {count} more"
+msgid_plural "and {count} more"
+msgstr[0] "et {count} autre"
+msgstr[1] "et {count} autres"
+
 msgid "breached"
 msgstr "compromis"
 
@@ -3895,6 +3943,11 @@ msgstr "consulté"
 
 msgid "sent:"
 msgstr "envoyés :"
+
+msgid "sockets, pipes or device files cannot be encrypted:"
+msgstr ""
+"les sockets, les tubes et les fichiers de périphérique ne peuvent pas être "
+"chiffrés :"
 
 msgid "solid-state"
 msgstr "SSD"
@@ -4064,6 +4117,10 @@ msgid "{} word"
 msgid_plural "{} words"
 msgstr[0] "{} mot"
 msgstr[1] "{} mots"
+
+#, rust-format
+msgid "“{name}” cannot be protected yet"
+msgstr "« {name} » ne peut pas encore être protégé"
 
 #, rust-format
 msgid "“{name}” is not protected"

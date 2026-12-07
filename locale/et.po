@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ashypass\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-06 17:26-0300\n"
+"POT-Creation-Date: 2026-12-07 11:35-0300\n"
 "PO-Revision-Date: 2026-05-12 19:26\n"
 "Last-Translator: Translation Automator <auto@translator.ai>\n"
 "Language-Team: Estonian <et@li.org>\n"
@@ -2369,6 +2369,9 @@ msgstr "Kaugpõlvkond:"
 msgid "Remove"
 msgstr "Eemalda"
 
+msgid "Remove and Continue"
+msgstr "Eemalda ja jätka"
+
 msgid "Remove attachment"
 msgstr "Eemalda manus"
 
@@ -2916,6 +2919,42 @@ msgid ""
 "The file is overwritten and deleted. Your current vault is not affected."
 msgstr ""
 "Fail kirjutatakse üle ja kustutatakse. Sinu praegust hoidlat see ei mõjuta."
+
+#, rust-format
+msgid ""
+"The folder holds a device file, or a socket or pipe in use by a program, "
+"which cannot be encrypted. Move it out of the folder, or close the program, "
+"then try again."
+msgid_plural ""
+"The folder holds {count} sockets, pipes or device files, which cannot be "
+"encrypted, and some are devices or in use by a program. Move them out of the "
+"folder, or close the programs, then try again."
+msgstr[0] ""
+"Kaustas on seadmefail või mõne programmi kasutuses olev sokkel või toru, "
+"mida ei saa krüpteerida. Teisalda see kaustast välja või sulge programm ja "
+"proovi uuesti."
+msgstr[1] ""
+"Kaustas on {count} soklit, toru või seadmefaili, mida ei saa krüpteerida, ja "
+"mõned neist on seadmed või mõne programmi kasutuses. Teisalda need kaustast "
+"välja või sulge programmid ja proovi uuesti."
+
+#, rust-format
+msgid ""
+"The folder holds a socket or pipe: a file programs use to talk to each "
+"other, which holds no data and cannot be encrypted. No program is using it "
+"now, so it can be removed."
+msgid_plural ""
+"The folder holds {count} sockets or pipes: files programs use to talk to "
+"each other, which hold no data and cannot be encrypted. No program is using "
+"them now, so they can be removed."
+msgstr[0] ""
+"Kaustas on sokkel või toru: fail, mille kaudu programmid omavahel suhtlevad. "
+"See ei sisalda andmeid ja seda ei saa krüpteerida. Ükski programm seda "
+"praegu ei kasuta, nii et selle võib eemaldada."
+msgstr[1] ""
+"Kaustas on {count} soklit või toru: failid, mille kaudu programmid omavahel "
+"suhtlevad. Need ei sisalda andmeid ja neid ei saa krüpteerida. Ükski "
+"programm neid praegu ei kasuta, nii et need võib eemaldada."
 
 msgid "The folder is empty."
 msgstr "Kaust on tühi."
@@ -3660,6 +3699,12 @@ msgstr "Sinu hoidlat ei muudetud. Koopia salvestati asukohta:"
 msgid "allocated"
 msgstr "eraldatud"
 
+#, rust-format
+msgid "and {count} more"
+msgid_plural "and {count} more"
+msgstr[0] "ja veel {count}"
+msgstr[1] "ja veel {count}"
+
 msgid "breached"
 msgstr "lekkinud"
 
@@ -3769,6 +3814,9 @@ msgstr "nähtud"
 
 msgid "sent:"
 msgstr "saadetud:"
+
+msgid "sockets, pipes or device files cannot be encrypted:"
+msgstr "sokleid, torusid ja seadmefaile ei saa krüpteerida:"
 
 msgid "solid-state"
 msgstr "pooljuhtketas"
@@ -3935,6 +3983,10 @@ msgid "{} word"
 msgid_plural "{} words"
 msgstr[0] "{} sõna"
 msgstr[1] "{} sõna"
+
+#, rust-format
+msgid "“{name}” cannot be protected yet"
+msgstr "Kausta „{name}“ ei saa veel kaitsta"
 
 #, rust-format
 msgid "“{name}” is not protected"

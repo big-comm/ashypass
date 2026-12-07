@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ashypass\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-06 17:26-0300\n"
+"POT-Creation-Date: 2026-12-07 11:35-0300\n"
 "PO-Revision-Date: 2026-05-12 19:46\n"
 "Last-Translator: Translation Automator <auto@translator.ai>\n"
 "Language-Team: Swedish <sv@li.org>\n"
@@ -2387,6 +2387,9 @@ msgstr "Fjärrgeneration:"
 msgid "Remove"
 msgstr "Ta bort"
 
+msgid "Remove and Continue"
+msgstr "Ta bort och fortsätt"
+
 msgid "Remove attachment"
 msgstr "Ta bort bilaga"
 
@@ -2938,6 +2941,42 @@ msgstr ""
 msgid ""
 "The file is overwritten and deleted. Your current vault is not affected."
 msgstr "Filen skrivs över och raderas. Ditt aktuella valv påverkas inte."
+
+#, rust-format
+msgid ""
+"The folder holds a device file, or a socket or pipe in use by a program, "
+"which cannot be encrypted. Move it out of the folder, or close the program, "
+"then try again."
+msgid_plural ""
+"The folder holds {count} sockets, pipes or device files, which cannot be "
+"encrypted, and some are devices or in use by a program. Move them out of the "
+"folder, or close the programs, then try again."
+msgstr[0] ""
+"Mappen innehåller en enhetsfil, eller en socket eller pipe som ett program "
+"använder, och som inte kan krypteras. Flytta den ut ur mappen eller stäng "
+"programmet och försök igen."
+msgstr[1] ""
+"Mappen innehåller {count} socketar, pipes eller enhetsfiler som inte kan "
+"krypteras, och några är enheter eller används av ett program. Flytta dem ut "
+"ur mappen eller stäng programmen och försök igen."
+
+#, rust-format
+msgid ""
+"The folder holds a socket or pipe: a file programs use to talk to each "
+"other, which holds no data and cannot be encrypted. No program is using it "
+"now, so it can be removed."
+msgid_plural ""
+"The folder holds {count} sockets or pipes: files programs use to talk to "
+"each other, which hold no data and cannot be encrypted. No program is using "
+"them now, so they can be removed."
+msgstr[0] ""
+"Mappen innehåller en socket eller pipe: en fil som program använder för att "
+"prata med varandra. Den innehåller inga data och kan inte krypteras. Inget "
+"program använder den nu, så den kan tas bort."
+msgstr[1] ""
+"Mappen innehåller {count} socketar eller pipes: filer som program använder "
+"för att prata med varandra. De innehåller inga data och kan inte krypteras. "
+"Inget program använder dem nu, så de kan tas bort."
 
 msgid "The folder is empty."
 msgstr "Mappen är tom."
@@ -3686,6 +3725,12 @@ msgstr "Ditt valv har inte ändrats. Kopian sparades i:"
 msgid "allocated"
 msgstr "allokerat"
 
+#, rust-format
+msgid "and {count} more"
+msgid_plural "and {count} more"
+msgstr[0] "och {count} till"
+msgstr[1] "och {count} till"
+
 msgid "breached"
 msgstr "läckt"
 
@@ -3795,6 +3840,9 @@ msgstr "sedd"
 
 msgid "sent:"
 msgstr "skickat:"
+
+msgid "sockets, pipes or device files cannot be encrypted:"
+msgstr "socketar, pipes och enhetsfiler kan inte krypteras:"
 
 msgid "solid-state"
 msgstr "solid-state"
@@ -3961,6 +4009,10 @@ msgid "{} word"
 msgid_plural "{} words"
 msgstr[0] "{} ord"
 msgstr[1] "{} ord"
+
+#, rust-format
+msgid "“{name}” cannot be protected yet"
+msgstr "”{name}” kan inte skyddas ännu"
 
 #, rust-format
 msgid "“{name}” is not protected"

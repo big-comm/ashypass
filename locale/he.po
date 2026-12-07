@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ashypass\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-06 17:26-0300\n"
+"POT-Creation-Date: 2026-12-07 11:35-0300\n"
 "PO-Revision-Date: 2026-05-12 19:30\n"
 "Last-Translator: Translation Automator <auto@translator.ai>\n"
 "Language-Team: Hebrew <he@li.org>\n"
@@ -2316,6 +2316,9 @@ msgstr "דור מרוחק:"
 msgid "Remove"
 msgstr "הסר"
 
+msgid "Remove and Continue"
+msgstr "הסרה והמשך"
+
 msgid "Remove attachment"
 msgstr "הסרת הקובץ המצורף"
 
@@ -2858,6 +2861,40 @@ msgstr ""
 msgid ""
 "The file is overwritten and deleted. Your current vault is not affected."
 msgstr "הקובץ נדרס ונמחק. הכספת הנוכחית שלך אינה מושפעת."
+
+#, rust-format
+msgid ""
+"The folder holds a device file, or a socket or pipe in use by a program, "
+"which cannot be encrypted. Move it out of the folder, or close the program, "
+"then try again."
+msgid_plural ""
+"The folder holds {count} sockets, pipes or device files, which cannot be "
+"encrypted, and some are devices or in use by a program. Move them out of the "
+"folder, or close the programs, then try again."
+msgstr[0] ""
+"בתיקייה יש קובץ התקן, או שקע או צינור שתוכנה משתמשת בו, ואי אפשר להצפין "
+"אותו. העבירו אותו אל מחוץ לתיקייה או סגרו את התוכנה ונסו שוב."
+msgstr[1] ""
+"בתיקייה יש {count} שקעים, צינורות או קובצי התקנים שאי אפשר להצפין, וחלקם "
+"התקנים או בשימוש של תוכנה. העבירו אותם אל מחוץ לתיקייה או סגרו את התוכנות "
+"ונסו שוב."
+
+#, rust-format
+msgid ""
+"The folder holds a socket or pipe: a file programs use to talk to each "
+"other, which holds no data and cannot be encrypted. No program is using it "
+"now, so it can be removed."
+msgid_plural ""
+"The folder holds {count} sockets or pipes: files programs use to talk to "
+"each other, which hold no data and cannot be encrypted. No program is using "
+"them now, so they can be removed."
+msgstr[0] ""
+"בתיקייה יש שקע או צינור: קובץ שדרכו תוכנות מתקשרות זו עם זו. אין בו נתונים "
+"ואי אפשר להצפין אותו. אף תוכנה לא משתמשת בו כרגע, ולכן אפשר להסיר אותו."
+msgstr[1] ""
+"בתיקייה יש {count} שקעים או צינורות: קבצים שדרכם תוכנות מתקשרות זו עם זו. "
+"אין בהם נתונים ואי אפשר להצפין אותם. אף תוכנה לא משתמשת בהם כרגע, ולכן אפשר "
+"להסיר אותם."
 
 msgid "The folder is empty."
 msgstr "התיקייה ריקה."
@@ -3573,6 +3610,12 @@ msgstr "הכספת שלך לא שונתה. העותק נשמר ב־:"
 msgid "allocated"
 msgstr "מוקצה"
 
+#, rust-format
+msgid "and {count} more"
+msgid_plural "and {count} more"
+msgstr[0] "ועוד {count}"
+msgstr[1] "ועוד {count}"
+
 msgid "breached"
 msgstr "נפרץ"
 
@@ -3682,6 +3725,9 @@ msgstr "נראה"
 
 msgid "sent:"
 msgstr "נשלחו:"
+
+msgid "sockets, pipes or device files cannot be encrypted:"
+msgstr "אי אפשר להצפין שקעים (sockets), צינורות (pipes) וקובצי התקנים:"
 
 msgid "solid-state"
 msgstr "מצב מוצק"
@@ -3846,6 +3892,10 @@ msgid "{} word"
 msgid_plural "{} words"
 msgstr[0] "מילה {}"
 msgstr[1] "{} מילים"
+
+#, rust-format
+msgid "“{name}” cannot be protected yet"
+msgstr "עדיין אי אפשר להגן על “{name}”"
 
 #, rust-format
 msgid "“{name}” is not protected"

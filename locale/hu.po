@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ashypass\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-06 17:26-0300\n"
+"POT-Creation-Date: 2026-12-07 11:35-0300\n"
 "PO-Revision-Date: 2026-05-12 19:32\n"
 "Last-Translator: Translation Automator <auto@translator.ai>\n"
 "Language-Team: Hungarian <hu@li.org>\n"
@@ -2417,6 +2417,9 @@ msgstr "Távoli generáció:"
 msgid "Remove"
 msgstr "Eltávolítás"
 
+msgid "Remove and Continue"
+msgstr "Eltávolítás és folytatás"
+
 msgid "Remove attachment"
 msgstr "Melléklet eltávolítása"
 
@@ -2974,6 +2977,43 @@ msgstr ""
 msgid ""
 "The file is overwritten and deleted. Your current vault is not affected."
 msgstr "A fájl felülírásra és törlésre kerül. A jelenlegi tárat ez nem érinti."
+
+#, rust-format
+msgid ""
+"The folder holds a device file, or a socket or pipe in use by a program, "
+"which cannot be encrypted. Move it out of the folder, or close the program, "
+"then try again."
+msgid_plural ""
+"The folder holds {count} sockets, pipes or device files, which cannot be "
+"encrypted, and some are devices or in use by a program. Move them out of the "
+"folder, or close the programs, then try again."
+msgstr[0] ""
+"A mappában egy eszközfájl, vagy egy program által használt socket vagy cső "
+"van, amely nem titkosítható. Helyezze át a mappán kívülre, vagy zárja be a "
+"programot, majd próbálja újra."
+msgstr[1] ""
+"A mappában {count} socket, cső vagy eszközfájl van, amelyek nem "
+"titkosíthatók, és némelyik eszköz, vagy egy program használja. Helyezze át "
+"őket a mappán kívülre, vagy zárja be a programokat, majd próbálja újra."
+
+#, rust-format
+msgid ""
+"The folder holds a socket or pipe: a file programs use to talk to each "
+"other, which holds no data and cannot be encrypted. No program is using it "
+"now, so it can be removed."
+msgid_plural ""
+"The folder holds {count} sockets or pipes: files programs use to talk to "
+"each other, which hold no data and cannot be encrypted. No program is using "
+"them now, so they can be removed."
+msgstr[0] ""
+"A mappában egy socket vagy cső van: olyan fájl, amelyen keresztül a "
+"programok egymással kommunikálnak. Nem tárol adatot, és nem titkosítható. "
+"Most egyetlen program sem használja, ezért eltávolítható."
+msgstr[1] ""
+"A mappában {count} socket vagy cső van: olyan fájlok, amelyeken keresztül a "
+"programok egymással kommunikálnak. Nem tárolnak adatot, és nem "
+"titkosíthatók. Most egyetlen program sem használja őket, ezért "
+"eltávolíthatók."
 
 msgid "The folder is empty."
 msgstr "A mappa üres."
@@ -3727,6 +3767,12 @@ msgstr "A tár nem változott. A másolat ide lett mentve:"
 msgid "allocated"
 msgstr "lefoglalt"
 
+#, rust-format
+msgid "and {count} more"
+msgid_plural "and {count} more"
+msgstr[0] "és még {count}"
+msgstr[1] "és még {count}"
+
 msgid "breached"
 msgstr "feltört"
 
@@ -3837,6 +3883,9 @@ msgstr "látott"
 
 msgid "sent:"
 msgstr "elküldve:"
+
+msgid "sockets, pipes or device files cannot be encrypted:"
+msgstr "a socketek, csövek és eszközfájlok nem titkosíthatók:"
 
 msgid "solid-state"
 msgstr "szilárdtest"
@@ -4007,6 +4056,10 @@ msgid "{} word"
 msgid_plural "{} words"
 msgstr[0] "{} szó"
 msgstr[1] "{} szó"
+
+#, rust-format
+msgid "“{name}” cannot be protected yet"
+msgstr "A(z) „{name}” mappa még nem tehető védetté"
 
 #, rust-format
 msgid "“{name}” is not protected"

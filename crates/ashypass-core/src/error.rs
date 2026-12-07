@@ -62,6 +62,14 @@ pub enum Error {
     #[error("the folder is in use by: {}", programs.join(", "))]
     FolderInUse { programs: Vec<String> },
 
+    /// A folder to protect holds sockets, pipes or device files, which
+    /// gocryptfs cannot store encrypted. `paths` lists every one of them.
+    #[error(
+        "special files cannot be encrypted: {}",
+        paths.iter().map(|p| p.display().to_string()).collect::<Vec<_>>().join(", ")
+    )]
+    SpecialFiles { paths: Vec<std::path::PathBuf> },
+
     /// An external program exited with an error.
     #[error("{program} failed: {message}")]
     ToolFailed {

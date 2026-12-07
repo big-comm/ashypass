@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ashypass\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-06 17:26-0300\n"
+"POT-Creation-Date: 2026-12-07 11:35-0300\n"
 "PO-Revision-Date: 2026-05-12 19:23\n"
 "Last-Translator: Translation Automator <auto@translator.ai>\n"
 "Language-Team: Greek <el@li.org>\n"
@@ -2461,6 +2461,9 @@ msgstr "Απομακρυσμένη γενιά:"
 msgid "Remove"
 msgstr "Αφαίρεση"
 
+msgid "Remove and Continue"
+msgstr "Αφαίρεση και συνέχεια"
+
 msgid "Remove attachment"
 msgstr "Αφαίρεση συνημμένου"
 
@@ -3030,6 +3033,45 @@ msgid ""
 msgstr ""
 "Το αρχείο αντικαθίσταται και διαγράφεται. Το τρέχον θησαυροφυλάκιό σας δεν "
 "επηρεάζεται."
+
+#, rust-format
+msgid ""
+"The folder holds a device file, or a socket or pipe in use by a program, "
+"which cannot be encrypted. Move it out of the folder, or close the program, "
+"then try again."
+msgid_plural ""
+"The folder holds {count} sockets, pipes or device files, which cannot be "
+"encrypted, and some are devices or in use by a program. Move them out of the "
+"folder, or close the programs, then try again."
+msgstr[0] ""
+"Ο φάκελος περιέχει ένα αρχείο συσκευής ή μια υποδοχή ή σωλήνωση που "
+"χρησιμοποιεί κάποιο πρόγραμμα, και δεν μπορεί να κρυπτογραφηθεί. Μετακινήστε "
+"το εκτός του φακέλου ή κλείστε το πρόγραμμα και δοκιμάστε ξανά."
+msgstr[1] ""
+"Ο φάκελος περιέχει {count} υποδοχές, σωληνώσεις ή αρχεία συσκευών που δεν "
+"μπορούν να κρυπτογραφηθούν, και ορισμένα είναι συσκευές ή τα χρησιμοποιεί "
+"κάποιο πρόγραμμα. Μετακινήστε τα εκτός του φακέλου ή κλείστε τα προγράμματα "
+"και δοκιμάστε ξανά."
+
+#, rust-format
+msgid ""
+"The folder holds a socket or pipe: a file programs use to talk to each "
+"other, which holds no data and cannot be encrypted. No program is using it "
+"now, so it can be removed."
+msgid_plural ""
+"The folder holds {count} sockets or pipes: files programs use to talk to "
+"each other, which hold no data and cannot be encrypted. No program is using "
+"them now, so they can be removed."
+msgstr[0] ""
+"Ο φάκελος περιέχει μια υποδοχή ή σωλήνωση: ένα αρχείο μέσω του οποίου "
+"επικοινωνούν τα προγράμματα. Δεν περιέχει δεδομένα και δεν μπορεί να "
+"κρυπτογραφηθεί. Κανένα πρόγραμμα δεν το χρησιμοποιεί τώρα, οπότε μπορεί να "
+"αφαιρεθεί."
+msgstr[1] ""
+"Ο φάκελος περιέχει {count} υποδοχές ή σωληνώσεις: αρχεία μέσω των οποίων "
+"επικοινωνούν τα προγράμματα. Δεν περιέχουν δεδομένα και δεν μπορούν να "
+"κρυπτογραφηθούν. Κανένα πρόγραμμα δεν τα χρησιμοποιεί τώρα, οπότε μπορούν να "
+"αφαιρεθούν."
 
 msgid "The folder is empty."
 msgstr "Ο φάκελος είναι κενός."
@@ -3813,6 +3855,12 @@ msgstr "Το θησαυροφυλάκιό σας δεν άλλαξε. Το αν�
 msgid "allocated"
 msgstr "εκχωρημένο"
 
+#, rust-format
+msgid "and {count} more"
+msgid_plural "and {count} more"
+msgstr[0] "και {count} ακόμη"
+msgstr[1] "και {count} ακόμη"
+
 msgid "breached"
 msgstr "παραβιασμένος"
 
@@ -3922,6 +3970,11 @@ msgstr "εμφανίστηκε"
 
 msgid "sent:"
 msgstr "στάλθηκαν:"
+
+msgid "sockets, pipes or device files cannot be encrypted:"
+msgstr ""
+"οι υποδοχές (sockets), οι σωληνώσεις (pipes) και τα αρχεία συσκευών δεν "
+"μπορούν να κρυπτογραφηθούν:"
 
 msgid "solid-state"
 msgstr "στερεάς κατάστασης"
@@ -4094,6 +4147,10 @@ msgid "{} word"
 msgid_plural "{} words"
 msgstr[0] "{} λέξη"
 msgstr[1] "{} λέξεις"
+
+#, rust-format
+msgid "“{name}” cannot be protected yet"
+msgstr "Ο φάκελος «{name}» δεν μπορεί να προστατευτεί ακόμη"
 
 #, rust-format
 msgid "“{name}” is not protected"

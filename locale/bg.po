@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ashypass\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-06 17:26-0300\n"
+"POT-Creation-Date: 2026-12-07 11:35-0300\n"
 "PO-Revision-Date: 2026-05-12 19:19\n"
 "Last-Translator: Translation Automator <auto@translator.ai>\n"
 "Language-Team: Bulgarian <bg@li.org>\n"
@@ -2392,6 +2392,9 @@ msgstr "Отдалечено поколение:"
 msgid "Remove"
 msgstr "Премахване"
 
+msgid "Remove and Continue"
+msgstr "Премахване и продължаване"
+
 msgid "Remove attachment"
 msgstr "Премахване на прикачения файл"
 
@@ -2945,6 +2948,43 @@ msgstr ""
 msgid ""
 "The file is overwritten and deleted. Your current vault is not affected."
 msgstr "Файлът се презаписва и изтрива. Текущото ви хранилище не се засяга."
+
+#, rust-format
+msgid ""
+"The folder holds a device file, or a socket or pipe in use by a program, "
+"which cannot be encrypted. Move it out of the folder, or close the program, "
+"then try again."
+msgid_plural ""
+"The folder holds {count} sockets, pipes or device files, which cannot be "
+"encrypted, and some are devices or in use by a program. Move them out of the "
+"folder, or close the programs, then try again."
+msgstr[0] ""
+"Папката съдържа файл на устройство или сокет или канал, използван от "
+"програма, който не може да бъде шифрован. Преместете го извън папката или "
+"затворете програмата и опитайте отново."
+msgstr[1] ""
+"Папката съдържа {count} сокета, канала или файла на устройства, които не "
+"могат да бъдат шифровани, а някои са устройства или се използват от "
+"програма. Преместете ги извън папката или затворете програмите и опитайте "
+"отново."
+
+#, rust-format
+msgid ""
+"The folder holds a socket or pipe: a file programs use to talk to each "
+"other, which holds no data and cannot be encrypted. No program is using it "
+"now, so it can be removed."
+msgid_plural ""
+"The folder holds {count} sockets or pipes: files programs use to talk to "
+"each other, which hold no data and cannot be encrypted. No program is using "
+"them now, so they can be removed."
+msgstr[0] ""
+"Папката съдържа сокет или канал – файл, чрез който програмите общуват "
+"помежду си. Той не съдържа данни и не може да бъде шифрован. В момента никоя "
+"програма не го използва, така че може да бъде премахнат."
+msgstr[1] ""
+"Папката съдържа {count} сокета или канала – файлове, чрез които програмите "
+"общуват помежду си. Те не съдържат данни и не могат да бъдат шифровани. В "
+"момента никоя програма не ги използва, така че могат да бъдат премахнати."
 
 msgid "The folder is empty."
 msgstr "Папката е празна."
@@ -3706,6 +3746,12 @@ msgstr "Хранилището ви не е променено. Копието �
 msgid "allocated"
 msgstr "разпределено"
 
+#, rust-format
+msgid "and {count} more"
+msgid_plural "and {count} more"
+msgstr[0] "и още {count}"
+msgstr[1] "и още {count}"
+
 msgid "breached"
 msgstr "компрометирана"
 
@@ -3815,6 +3861,9 @@ msgstr "видяна"
 
 msgid "sent:"
 msgstr "изпратени:"
+
+msgid "sockets, pipes or device files cannot be encrypted:"
+msgstr "сокети, канали и файлове на устройства не могат да бъдат шифровани:"
 
 msgid "solid-state"
 msgstr "твърдотелно"
@@ -3982,6 +4031,10 @@ msgid "{} word"
 msgid_plural "{} words"
 msgstr[0] "{} дума"
 msgstr[1] "{} думи"
+
+#, rust-format
+msgid "“{name}” cannot be protected yet"
+msgstr "Папката „{name}“ все още не може да бъде защитена"
 
 #, rust-format
 msgid "“{name}” is not protected"
