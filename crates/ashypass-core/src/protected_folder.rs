@@ -11,6 +11,11 @@
 //! Protecting a folder that already has files moves each file into the
 //! encrypted view and deletes the original only once the copy is on disk, so
 //! an interrupted run loses nothing and the next [`open`] finishes it.
+//!
+//! Opening, locking and removing the protection of one folder run one at a
+//! time: the vault opening a folder while the file manager asks for it too
+//! must not mount it twice or change the encrypted folder through the other
+//! call's mount.
 
 use crate::{Error, Result};
 use rand::RngCore as _;
@@ -22,7 +27,37 @@ use std::os::unix::fs::{
 };
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
+use std::sync::{Condvar, Mutex, PoisonError};
 use zeroize::{Zeroize, ZeroizeOnDrop, Zeroizing};
+
+/// Folders with an operation under way in this process.
+static BUSY: Mutex<Vec<PathBuf>> = Mutex::new(Vec::new());
+/// Signalled whenever a folder leaves [`BUSY`].
+static BUSY_DONE: Condvar = Condvar::new();
+
+/// Holds `mount` for one operation; dropping it lets the next one run.
+struct Exclusive(PathBuf);
+
+/// Wait until no other operation runs on `mount`, then hold it.
+fn exclusive(mount: &Path) -> Exclusive {
+    let mut busy = BUSY.lock().unwrap_or_else(PoisonError::into_inner);
+    while busy.iter().any(|held| held == mount) {
+        busy = BUSY_DONE.wait(busy).unwrap_or_else(PoisonError::into_inner);
+    }
+    busy.push(mount.to_path_buf());
+    Exclusive(mount.to_path_buf())
+}
+
+impl Drop for Exclusive {
+    fn drop(&mut self) {
+        let mut busy = BUSY.lock().unwrap_or_else(PoisonError::into_inner);
+        if let Some(index) = busy.iter().position(|held| *held == self.0) {
+            busy.swap_remove(index);
+        }
+        drop(busy);
+        BUSY_DONE.notify_all();
+    }
+}
 
 /// Suffix of the hidden folder that holds the encrypted files.
 pub const CIPHER_SUFFIX: &str = ".ashypass";
@@ -279,6 +314,7 @@ pub fn open(
     placeholder: &Placeholder<'_>,
     progress: &mut dyn FnMut(Progress),
 ) -> Result<()> {
+    let _held = exclusive(mount);
     if is_open(mount)? {
         return Ok(());
     }
@@ -291,6 +327,8 @@ pub fn open(
     if !tools_available() {
         return Err(Error::GocryptfsMissing);
     }
+    // Without write access to it, gocryptfs cannot store a single file.
+    ensure_owner_access(cipher)?;
     restore_conf(cipher, secrets)?;
     std::fs::create_dir_all(mount)?;
     // fusermount3 mounts only on a folder the user can write to.
@@ -301,6 +339,17 @@ pub fn open(
         set_writable(mount, false)?;
     }
     result
+}
+
+/// Give the owner back full access to `dir`, the encrypted folder. Its
+/// permissions are those the decrypted view shows on its root, and an older
+/// Ashy Pass could leave it read-only.
+fn ensure_owner_access(dir: &Path) -> Result<()> {
+    let mode = std::fs::metadata(dir)?.permissions().mode();
+    if mode & 0o700 != 0o700 {
+        std::fs::set_permissions(dir, std::fs::Permissions::from_mode(mode | 0o700))?;
+    }
+    Ok(())
 }
 
 /// Put back a lost `gocryptfs.conf` from the vault's copy.
@@ -364,7 +413,15 @@ fn encrypt_leftovers(
     Ok(())
 }
 
+/// Make the locked folder `dir` writable or read-only. Refused while it is
+/// open: through the mount the change would land on the encrypted folder.
 fn set_writable(dir: &Path, writable: bool) -> Result<()> {
+    if is_open(dir)? {
+        return Err(Error::Other(format!(
+            "the folder is open, its permissions stay: {}",
+            dir.display()
+        )));
+    }
     let mode = std::fs::metadata(dir)?.permissions().mode();
     let mode = if writable {
         mode | 0o200
@@ -382,15 +439,41 @@ fn set_writable(dir: &Path, writable: bool) -> Result<()> {
 /// `FolderInUse` with the programs holding files open in it; `ToolFailed`,
 /// `Io`.
 pub fn lock(mount: &Path) -> Result<()> {
+    let _held = exclusive(mount);
+    lock_held(mount)
+}
+
+fn lock_held(mount: &Path) -> Result<()> {
     if !is_open(mount)? {
         return Ok(());
     }
-    match run(Command::new("fusermount3").args(["-u", "--"]).arg(mount)) {
+    match unmount(mount) {
         Err(Error::ToolFailed { .. }) if is_open(mount)? => Err(Error::FolderInUse {
             programs: programs_using(mount),
         }),
         Err(error) => Err(error),
-        Ok(_) => set_writable(mount, false),
+        Ok(()) => set_writable(mount, false),
+    }
+}
+
+/// How many times an unmount is tried, and the wait between tries.
+const UNMOUNT_TRIES: u32 = 5;
+const UNMOUNT_RETRY_MS: u64 = 100;
+
+/// Unmount `mount`. fusermount3 refuses while any process holds a file in
+/// it, and that includes, for an instant, a child another thread has just
+/// started: it holds copies of this process's open files until its program
+/// starts. A few short tries cover that instant; a program that really
+/// keeps a file open still makes the last try fail.
+fn unmount(mount: &Path) -> Result<()> {
+    let mut tries = 1;
+    loop {
+        let result = run(Command::new("fusermount3").args(["-u", "--"]).arg(mount));
+        if result.is_ok() || tries == UNMOUNT_TRIES || !is_open(mount)? {
+            return result.map(drop);
+        }
+        tries += 1;
+        std::thread::sleep(std::time::Duration::from_millis(UNMOUNT_RETRY_MS));
     }
 }
 
@@ -433,8 +516,10 @@ fn programs_holding(holds: impl Fn(&Path) -> bool) -> Vec<String> {
 /// `cipher`. The folder is locked first.
 ///
 /// # Errors
-/// `FolderInUse` when it cannot be locked; `Io` when a file cannot be
-/// moved, in which case `cipher` keeps every file not moved yet.
+/// `FolderInUse` when it cannot be locked; `WrongFolderKey`; `Io` when a
+/// file cannot be moved. The folder stays protected then, locked again:
+/// read-only with its placeholder, `cipher` keeping every file not moved
+/// yet, and files already moved out go back in at the next [`open`].
 pub fn remove_protection(
     cipher: &Path,
     mount: &Path,
@@ -442,12 +527,34 @@ pub fn remove_protection(
     placeholder: &Placeholder<'_>,
     progress: &mut dyn FnMut(Progress),
 ) -> Result<()> {
-    lock(mount)?;
+    let _held = exclusive(mount);
+    lock_held(mount)?;
     set_writable(mount, true)?;
+    let result = decrypt_back(cipher, mount, secrets, placeholder, progress);
+    if result.is_err() && cipher.exists() {
+        let relocked = std::fs::write(mount.join(placeholder.file_name), placeholder.text)
+            .map_err(Error::from)
+            .and_then(|()| set_writable(mount, false));
+        if let Err(error) = relocked {
+            log::warn!("{} could not be locked again: {error}", mount.display());
+        }
+    }
+    result
+}
+
+fn decrypt_back(
+    cipher: &Path,
+    mount: &Path,
+    secrets: &FolderSecrets,
+    placeholder: &Placeholder<'_>,
+    progress: &mut dyn FnMut(Progress),
+) -> Result<()> {
     match std::fs::remove_file(mount.join(placeholder.file_name)) {
         Err(error) if error.kind() != std::io::ErrorKind::NotFound => return Err(error.into()),
         _ => {}
     }
+    // Files cannot be moved out of, nor deleted from, a read-only folder.
+    ensure_owner_access(cipher)?;
     restore_conf(cipher, secrets)?;
     let staging = Staging::mount(cipher, &secrets.password)?;
     move_tree(&staging.path, mount, &[], progress)?;
@@ -491,9 +598,7 @@ impl Staging {
     }
 
     fn unmount(mut self) -> Result<()> {
-        run(Command::new("fusermount3")
-            .args(["-u", "--"])
-            .arg(&self.path))?;
+        unmount(&self.path)?;
         self.mounted = false;
         Ok(())
     }
@@ -1023,5 +1128,192 @@ mod tests {
             "top secret"
         );
         assert!(!mount.join("LOCKED.txt").exists());
+    }
+
+    const LOCKED: Placeholder<'static> = Placeholder {
+        file_name: "LOCKED.txt",
+        text: "locked",
+    };
+
+    /// A folder protected with `secret.txt` in it, locked.
+    fn protected(dir: &Path) -> Prepared {
+        let mount = dir.join("Docs");
+        std::fs::create_dir(&mount).unwrap();
+        std::fs::write(mount.join("secret.txt"), "top secret").unwrap();
+        let prepared = prepare(&mount).unwrap();
+        finish_protecting(&prepared, &LOCKED, &mut |_| {}).unwrap();
+        lock(&prepared.mount).unwrap();
+        prepared
+    }
+
+    fn mode(path: &Path) -> u32 {
+        std::fs::metadata(path).unwrap().permissions().mode() & 0o777
+    }
+
+    /// The vault opening a folder while the file manager asks for it too:
+    /// both succeed, and neither changes the permissions of the encrypted
+    /// files through the other's mount.
+    #[test]
+    #[ignore = "needs gocryptfs and /dev/fuse"]
+    fn concurrent_opens_keep_the_folder_usable() {
+        let dir = tempfile::tempdir().unwrap();
+        let prepared = protected(dir.path());
+        let mount = prepared.mount.clone();
+        let cipher_mode = mode(&prepared.cipher);
+        for _ in 0..5 {
+            let start = std::sync::Barrier::new(2);
+            let results: Vec<_> = std::thread::scope(|scope| {
+                let opens: Vec<_> = (0..2)
+                    .map(|_| {
+                        scope.spawn(|| {
+                            start.wait();
+                            open(
+                                &prepared.cipher,
+                                &prepared.mount,
+                                &prepared.secrets,
+                                &LOCKED,
+                                &mut |_| {},
+                            )
+                        })
+                    })
+                    .collect();
+                opens.into_iter().map(|t| t.join().unwrap()).collect()
+            });
+            for result in results {
+                result.unwrap();
+            }
+            assert!(is_open(&mount).unwrap());
+            assert_eq!(mode(&prepared.cipher), cipher_mode);
+            std::fs::write(mount.join("new.txt"), "new").unwrap();
+            std::fs::remove_file(mount.join("new.txt")).unwrap();
+            lock(&mount).unwrap();
+            assert!(std::fs::write(mount.join("plain.txt"), "x").is_err());
+        }
+    }
+
+    /// Locking while an opening is under way waits for it, so the folder
+    /// ends locked instead of opening after the lock.
+    #[test]
+    #[ignore = "needs gocryptfs and /dev/fuse"]
+    fn lock_during_open_ends_locked() {
+        let dir = tempfile::tempdir().unwrap();
+        let prepared = protected(dir.path());
+        let mount = prepared.mount.clone();
+        // Files left in the locked folder make the opening slower.
+        set_writable(&mount, true).unwrap();
+        for index in 0..200 {
+            std::fs::write(mount.join(format!("left-{index}.txt")), "x").unwrap();
+        }
+        set_writable(&mount, false).unwrap();
+        let (started_tx, started) = std::sync::mpsc::channel();
+        std::thread::scope(|scope| {
+            let opening = scope.spawn(move || {
+                open(
+                    &prepared.cipher,
+                    &prepared.mount,
+                    &prepared.secrets,
+                    &LOCKED,
+                    &mut |_| {
+                        let _ = started_tx.send(());
+                    },
+                )
+            });
+            // The opening is moving files: the lock comes in the middle.
+            started.recv().unwrap();
+            lock(&mount).unwrap();
+            opening.join().unwrap().unwrap();
+        });
+        assert!(!is_open(&mount).unwrap());
+        assert!(std::fs::write(mount.join("plain.txt"), "x").is_err());
+    }
+
+    /// The state an earlier race left on disk: the encrypted folder read
+    /// only and a file put into the locked folder unencrypted. Opening
+    /// repairs the permissions and encrypts the file.
+    #[test]
+    #[ignore = "needs gocryptfs and /dev/fuse"]
+    fn open_repairs_a_read_only_encrypted_folder() {
+        let dir = tempfile::tempdir().unwrap();
+        let prepared = protected(dir.path());
+        let mount = prepared.mount.clone();
+        std::fs::set_permissions(&prepared.cipher, std::fs::Permissions::from_mode(0o555)).unwrap();
+        set_writable(&mount, true).unwrap();
+        std::fs::remove_file(mount.join(LOCKED.file_name)).unwrap();
+        std::fs::write(mount.join("codes.txt"), "codes").unwrap();
+        set_writable(&mount, false).unwrap();
+
+        open(
+            &prepared.cipher,
+            &mount,
+            &prepared.secrets,
+            &LOCKED,
+            &mut |_| {},
+        )
+        .unwrap();
+        assert_eq!(
+            std::fs::read_to_string(mount.join("codes.txt")).unwrap(),
+            "codes"
+        );
+        assert_eq!(mode(&prepared.cipher) & 0o700, 0o700);
+        lock(&mount).unwrap();
+        let locked: Vec<_> = std::fs::read_dir(&mount)
+            .unwrap()
+            .flatten()
+            .map(|e| e.file_name())
+            .collect();
+        assert_eq!(locked, vec![OsString::from(LOCKED.file_name)]);
+    }
+
+    /// Removing the protection of a folder whose encrypted folder is read
+    /// only still deletes the encrypted folder.
+    #[test]
+    #[ignore = "needs gocryptfs and /dev/fuse"]
+    fn removal_handles_a_read_only_encrypted_folder() {
+        let dir = tempfile::tempdir().unwrap();
+        let prepared = protected(dir.path());
+        std::fs::set_permissions(&prepared.cipher, std::fs::Permissions::from_mode(0o555)).unwrap();
+        remove_protection(
+            &prepared.cipher,
+            &prepared.mount,
+            &prepared.secrets,
+            &LOCKED,
+            &mut |_| {},
+        )
+        .unwrap();
+        assert!(!prepared.cipher.exists());
+        assert_eq!(
+            std::fs::read_to_string(prepared.mount.join("secret.txt")).unwrap(),
+            "top secret"
+        );
+    }
+
+    /// A removal that fails leaves the folder protected and locked: read
+    /// only, with its placeholder, its files still encrypted.
+    #[test]
+    #[ignore = "needs gocryptfs and /dev/fuse"]
+    fn failed_removal_leaves_the_folder_locked() {
+        let dir = tempfile::tempdir().unwrap();
+        let prepared = protected(dir.path());
+        let mount = prepared.mount.clone();
+        let mut wrong = prepared.secrets.clone();
+        wrong.password = "0".repeat(64);
+        assert!(remove_protection(&prepared.cipher, &mount, &wrong, &LOCKED, &mut |_| {}).is_err());
+        assert!(prepared.cipher.join(GOCRYPTFS_CONF).is_file());
+        assert!(mount.join(LOCKED.file_name).is_file());
+        assert!(!mount.join("secret.txt").exists());
+        assert!(std::fs::write(mount.join("plain.txt"), "x").is_err());
+        open(
+            &prepared.cipher,
+            &mount,
+            &prepared.secrets,
+            &LOCKED,
+            &mut |_| {},
+        )
+        .unwrap();
+        assert_eq!(
+            std::fs::read_to_string(mount.join("secret.txt")).unwrap(),
+            "top secret"
+        );
+        lock(&mount).unwrap();
     }
 }

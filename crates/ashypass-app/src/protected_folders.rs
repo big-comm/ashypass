@@ -339,9 +339,23 @@ impl ProtectedFolders {
                 if let Some(after) = after.borrow_mut().take() {
                     after(ok);
                 }
+                this.lock_if_vault_locked(id);
                 glib::ControlFlow::Break
             },
         );
+    }
+
+    /// The vault locked while work on the folder `id` ran: an opening, or a
+    /// protection, that finished after the vault's lock leaves the folder
+    /// open, so lock it now.
+    fn lock_if_vault_locked(self: &Rc<Self>, id: i64) {
+        if self.vault_open.get() {
+            return;
+        }
+        let folder = self.folders().into_iter().find(|f| f.record.id == id);
+        if let Some(folder) = folder.filter(|f| f.state == FolderState::Open) {
+            self.lock(&folder.record);
+        }
     }
 
     fn state_after(self: &Rc<Self>, result: ashypass_core::Result<()>) -> Option<FolderState> {
