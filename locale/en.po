@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ashypass\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-07 11:35-0300\n"
+"POT-Creation-Date: 2026-12-08 16:50-0300\n"
 "PO-Revision-Date: 2026-07-09 21:42-0300\n"
 "Last-Translator: Ashy Pass contributors\n"
 "Language-Team: English\n"
@@ -2426,6 +2426,9 @@ msgstr "Remove folder"
 msgid "Remove from favorites"
 msgstr "Remove from favorites"
 
+msgid "Remove from list"
+msgstr "Remove from list"
+
 msgid "Remove protection"
 msgstr "Remove protection"
 
@@ -2953,6 +2956,10 @@ msgstr[1] "The copy was checked and has {} entries."
 msgid "The current master password is incorrect. Nothing was changed."
 msgstr "The current master password is incorrect. Nothing was changed."
 
+#, rust-format
+msgid "The encrypted files of “{name}” are gone"
+msgstr "The encrypted files of “{name}” are gone"
+
 msgid ""
 "The extension asks for your master password and keeps the vault open only "
 "until the automatic lock. If “Open automatically at login” is on, it opens "
@@ -3008,6 +3015,16 @@ msgstr "The folder is empty."
 
 msgid "The folder was not protected"
 msgstr "The folder was not protected"
+
+#, rust-format
+msgid ""
+"The hidden folder {path} was deleted or moved. If it is in the trash, "
+"restore it and choose Open. Otherwise remove the folder from the list: what "
+"is left in it becomes an ordinary folder."
+msgstr ""
+"The hidden folder {path} was deleted or moved. If it is in the trash, "
+"restore it and choose Open. Otherwise remove the folder from the list: what "
+"is left in it becomes an ordinary folder."
 
 msgid ""
 "The image is read on this computer only. A screen capture is deleted right "

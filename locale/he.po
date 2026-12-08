@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ashypass\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-07 11:35-0300\n"
+"POT-Creation-Date: 2026-12-08 16:50-0300\n"
 "PO-Revision-Date: 2026-05-12 19:30\n"
 "Last-Translator: Translation Automator <auto@translator.ai>\n"
 "Language-Team: Hebrew <he@li.org>\n"
@@ -2334,6 +2334,9 @@ msgstr "הסרת התיקייה"
 msgid "Remove from favorites"
 msgstr "הסרה מהמועדפים"
 
+msgid "Remove from list"
+msgstr "הסרה מהרשימה"
+
 msgid "Remove protection"
 msgstr "הסרת ההגנה"
 
@@ -2849,6 +2852,10 @@ msgstr[1] "העותק נבדק ומכיל {} רשומות."
 msgid "The current master password is incorrect. Nothing was changed."
 msgstr "סיסמת האב הנוכחית שגויה. דבר לא שונה."
 
+#, rust-format
+msgid "The encrypted files of “{name}” are gone"
+msgstr "הקבצים המוצפנים של “{name}” נעלמו"
+
 msgid ""
 "The extension asks for your master password and keeps the vault open only "
 "until the automatic lock. If “Open automatically at login” is on, it opens "
@@ -2901,6 +2908,15 @@ msgstr "התיקייה ריקה."
 
 msgid "The folder was not protected"
 msgstr "התיקייה לא הוגנה"
+
+#, rust-format
+msgid ""
+"The hidden folder {path} was deleted or moved. If it is in the trash, "
+"restore it and choose Open. Otherwise remove the folder from the list: what "
+"is left in it becomes an ordinary folder."
+msgstr ""
+"התיקייה המוסתרת {path} נמחקה או הועברה. אם היא באשפה, יש לשחזר אותה ולבחור "
+"ב„פתיחה”. אחרת, יש להסיר את התיקייה מהרשימה: מה שנשאר בה יהפוך לתיקייה רגילה."
 
 msgid ""
 "The image is read on this computer only. A screen capture is deleted right "

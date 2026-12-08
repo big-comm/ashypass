@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ashypass\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-07 11:35-0300\n"
+"POT-Creation-Date: 2026-12-08 16:50-0300\n"
 "PO-Revision-Date: 2026-05-12 19:40\n"
 "Last-Translator: Translation Automator <auto@translator.ai>\n"
 "Language-Team: Polish <pl@li.org>\n"
@@ -2427,6 +2427,9 @@ msgstr "Usuń folder"
 msgid "Remove from favorites"
 msgstr "Usuń z ulubionych"
 
+msgid "Remove from list"
+msgstr "Usuń z listy"
+
 msgid "Remove protection"
 msgstr "Usuń ochronę"
 
@@ -2951,6 +2954,10 @@ msgstr[2] "Kopia została sprawdzona i zawiera {} wpisów."
 msgid "The current master password is incorrect. Nothing was changed."
 msgstr "Bieżące hasło główne jest nieprawidłowe. Nic nie zostało zmienione."
 
+#, rust-format
+msgid "The encrypted files of “{name}” are gone"
+msgstr "Zaszyfrowane pliki folderu „{name}” zniknęły"
+
 msgid ""
 "The extension asks for your master password and keeps the vault open only "
 "until the automatic lock. If “Open automatically at login” is on, it opens "
@@ -3014,6 +3021,16 @@ msgstr "Folder jest pusty."
 
 msgid "The folder was not protected"
 msgstr "Folder nie został objęty ochroną"
+
+#, rust-format
+msgid ""
+"The hidden folder {path} was deleted or moved. If it is in the trash, "
+"restore it and choose Open. Otherwise remove the folder from the list: what "
+"is left in it becomes an ordinary folder."
+msgstr ""
+"Ukryty folder {path} został usunięty lub przeniesiony. Jeśli jest w koszu, "
+"przywróć go i wybierz Otwórz. W przeciwnym razie usuń folder z listy: to, co "
+"w nim zostało, stanie się zwykłym folderem."
 
 msgid ""
 "The image is read on this computer only. A screen capture is deleted right "

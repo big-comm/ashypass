@@ -473,6 +473,10 @@ impl Inner {
     }
 
     fn confirm_remove(self: &Rc<Self>, record: &ProtectedFolderRecord) {
+        if !record.cipher.exists() {
+            self.confirm_forget_lost(record);
+            return;
+        }
         let dialog = big_gtk_kit::alert::Alert::builder(Some(&self.list_group))
             .heading(
                 tr!("Remove the protection of “{name}”?")
@@ -490,6 +494,32 @@ impl Inner {
         dialog.connect_response(Some("remove"), move |_, _| {
             if let Some(inner) = weak.upgrade() {
                 inner.folders.remove_protection(&record);
+            }
+        });
+        dialog.present();
+    }
+
+    fn confirm_forget_lost(self: &Rc<Self>, record: &ProtectedFolderRecord) {
+        let dialog = big_gtk_kit::alert::Alert::builder(Some(&self.list_group))
+            .heading(
+                tr!("The encrypted files of “{name}” are gone")
+                    .replace("{name}", &folder_name(&record.mount)),
+            )
+            .body(
+                tr!("The hidden folder {path} was deleted or moved. If it is in the trash, restore it and choose Open. Otherwise remove the folder from the list: what is left in it becomes an ordinary folder.")
+                    .replace("{path}", &display_path(&record.cipher)),
+            )
+            .default_response("cancel")
+            .close_response("cancel")
+            .build();
+        dialog.add_response("cancel", tr!("Cancel"));
+        dialog.add_response("forget", tr!("Remove from list"));
+        dialog.set_response_appearance("forget", adw::ResponseAppearance::Destructive);
+        let record = record.clone();
+        let weak = Rc::downgrade(self);
+        dialog.connect_response(Some("forget"), move |_, _| {
+            if let Some(inner) = weak.upgrade() {
+                inner.folders.forget_lost(&record);
             }
         });
         dialog.present();

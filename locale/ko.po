@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ashypass\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-07 11:35-0300\n"
+"POT-Creation-Date: 2026-12-08 16:50-0300\n"
 "PO-Revision-Date: 2026-05-12 19:37\n"
 "Last-Translator: Translation Automator <auto@translator.ai>\n"
 "Language-Team: Korean <ko@li.org>\n"
@@ -2356,6 +2356,9 @@ msgstr "폴더 제거"
 msgid "Remove from favorites"
 msgstr "즐겨찾기에서 제거"
 
+msgid "Remove from list"
+msgstr "목록에서 제거"
+
 msgid "Remove protection"
 msgstr "보호 해제"
 
@@ -2871,6 +2874,10 @@ msgstr[0] "백업을 확인했으며 항목이 {}개 있습니다."
 msgid "The current master password is incorrect. Nothing was changed."
 msgstr "현재 마스터 비밀번호가 올바르지 않습니다. 변경된 내용은 없습니다."
 
+#, rust-format
+msgid "The encrypted files of “{name}” are gone"
+msgstr "“{name}” 폴더의 암호화된 파일이 사라졌습니다"
+
 msgid ""
 "The extension asks for your master password and keeps the vault open only "
 "until the automatic lock. If “Open automatically at login” is on, it opens "
@@ -2917,6 +2924,16 @@ msgstr "폴더가 비어 있습니다."
 
 msgid "The folder was not protected"
 msgstr "폴더를 보호하지 못했습니다"
+
+#, rust-format
+msgid ""
+"The hidden folder {path} was deleted or moved. If it is in the trash, "
+"restore it and choose Open. Otherwise remove the folder from the list: what "
+"is left in it becomes an ordinary folder."
+msgstr ""
+"숨겨진 폴더 {path}이(가) 삭제되었거나 옮겨졌습니다. 휴지통에 있다면 복원한 다"
+"음 열기를 선택하세요. 그렇지 않으면 목록에서 폴더를 제거하세요. 폴더에 남아 "
+"있는 내용은 일반 폴더가 됩니다."
 
 msgid ""
 "The image is read on this computer only. A screen capture is deleted right "

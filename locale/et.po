@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ashypass\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-07 11:35-0300\n"
+"POT-Creation-Date: 2026-12-08 16:50-0300\n"
 "PO-Revision-Date: 2026-05-12 19:26\n"
 "Last-Translator: Translation Automator <auto@translator.ai>\n"
 "Language-Team: Estonian <et@li.org>\n"
@@ -2387,6 +2387,9 @@ msgstr "Eemalda kaust"
 msgid "Remove from favorites"
 msgstr "Eemalda lemmikutest"
 
+msgid "Remove from list"
+msgstr "Eemalda loendist"
+
 msgid "Remove protection"
 msgstr "Eemalda kaitse"
 
@@ -2906,6 +2909,10 @@ msgstr[1] "Koopia kontrolliti ja selles on {} kirjet."
 msgid "The current master password is incorrect. Nothing was changed."
 msgstr "Praegune põhiparool on vale. Midagi ei muudetud."
 
+#, rust-format
+msgid "The encrypted files of “{name}” are gone"
+msgstr "Kausta „{name}“ krüptitud failid on kadunud"
+
 msgid ""
 "The extension asks for your master password and keeps the vault open only "
 "until the automatic lock. If “Open automatically at login” is on, it opens "
@@ -2961,6 +2968,16 @@ msgstr "Kaust on tühi."
 
 msgid "The folder was not protected"
 msgstr "Kausta ei kaitstud"
+
+#, rust-format
+msgid ""
+"The hidden folder {path} was deleted or moved. If it is in the trash, "
+"restore it and choose Open. Otherwise remove the folder from the list: what "
+"is left in it becomes an ordinary folder."
+msgstr ""
+"Peidetud kaust {path} on kustutatud või teisaldatud. Kui see on prügikastis, "
+"taasta see ja vali „Ava“. Muul juhul eemalda kaust loendist: see, mis sinna "
+"jäi, muutub tavaliseks kaustaks."
 
 msgid ""
 "The image is read on this computer only. A screen capture is deleted right "

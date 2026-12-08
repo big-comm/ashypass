@@ -542,6 +542,31 @@ pub fn remove_protection(
     result
 }
 
+/// Turn `mount` back into an ordinary folder after its `cipher` was deleted
+/// or moved away: its placeholder goes and it is writable again.
+///
+/// # Errors
+/// `InvalidInput` while `cipher` is still there; `FolderInUse` when it
+/// cannot be locked; `Io`.
+pub fn release_lost(cipher: &Path, mount: &Path, placeholder: &Placeholder<'_>) -> Result<()> {
+    let _held = exclusive(mount);
+    if cipher.try_exists()? {
+        return Err(Error::InvalidInput(format!(
+            "the encrypted files are still there: {}",
+            cipher.display()
+        )));
+    }
+    if !mount.try_exists()? {
+        return Ok(());
+    }
+    lock_held(mount)?;
+    set_writable(mount, true)?;
+    match std::fs::remove_file(mount.join(placeholder.file_name)) {
+        Err(error) if error.kind() != std::io::ErrorKind::NotFound => Err(error.into()),
+        _ => Ok(()),
+    }
+}
+
 fn decrypt_back(
     cipher: &Path,
     mount: &Path,
@@ -1134,6 +1159,32 @@ mod tests {
         file_name: "LOCKED.txt",
         text: "locked",
     };
+
+    #[test]
+    fn lost_cipher_frees_the_folder() {
+        let dir = tempfile::tempdir().unwrap();
+        let mount = dir.path().join("Docs");
+        let cipher = dir.path().join(".Docs.ashypass");
+        std::fs::create_dir(&mount).unwrap();
+        std::fs::write(mount.join("LOCKED.txt"), "locked").unwrap();
+        std::fs::write(mount.join("kept.txt"), "kept").unwrap();
+        set_writable(&mount, false).unwrap();
+        std::fs::create_dir(&cipher).unwrap();
+
+        assert!(matches!(
+            release_lost(&cipher, &mount, &LOCKED),
+            Err(Error::InvalidInput(_))
+        ));
+        assert!(mount.join("LOCKED.txt").exists());
+
+        std::fs::remove_dir(&cipher).unwrap();
+        release_lost(&cipher, &mount, &LOCKED).unwrap();
+        assert!(!mount.join("LOCKED.txt").exists());
+        assert!(mount.join("kept.txt").exists());
+        let mode = std::fs::metadata(&mount).unwrap().permissions().mode();
+        assert_eq!(mode & 0o200, 0o200);
+        release_lost(&cipher, &dir.path().join("Gone"), &LOCKED).unwrap();
+    }
 
     /// A folder protected with `secret.txt` in it, locked.
     fn protected(dir: &Path) -> Prepared {

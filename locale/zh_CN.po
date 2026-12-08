@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ashypass\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-07 11:35-0300\n"
+"POT-Creation-Date: 2026-12-08 16:50-0300\n"
 "PO-Revision-Date: 2026-05-12 19:49\n"
 "Last-Translator: Translation Automator <auto@translator.ai>\n"
 "Language-Team: Chinese (simplified) <zh_CN@li.org>\n"
@@ -2300,6 +2300,9 @@ msgstr "移除文件夹"
 msgid "Remove from favorites"
 msgstr "从收藏中移除"
 
+msgid "Remove from list"
+msgstr "从列表中移除"
+
 msgid "Remove protection"
 msgstr "取消保护"
 
@@ -2809,6 +2812,10 @@ msgstr[0] "副本已校验，包含 {} 个条目。"
 msgid "The current master password is incorrect. Nothing was changed."
 msgstr "当前主密码不正确。未做任何更改。"
 
+#, rust-format
+msgid "The encrypted files of “{name}” are gone"
+msgstr "“{name}”的加密文件不见了"
+
 msgid ""
 "The extension asks for your master password and keeps the vault open only "
 "until the automatic lock. If “Open automatically at login” is on, it opens "
@@ -2852,6 +2859,15 @@ msgstr "文件夹为空。"
 
 msgid "The folder was not protected"
 msgstr "未能保护文件夹"
+
+#, rust-format
+msgid ""
+"The hidden folder {path} was deleted or moved. If it is in the trash, "
+"restore it and choose Open. Otherwise remove the folder from the list: what "
+"is left in it becomes an ordinary folder."
+msgstr ""
+"隐藏文件夹 {path} 已被删除或移走。如果它在回收站中，请还原它并选择“打开”。否"
+"则请将该文件夹从列表中移除：其中剩下的内容会变回普通文件夹。"
 
 msgid ""
 "The image is read on this computer only. A screen capture is deleted right "

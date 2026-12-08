@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ashypass\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-07 11:35-0300\n"
+"POT-Creation-Date: 2026-12-08 16:50-0300\n"
 "PO-Revision-Date: 2026-05-12 19:20\n"
 "Last-Translator: Translation Automator <auto@translator.ai>\n"
 "Language-Team: Czech <cs@li.org>\n"
@@ -2406,6 +2406,9 @@ msgstr "Odebrat složku"
 msgid "Remove from favorites"
 msgstr "Odebrat z oblíbených"
 
+msgid "Remove from list"
+msgstr "Odebrat ze seznamu"
+
 msgid "Remove protection"
 msgstr "Zrušit ochranu"
 
@@ -2925,6 +2928,10 @@ msgstr[2] "Kopie byla ověřena a obsahuje {} položek."
 msgid "The current master password is incorrect. Nothing was changed."
 msgstr "Aktuální hlavní heslo je nesprávné. Nic nebylo změněno."
 
+#, rust-format
+msgid "The encrypted files of “{name}” are gone"
+msgstr "Šifrované soubory složky „{name}“ zmizely"
+
 msgid ""
 "The extension asks for your master password and keeps the vault open only "
 "until the automatic lock. If “Open automatically at login” is on, it opens "
@@ -2987,6 +2994,16 @@ msgstr "Složka je prázdná."
 
 msgid "The folder was not protected"
 msgstr "Složka nebyla ochráněna"
+
+#, rust-format
+msgid ""
+"The hidden folder {path} was deleted or moved. If it is in the trash, "
+"restore it and choose Open. Otherwise remove the folder from the list: what "
+"is left in it becomes an ordinary folder."
+msgstr ""
+"Skrytá složka {path} byla smazána nebo přesunuta. Pokud je v koši, obnovte "
+"ji a zvolte Otevřít. Jinak složku odeberte ze seznamu: to, co v ní zůstalo, "
+"bude obyčejná složka."
 
 msgid ""
 "The image is read on this computer only. A screen capture is deleted right "

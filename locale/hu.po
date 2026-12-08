@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ashypass\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-07 11:35-0300\n"
+"POT-Creation-Date: 2026-12-08 16:50-0300\n"
 "PO-Revision-Date: 2026-05-12 19:32\n"
 "Last-Translator: Translation Automator <auto@translator.ai>\n"
 "Language-Team: Hungarian <hu@li.org>\n"
@@ -2435,6 +2435,9 @@ msgstr "Mappa eltávolítása"
 msgid "Remove from favorites"
 msgstr "Eltávolítás a kedvencek közül"
 
+msgid "Remove from list"
+msgstr "Eltávolítás a listából"
+
 msgid "Remove protection"
 msgstr "Védelem eltávolítása"
 
@@ -2964,6 +2967,10 @@ msgstr[1] "A másolat ellenőrizve, {} bejegyzést tartalmaz."
 msgid "The current master password is incorrect. Nothing was changed."
 msgstr "A jelenlegi fő jelszó hibás. Semmi sem változott."
 
+#, rust-format
+msgid "The encrypted files of “{name}” are gone"
+msgstr "A(z) „{name}” mappa titkosított fájljai eltűntek"
+
 msgid ""
 "The extension asks for your master password and keeps the vault open only "
 "until the automatic lock. If “Open automatically at login” is on, it opens "
@@ -3020,6 +3027,16 @@ msgstr "A mappa üres."
 
 msgid "The folder was not protected"
 msgstr "A mappa védelme nem sikerült"
+
+#, rust-format
+msgid ""
+"The hidden folder {path} was deleted or moved. If it is in the trash, "
+"restore it and choose Open. Otherwise remove the folder from the list: what "
+"is left in it becomes an ordinary folder."
+msgstr ""
+"A(z) {path} rejtett mappát törölték vagy áthelyezték. Ha a Kukában van, "
+"állítsa vissza, és válassza a „Megnyitás” lehetőséget. Ellenkező esetben "
+"távolítsa el a mappát a listából: ami benne maradt, közönséges mappa lesz."
 
 msgid ""
 "The image is read on this computer only. A screen capture is deleted right "

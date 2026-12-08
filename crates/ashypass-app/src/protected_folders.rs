@@ -280,15 +280,38 @@ impl ProtectedFolders {
                 })
             },
             move |ok| {
-                if !ok {
-                    return;
+                if ok {
+                    this.forget(id);
                 }
-                if let Err(error) = this.state.vault.borrow().remove_protected_folder(id) {
-                    log::warn!("could not forget protected folder {id}: {error}");
-                }
-                this.set_state(id, None);
             },
         );
+    }
+
+    /// Forget a folder whose encrypted files are gone, leaving what is in it
+    /// as an ordinary folder.
+    pub fn forget_lost(self: &Rc<Self>, record: &ProtectedFolderRecord) {
+        let (id, cipher, mount) = (record.id, record.cipher.clone(), record.mount.clone());
+        let this = self.clone();
+        self.run_then(
+            id,
+            move |_| {
+                with_placeholder(|placeholder| {
+                    protected_folder::release_lost(&cipher, &mount, placeholder)
+                })
+            },
+            move |ok| {
+                if ok {
+                    this.forget(id);
+                }
+            },
+        );
+    }
+
+    fn forget(&self, id: i64) {
+        if let Err(error) = self.state.vault.borrow().remove_protected_folder(id) {
+            log::warn!("could not forget protected folder {id}: {error}");
+        }
+        self.set_state(id, None);
     }
 
     fn run<F>(self: &Rc<Self>, id: i64, work: F)
