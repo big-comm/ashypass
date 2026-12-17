@@ -68,3 +68,6 @@ rusqlite = { workspace = true, features = ["bundled"] }
 proptest = "1"
 tempfile = "3"
 hex = "0.4"
+
+[lints]
+workspace = true
