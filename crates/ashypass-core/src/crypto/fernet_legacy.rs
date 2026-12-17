@@ -28,10 +28,7 @@ const FERNET_VERSION: u8 = 0x80;
 
 /// Derive the 32-byte Fernet key exactly as the Python implementation did.
 /// Returns `(signing_key, encryption_key)`, 16 bytes each.
-///
-/// # Errors
-/// Never returns `Err`.
-pub fn derive_fernet_keys(password: &str, salt_text: &str) -> Result<([u8; 16], [u8; 16])> {
+pub fn derive_fernet_keys(password: &str, salt_text: &str) -> ([u8; 16], [u8; 16]) {
     let mut raw = [0u8; 32];
     pbkdf2_hmac::<Sha256>(password.as_bytes(), salt_text.as_bytes(), 100_000, &mut raw);
     // The Python code re-encoded raw to urlsafe-b64 then handed it to Fernet;
@@ -41,7 +38,7 @@ pub fn derive_fernet_keys(password: &str, salt_text: &str) -> Result<([u8; 16], 
     signing.copy_from_slice(&raw[..16]);
     encryption.copy_from_slice(&raw[16..]);
     raw.zeroize();
-    Ok((signing, encryption))
+    (signing, encryption)
 }
 
 /// Decrypt a single Fernet token (urlsafe-b64 string OR raw bytes of that string).

@@ -299,7 +299,7 @@ pub fn migrate_v1_to_v2(conn: &mut Connection, master_password: &str) -> Result<
     }
 
     // Legacy keys
-    let fernet = fernet_legacy::derive_fernet_keys(master_password, &old_salt_text)?;
+    let fernet = fernet_legacy::derive_fernet_keys(master_password, &old_salt_text);
 
     // New AES-GCM key derivation: fresh random salt, Argon2id.
     let mut new_salt = [0u8; 32];
@@ -341,7 +341,7 @@ pub(crate) mod tests {
 
     /// Produce a Fernet token exactly like Python's `cryptography` package.
     pub(crate) fn fernet_encrypt(password: &str, salt: &str, plaintext: &[u8]) -> Vec<u8> {
-        let (signing, encryption) = fernet_legacy::derive_fernet_keys(password, salt).unwrap();
+        let (signing, encryption) = fernet_legacy::derive_fernet_keys(password, salt);
         let mut iv = [0u8; 16];
         rand::thread_rng().fill_bytes(&mut iv);
         let ct = cbc::Encryptor::<aes::Aes128>::new(&encryption.into(), &iv.into())
@@ -524,7 +524,7 @@ pub(crate) mod tests {
             )
             .unwrap();
         assert_eq!(count, 2);
-        let (signing, encryption) = fernet_legacy::derive_fernet_keys(MASTER, SALT).unwrap();
+        let (signing, encryption) = fernet_legacy::derive_fernet_keys(MASTER, SALT);
         assert_eq!(
             fernet_legacy::decrypt_token(&signing, &encryption, &first).unwrap(),
             b"mail-secret"
