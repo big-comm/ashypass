@@ -43,8 +43,6 @@ pub fn present(state: &SharedState, toast: &adw::ToastOverlay, parent: &impl IsA
     let render_fn: Rc<dyn Fn()> = Rc::new({
         let state = state.clone();
         let toast = toast.clone();
-        let group = group.clone();
-        let rows = rows.clone();
         let render = render.clone();
         move || {
             for row in rows.borrow_mut().drain(..) {
@@ -138,7 +136,6 @@ pub fn present(state: &SharedState, toast: &adw::ToastOverlay, parent: &impl IsA
                     let state = state.clone();
                     let toast = toast.clone();
                     let render = render.clone();
-                    let name = name.clone();
                     remove.connect_clicked(move |button| {
                         let body = if count == 0 {
                             tr!("The folder is empty.").to_string()

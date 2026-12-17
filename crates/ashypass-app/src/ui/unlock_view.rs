@@ -776,7 +776,7 @@ impl Inner {
             self.pin_unusable();
             return;
         };
-        let worker_pin = pin.clone();
+        let worker_pin = pin;
         let worker_prefs = stored.prefs.clone();
         let weak = Rc::downgrade(self);
         crate::ui::settings_dialog::run_background_task(

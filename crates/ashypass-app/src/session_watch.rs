@@ -20,7 +20,6 @@ const SCREENSAVERS: &[(&str, &str)] = &[
 
 pub fn install(state: SharedState, lock: Rc<dyn Fn()>) {
     let trigger: Rc<dyn Fn()> = {
-        let state = state.clone();
         Rc::new(move || {
             if state.settings().lock_on_screen_lock && state.vault.borrow().is_unlocked() {
                 lock();

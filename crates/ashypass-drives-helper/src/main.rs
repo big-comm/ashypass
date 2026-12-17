@@ -942,9 +942,9 @@ mod base64_decode_minimal {
                 continue;
             }
             let v: u32 = match b {
-                b'A'..=b'Z' => (b - b'A') as u32,
-                b'a'..=b'z' => (b - b'a' + 26) as u32,
-                b'0'..=b'9' => (b - b'0' + 52) as u32,
+                b'A'..=b'Z' => u32::from(b - b'A'),
+                b'a'..=b'z' => u32::from(b - b'a' + 26),
+                b'0'..=b'9' => u32::from(b - b'0' + 52),
                 b'+' => 62,
                 b'/' => 63,
                 _ => return Err("invalid base64 byte"),

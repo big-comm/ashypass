@@ -52,7 +52,7 @@ pub fn generate_totp(
     if key.is_empty() {
         return Err(Error::InvalidInput("TOTP secret is empty".into()));
     }
-    let counter = timestamp / period as u64;
+    let counter = timestamp / u64::from(period);
     let counter_bytes = counter.to_be_bytes();
 
     let mac_bytes = match algo {
@@ -77,11 +77,11 @@ pub fn generate_totp(
     };
 
     let offset = (mac_bytes[mac_bytes.len() - 1] & 0x0F) as usize;
-    let code = (((mac_bytes[offset] as u32 & 0x7F) << 24)
-        | ((mac_bytes[offset + 1] as u32) << 16)
-        | ((mac_bytes[offset + 2] as u32) << 8)
-        | (mac_bytes[offset + 3] as u32))
-        % 10u32.pow(digits as u32);
+    let code = (((u32::from(mac_bytes[offset]) & 0x7F) << 24)
+        | (u32::from(mac_bytes[offset + 1]) << 16)
+        | (u32::from(mac_bytes[offset + 2]) << 8)
+        | u32::from(mac_bytes[offset + 3]))
+        % 10u32.pow(u32::from(digits));
 
     Ok(format!("{:0width$}", code, width = digits as usize))
 }
@@ -90,7 +90,7 @@ pub fn remaining_seconds(period: u32, now: u64) -> u32 {
     if period == 0 {
         return 0;
     }
-    period - (now % period as u64) as u32
+    period - (now % u64::from(period)) as u32
 }
 
 pub fn validate_parameters(digits: u8, period: u32) -> Result<()> {

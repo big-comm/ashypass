@@ -773,7 +773,7 @@ mod tests {
         current.wwn = None;
         assert!(confirmed.verify(&current).is_ok());
         // A link that does not carry the WWN does not count.
-        let mut other = confirmed.clone();
+        let mut other = confirmed;
         other.by_id = Some("usb-Generic_Flash_Disk-0:0".into());
         let mut other_current = other.clone();
         other_current.wwn = None;
@@ -903,7 +903,7 @@ mod tests {
         // Not open anywhere.
         assert!(check_lock_target(&drives, "ashypass_nothing").is_err());
 
-        let mut unmounted = drives.clone();
+        let mut unmounted = drives;
         let sdd = unmounted.iter_mut().find(|d| d.name == "sdd").unwrap();
         sdd.whole_disk.as_mut().unwrap().inner_mountpoint = None;
         let volume = check_lock_target(&unmounted, "ashypass_vault").unwrap();

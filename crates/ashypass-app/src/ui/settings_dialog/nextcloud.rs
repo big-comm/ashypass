@@ -45,7 +45,7 @@ pub(super) fn build_nextcloud_passwords_group(
     {
         let state = state.clone();
         let toast = toast.clone();
-        let status = status_row.clone();
+        let status = status_row;
         let action_rows = nextcloud_action_rows.clone();
         configure_row.connect_activated(move |row| {
             // From the argument: a captured copy would make the row hold itself.
@@ -99,7 +99,6 @@ pub(super) fn build_nextcloud_passwords_group(
             let parent = row.root().and_then(|r| r.downcast::<gtk::Window>().ok());
             show_nextcloud_dialog(parent.as_ref(), state.clone(), toast.clone(), {
                 let status = status.clone();
-                let configure = configure.clone();
                 let action_rows = action_rows.clone();
                 move || {
                     status.set_subtitle(tr!("Configured"));
@@ -125,7 +124,6 @@ pub(super) fn build_nextcloud_passwords_group(
     nextcloud_action_rows.borrow_mut().push(sync_row.clone());
     {
         let state = state.clone();
-        let toast = toast.clone();
         sync_row.connect_activated(move |row| {
             let parent = row.root().and_then(|r| r.downcast::<gtk::Window>().ok());
             run_nextcloud_sync(
@@ -287,13 +285,6 @@ pub(super) fn show_nextcloud_dialog<F>(
 
     let on_saved = Rc::new(on_saved);
     {
-        let state = state.clone();
-        let toast = toast.clone();
-        let url_row = url_row.clone();
-        let user_row = user_row.clone();
-        let pass_row = pass_row.clone();
-        let on_saved = on_saved.clone();
-        let parent_window = parent_window.clone();
         dialog.connect_response(None, move |_dlg, resp| {
             if resp != "save" {
                 return;

@@ -27,7 +27,6 @@ pub(super) fn populate_audit(
         .active(settings.borrow().audit_check_hibp)
         .build();
     {
-        let settings = settings.clone();
         let state_s = state.clone();
         hibp_row.connect_active_notify(move |row| {
             let value = row.is_active();
@@ -69,21 +68,15 @@ pub(super) fn populate_audit(
     page.add(&findings_group);
 
     let finding_rows: Rc<RefCell<Vec<adw::ActionRow>>> = Rc::new(RefCell::new(Vec::new()));
-    let findings_group_cl = findings_group.clone();
-    let summary_row_cl = summary_row.clone();
-    let hibp_row_cl = hibp_row.clone();
-    let finding_rows_cl = finding_rows.clone();
-    let run_spinner_cl = run_spinner.clone();
-    let run_arrow_cl = run_arrow.clone();
     run_row.connect_activated(move |trigger| {
         let state = state.clone();
         let toast = toast.clone();
-        let findings_group = findings_group_cl.clone();
-        let summary_row = summary_row_cl.clone();
-        let hibp_row = hibp_row_cl.clone();
-        let finding_rows = finding_rows_cl.clone();
-        let run_spinner = run_spinner_cl.clone();
-        let run_arrow = run_arrow_cl.clone();
+        let findings_group = findings_group.clone();
+        let summary_row = summary_row.clone();
+        let hibp_row = hibp_row.clone();
+        let finding_rows = finding_rows.clone();
+        let run_spinner = run_spinner.clone();
+        let run_arrow = run_arrow.clone();
         let trigger = trigger.clone();
         trigger.set_sensitive(false);
         trigger.set_title(tr!("Running audit..."));
@@ -130,12 +123,11 @@ pub(super) fn populate_audit(
             let _ = sender.send(outcome);
         });
 
-        let state_done = state.clone();
         glib::timeout_add_local(
             std::time::Duration::from_millis(150),
             move || match receiver.try_recv() {
                 // Locked meanwhile: never show entry names over a locked vault.
-                Ok(_) if !state_done.vault.borrow().is_unlocked() => glib::ControlFlow::Break,
+                Ok(_) if !state.vault.borrow().is_unlocked() => glib::ControlFlow::Break,
                 Ok(Ok(report)) => {
                     render_audit_report(
                         &report,
@@ -281,7 +273,6 @@ fn present_duplicates(
             let toast = toast.clone();
             // Weak: the button sits in the section's header.
             let section = section.downgrade();
-            let choices = choices.clone();
             merge.connect_clicked(move |button| {
                 let ids: Vec<i64> = choices.borrow().iter().map(|(id, _)| *id).collect();
                 let Some(keep) = choices

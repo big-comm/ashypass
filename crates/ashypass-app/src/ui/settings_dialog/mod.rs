@@ -106,7 +106,7 @@ pub fn present(
         .title(tr!("Browser"))
         .icon_name("web-browser-symbolic")
         .build();
-    populate_browser(&browser, state.clone(), toast.clone());
+    populate_browser(&browser, state.clone(), toast);
 
     let appearance = adw::PreferencesPage::builder()
         .title(tr!("Appearance"))

@@ -21,26 +21,6 @@ pub(super) fn populate_two_factor(page: &adw::PreferencesPage, toast: Toaster) {
         ))
         .build();
 
-    let keys_box_holder = Rc::new(RefCell::new(keys_group.clone()));
-    let refresh_keys: Rc<dyn Fn()> = {
-        let config = config.clone();
-        let holder = keys_box_holder.clone();
-        let toast = toast.clone();
-        Rc::new(move || {
-            let group = holder.borrow().clone();
-            // Rebuild rows: detach old children, then add fresh ones.
-            // adw::PreferencesGroup doesn't expose enumerate; we rebuild by
-            // replacing the description text and adding new rows. Since GTK
-            // allows duplicate rows, we instead recreate via "remove all" —
-            // adw 1.4 doesn't have remove_all, so we attach a Box ourselves
-            // below the description as a container we control.
-            let _ = group; // placeholder; the dynamic listing happens in `list_box` below.
-            let _ = toast;
-            let _ = config;
-        })
-    };
-    let _ = refresh_keys;
-
     // Dynamic listing: a single ListBox we manage ourselves.
     let list_box = gtk::ListBox::new();
     list_box.add_css_class("boxed-list");
@@ -191,9 +171,6 @@ pub(super) fn populate_two_factor(page: &adw::PreferencesPage, toast: Toaster) {
         .build();
     gen_btn.add_css_class("pill");
     {
-        let config = config.clone();
-        let toast = toast.clone();
-        let phrase_row = phrase_row.clone();
         gen_btn.connect_clicked(move |btn| {
             let phrase = match generate_backup_phrase() {
                 Ok(p) => p,

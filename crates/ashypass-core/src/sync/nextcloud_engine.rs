@@ -815,7 +815,7 @@ impl<'a> FolderResolver<'a> {
                             updated.revision
                         },
                         edited: updated.edited.max(folder.edited),
-                        ..folder.clone()
+                        ..folder
                     };
                     self.vault
                         .nc_folder_mapping_upsert(&NextcloudFolderMapping {
@@ -1383,7 +1383,7 @@ mod tests {
         other.id = "a".into();
         other.password = "different".into();
         let mut remotes: HashMap<String, NcPassword> = HashMap::new();
-        remotes.insert(same.id.clone(), same.clone());
+        remotes.insert(same.id.clone(), same);
         remotes.insert(other.id.clone(), other);
         let none = HashSet::new();
         assert_eq!(find_adoptable(&local, &remotes, &none), Some("b".into()));

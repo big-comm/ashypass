@@ -145,8 +145,6 @@ pub(super) fn build_folder_sync_group(state: SharedState, toast: Toaster) -> adw
         });
     }
     {
-        let state = state.clone();
-        let toast = toast.clone();
         connect_row.connect_activated(move |row| {
             if state.folder_account.borrow().is_some() {
                 confirm_disconnect(row, state.clone(), toast.clone());

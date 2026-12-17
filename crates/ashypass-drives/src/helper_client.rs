@@ -326,7 +326,8 @@ fn b64_encode(bytes: &[u8]) -> String {
     let mut out = String::with_capacity(bytes.len().div_ceil(3) * 4);
     let mut i = 0;
     while i + 3 <= bytes.len() {
-        let b = ((bytes[i] as u32) << 16) | ((bytes[i + 1] as u32) << 8) | (bytes[i + 2] as u32);
+        let b =
+            (u32::from(bytes[i]) << 16) | (u32::from(bytes[i + 1]) << 8) | u32::from(bytes[i + 2]);
         out.push(T[((b >> 18) & 0x3f) as usize] as char);
         out.push(T[((b >> 12) & 0x3f) as usize] as char);
         out.push(T[((b >> 6) & 0x3f) as usize] as char);
@@ -335,14 +336,14 @@ fn b64_encode(bytes: &[u8]) -> String {
     }
     match bytes.len() - i {
         2 => {
-            let b = ((bytes[i] as u32) << 16) | ((bytes[i + 1] as u32) << 8);
+            let b = (u32::from(bytes[i]) << 16) | (u32::from(bytes[i + 1]) << 8);
             out.push(T[((b >> 18) & 0x3f) as usize] as char);
             out.push(T[((b >> 12) & 0x3f) as usize] as char);
             out.push(T[((b >> 6) & 0x3f) as usize] as char);
             out.push('=');
         }
         1 => {
-            let b = (bytes[i] as u32) << 16;
+            let b = u32::from(bytes[i]) << 16;
             out.push(T[((b >> 18) & 0x3f) as usize] as char);
             out.push(T[((b >> 12) & 0x3f) as usize] as char);
             out.push_str("==");

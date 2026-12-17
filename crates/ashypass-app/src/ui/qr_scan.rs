@@ -276,7 +276,6 @@ fn capture_screen(anchor: &gtk::Button, done: Done) {
     {
         let subscription_cl = subscription.clone();
         let done = done.clone();
-        let handled = handled.clone();
         let window_back = window_hidden.clone();
         let signal_subscription = connection.subscribe_to_signal(
             Some("org.freedesktop.portal.Desktop"),
@@ -293,8 +292,7 @@ fn capture_screen(anchor: &gtk::Button, done: Done) {
                 if let Some(window) = window_back.as_ref() {
                     window.present();
                 }
-                let finished = subscription_cl.borrow_mut().take();
-                drop(finished);
+                subscription_cl.take();
                 let Some((response, results)) = signal.parameters.get::<(u32, glib::VariantDict)>()
                 else {
                     done(ScanResult::NotFound);
@@ -342,7 +340,6 @@ fn capture_screen(anchor: &gtk::Button, done: Done) {
     if let Some(window) = window_hidden.as_ref() {
         window.minimize();
     }
-    let subscription_err = subscription.clone();
     connection.call(
         Some("org.freedesktop.portal.Desktop"),
         "/org/freedesktop/portal/desktop",
@@ -361,8 +358,7 @@ fn capture_screen(anchor: &gtk::Button, done: Done) {
                 if let Some(window) = window_hidden.as_ref() {
                     window.present();
                 }
-                let refused = subscription_err.borrow_mut().take();
-                drop(refused);
+                subscription.take();
                 fail(e.to_string());
             }
         },

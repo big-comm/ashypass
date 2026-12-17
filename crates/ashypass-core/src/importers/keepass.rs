@@ -644,7 +644,7 @@ mod tests {
         let bytes = fixture();
         let limit = bytes.len() as u64 - 1;
         assert!(matches!(
-            parse_reader_limited(&mut std::io::Cursor::new(bytes.clone()), PASSWORD, limit),
+            parse_reader_limited(&mut std::io::Cursor::new(bytes), PASSWORD, limit),
             Err(Error::InvalidInput(_))
         ));
 

@@ -57,7 +57,7 @@ pub(super) fn populate_cloud(page: &adw::PreferencesPage, state: SharedState, to
                 parent.as_ref(),
                 creds.clone(),
                 status.clone(),
-                configure.clone(),
+                configure,
                 signin_row.borrow().clone(),
                 toast.clone(),
             );
@@ -80,8 +80,7 @@ pub(super) fn populate_cloud(page: &adw::PreferencesPage, state: SharedState, to
     {
         let state = state.clone();
         let toast = toast.clone();
-        let creds = creds.clone();
-        let status = status_row.clone();
+        let status = status_row;
         let action_rows = drive_action_rows.clone();
         signin_row.connect_activated(move |row| {
             let signin = row.clone();
@@ -115,7 +114,6 @@ pub(super) fn populate_cloud(page: &adw::PreferencesPage, state: SharedState, to
             let state_done = state.clone();
             let toast_done = toast.clone();
             let status_done = status.clone();
-            let signin_done = signin.clone();
             let action_rows_done = action_rows.clone();
             run_background(
                 move || {
@@ -124,11 +122,11 @@ pub(super) fn populate_cloud(page: &adw::PreferencesPage, state: SharedState, to
                 },
                 move |(service, result)| {
                     *state_done.backup.borrow_mut() = service;
-                    signin_done.set_sensitive(true);
+                    signin.set_sensitive(true);
                     match result {
                         Ok(()) => {
                             status_done.set_subtitle(tr!("Signed in"));
-                            signin_done.set_title(tr!("Sign out"));
+                            signin.set_title(tr!("Sign out"));
                             for row in action_rows_done.borrow().iter() {
                                 row.set_sensitive(true);
                             }
@@ -280,7 +278,7 @@ pub(super) fn populate_cloud(page: &adw::PreferencesPage, state: SharedState, to
 
     page.add(&group);
 
-    page.add(&build_webdav_group(state.clone(), toast.clone()));
+    page.add(&build_webdav_group(state, toast));
 }
 
 /// Settings → Synchronization: services that keep entries in step, as
@@ -448,7 +446,7 @@ pub(super) fn build_webdav_group(state: SharedState, toast: Toaster) -> adw::Pre
     {
         let state = state.clone();
         let toast = toast.clone();
-        let status = status_row.clone();
+        let status = status_row;
         let action_rows = webdav_action_rows.clone();
         configure_row.connect_activated(move |row| {
             let configure = row.clone();
@@ -475,7 +473,6 @@ pub(super) fn build_webdav_group(state: SharedState, toast: Toaster) -> adw::Pre
             let parent = row.root().and_then(|r| r.downcast::<gtk::Window>().ok());
             show_webdav_dialog(parent.as_ref(), state.clone(), toast.clone(), {
                 let status = status.clone();
-                let configure = configure.clone();
                 let action_rows = action_rows.clone();
                 move || {
                     status.set_subtitle(tr!("Configured"));
@@ -585,8 +582,6 @@ pub(super) fn build_webdav_group(state: SharedState, toast: Toaster) -> adw::Pre
     restore_row.set_sensitive(logged_in);
     webdav_action_rows.borrow_mut().push(restore_row.clone());
     {
-        let state = state.clone();
-        let toast = toast.clone();
         restore_row.connect_activated(move |row| {
             row.set_sensitive(false);
             let row_done = row.clone();
@@ -676,13 +671,6 @@ pub(super) fn show_webdav_dialog<F>(
 
     let on_saved = Rc::new(on_saved);
     {
-        let url_row = url_row.clone();
-        let user_row = user_row.clone();
-        let pass_row = pass_row.clone();
-        let folder_row = folder_row.clone();
-        let state = state.clone();
-        let toast = toast.clone();
-        let on_saved = on_saved.clone();
         dialog.connect_response(None, move |_dlg, resp| {
             if resp != "save" {
                 return;
@@ -759,8 +747,6 @@ pub(super) fn run_webdav_sync(
         };
         let service = state.webdav.borrow().clone();
         let parent = parent.cloned();
-        let state_done = state.clone();
-        let toast_done = toast.clone();
         run_background(
             move || {
                 let vault = ashypass_core::db::Vault::open_with_session_key(parts.0, parts.1)?;
@@ -769,27 +755,24 @@ pub(super) fn run_webdav_sync(
             move |result| match result {
                 Ok(plan) => match plan.action {
                     sync_mod::SyncAction::NoChanges => {
-                        show_toast(&toast_done, tr!("Vault already in sync"));
+                        show_toast(&toast, tr!("Vault already in sync"));
                     }
                     sync_mod::SyncAction::Conflict {
                         unseen_remote_generation,
                     } => show_sync_conflict_dialog(
                         parent.as_ref(),
-                        state_done.clone(),
-                        toast_done.clone(),
+                        state.clone(),
+                        toast.clone(),
                         plan.local_generation,
                         unseen_remote_generation,
                     ),
-                    sync_mod::SyncAction::Ready => prompt_webdav_push(
-                        parent.as_ref(),
-                        state_done.clone(),
-                        toast_done.clone(),
-                        false,
-                    ),
+                    sync_mod::SyncAction::Ready => {
+                        prompt_webdav_push(parent.as_ref(), state.clone(), toast.clone(), false)
+                    }
                 },
                 Err(error) => {
                     show_toast(
-                        &toast_done,
+                        &toast,
                         &format!(
                             "{}: {}",
                             tr!("Sync failed"),
@@ -828,8 +811,6 @@ pub(super) fn prompt_webdav_push(
         tr!("Required to encrypt the snapshot before upload"),
         false,
         {
-            let state = state.clone();
-            let toast = toast.clone();
             move |pw| {
                 let state = state.clone();
                 let toast = toast.clone();
@@ -863,8 +844,6 @@ pub(super) fn do_webdav_push(state: SharedState, toast: Toaster, master: String,
         }
     };
     let service = state.webdav.borrow().clone();
-    let state_done = state.clone();
-    let toast_done = toast.clone();
     run_background(
         move || {
             let vault = ashypass_core::db::Vault::open_with_session_key(parts.0, parts.1);
@@ -873,28 +852,23 @@ pub(super) fn do_webdav_push(state: SharedState, toast: Toaster, master: String,
         move |outcome| {
             match outcome {
                 Ok(sync_mod::PushOutcome::Uploaded { filename, .. }) => {
-                    show_toast(
-                        &toast_done,
-                        &format!("{}: {filename}", tr!("Snapshot uploaded")),
-                    );
-                    state_done
-                        .events
-                        .emit(crate::events::AppEvent::SyncCompleted);
+                    show_toast(&toast, &format!("{}: {filename}", tr!("Snapshot uploaded")));
+                    state.events.emit(crate::events::AppEvent::SyncCompleted);
                 }
                 Ok(sync_mod::PushOutcome::Skipped(_)) => {
-                    show_toast(&toast_done, tr!("Vault already in sync"));
+                    show_toast(&toast, tr!("Vault already in sync"));
                 }
                 Ok(sync_mod::PushOutcome::Conflict(plan)) => {
                     // Should be unreachable with force=true, but stay defensive.
                     show_toast(
-                        &toast_done,
+                        &toast,
                         &tr!("Sync conflict: the server has a newer copy (generation {})")
                             .replace("{}", &plan.remote_max_generation.to_string()),
                     );
                 }
                 Err(e) => {
                     let msg = crate::ui::errors::describe(&e);
-                    show_toast(&toast_done, &format!("{}: {msg}", tr!("Sync failed")));
+                    show_toast(&toast, &format!("{}: {msg}", tr!("Sync failed")));
                 }
             }
         },
@@ -922,8 +896,6 @@ pub(super) fn show_sync_conflict_dialog(
     dialog.set_response_appearance("force", adw::ResponseAppearance::Destructive);
     dialog.set_default_response(Some("cancel"));
 
-    let state = state.clone();
-    let toast = toast.clone();
     dialog.connect_response(None, move |dlg, resp| {
         if resp != "force" {
             return;

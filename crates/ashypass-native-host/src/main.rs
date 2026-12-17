@@ -1181,7 +1181,7 @@ fn handle_update(vault: &Vault, login: EditedLogin) -> serde_json::Value {
     // Notes keep their own spacing; only an all-blank text means none.
     if let Some(notes) = login.notes {
         let notes = Some(notes).filter(|n| !n.trim().is_empty());
-        if notes != current.notes.clone().filter(|n| !n.is_empty()) {
+        if notes != current.notes.filter(|n| !n.is_empty()) {
             change.notes = Some(notes);
         }
     }
@@ -1604,7 +1604,11 @@ mod tests {
         assert!(probe.should_probe(start));
         probe.failed_at = Some(start);
         assert!(!probe.should_probe(start));
-        assert!(!probe.should_probe(start + SCREEN_LOCK_RETRY - Duration::from_secs(1)));
+        assert!(!probe.should_probe(
+            (start + SCREEN_LOCK_RETRY)
+                .checked_sub(Duration::from_secs(1))
+                .unwrap()
+        ));
         assert!(probe.should_probe(start + SCREEN_LOCK_RETRY));
         assert!(probe.should_probe(start + SCREEN_LOCK_RETRY * 3));
     }

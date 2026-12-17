@@ -282,7 +282,7 @@ fn decrypt_document(raw: &[u8], export_password: &str) -> Result<ExportDocument>
     );
     let document: ExportDocument = serde_json::from_slice(&plaintext)?;
     if !(1..=2).contains(&document.version) {
-        return Err(Error::UnsupportedCryptoVersion(document.version as i64));
+        return Err(Error::UnsupportedCryptoVersion(i64::from(document.version)));
     }
     Ok(document)
 }
@@ -577,7 +577,7 @@ mod tests {
         let mut tampered_body = good.clone();
         tampered_body[header_len] ^= 0x01;
         assert!(decrypt_document(&tampered_body, "password").is_err());
-        let mut tampered_salt = good.clone();
+        let mut tampered_salt = good;
         tampered_salt[MAGIC.len()] ^= 0x01;
         assert!(decrypt_document(&tampered_salt, "password").is_err());
 

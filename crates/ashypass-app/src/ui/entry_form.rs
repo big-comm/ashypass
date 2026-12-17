@@ -275,7 +275,7 @@ pub fn present(
         }
     }
     let new_folder_label = tr!("New folder…").to_string();
-    folder_items.push(new_folder_label.clone());
+    folder_items.push(new_folder_label);
     let folder_model =
         gtk::StringList::new(&folder_items.iter().map(String::as_str).collect::<Vec<_>>());
     let folder_row = adw::ComboRow::builder()
@@ -427,8 +427,8 @@ pub fn present(
             "SHA512" => 2,
             _ => 0,
         });
-        digits_row.set_value(e.totp_digits as f64);
-        period_row.set_value(e.totp_period as f64);
+        digits_row.set_value(f64::from(e.totp_digits));
+        period_row.set_value(f64::from(e.totp_period));
     }
 
     // ---- Attachments (existing entries only) --------------------------
@@ -511,7 +511,6 @@ pub fn present(
         let state = state.clone();
         let toast = toast.clone();
         let dialog_cl = dialog.downgrade();
-        let save_banner = save_banner.clone();
         save_button.connect_clicked(move |_| {
             save_banner.set_revealed(false);
             if !state.vault.borrow().is_unlocked() {
@@ -789,7 +788,6 @@ fn build_attachments_group(
         let state = state.clone();
         let toast = toast.clone();
         let render = render.clone();
-        let rows = rows.clone();
         move || {
             for child in rows.borrow_mut().drain(..) {
                 group.remove(&child);

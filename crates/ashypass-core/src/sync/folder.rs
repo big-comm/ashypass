@@ -442,7 +442,7 @@ pub fn sync(
             vault.sync_conn().execute(
                 "INSERT OR REPLACE INTO folder_sync_versions (uid, updated_at, device, deleted)
                  VALUES (?, ?, ?, ?)",
-                params![r.uid, r.updated_at, dev, r.item.is_none() as i64],
+                params![r.uid, r.updated_at, dev, i64::from(r.item.is_none())],
             )?;
         }
         for (dev, seq) in &seen_updates {
@@ -510,7 +510,7 @@ pub fn sync(
                 vault.sync_conn().execute(
                     "INSERT OR REPLACE INTO folder_sync_versions (uid, updated_at, device, deleted)
                      VALUES (?, ?, ?, ?)",
-                    params![r.uid, r.updated_at, device, r.item.is_none() as i64],
+                    params![r.uid, r.updated_at, device, i64::from(r.item.is_none())],
                 )?;
                 if r.item.is_some() {
                     report.sent += 1;

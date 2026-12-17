@@ -1026,8 +1026,8 @@ impl Vault {
                 entry.url,
                 totp,
                 totp_algorithm,
-                totp_digits as i64,
-                totp_period as i64,
+                i64::from(totp_digits),
+                i64::from(totp_period),
                 entry.category,
                 ts,
                 ts,
@@ -1350,11 +1350,11 @@ impl Vault {
         }
         if let Some(d) = change.totp_digits {
             sets.push("totp_digits = ?");
-            vals.push((d as i64).into());
+            vals.push(i64::from(d).into());
         }
         if let Some(p) = change.totp_period {
             sets.push("totp_period = ?");
-            vals.push((p as i64).into());
+            vals.push(i64::from(p).into());
         }
         if let Some(t) = change.item_type {
             sets.push("item_type = ?");
@@ -3071,7 +3071,7 @@ mod tests {
         add_sample(&vault);
         let old = previous_release_prefs("123456", &vault.key.clone().unwrap());
         vault.full_lock();
-        let worker_prefs = old.clone();
+        let worker_prefs = old;
         let (key, upgraded) = std::thread::spawn(move || {
             assert!(matches!(
                 derive_quick_unlock_key("111111", &worker_prefs),

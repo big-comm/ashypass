@@ -93,7 +93,7 @@ fn main() -> glib::ExitCode {
             // 0 days means "never use the trash" — purge everything immediately
             // so the table doesn't accumulate stale rows.
             let s = ashypass_core::settings::Settings::load();
-            let retention_secs = (s.trash_retention_days as i64) * 24 * 3600;
+            let retention_secs = i64::from(s.trash_retention_days) * 24 * 3600;
             let _ = vault.purge_trash(retention_secs);
             let state = AppState::new(vault);
             *state_holder.borrow_mut() = Some(state.clone());
@@ -101,7 +101,7 @@ fn main() -> glib::ExitCode {
             init_css();
             ui::settings_dialog::apply_color_scheme(&state.settings().color_scheme);
             let win = ui::MainWindow::new(app, state.clone());
-            session_watch::install(state.clone(), win.lock_handle());
+            session_watch::install(state, win.lock_handle());
             win.present();
             #[cfg(debug_assertions)]
             run_dev_script(&win);
@@ -129,7 +129,6 @@ fn main() -> glib::ExitCode {
     // clipboard copy and drop the session keys (including the quick-unlock
     // cache) rather than relying on the allocator.
     {
-        let state_holder = state_holder.clone();
         app.connect_shutdown(move |_| {
             clipboard::clear_on_exit();
             if let Some(win) = window_holder.borrow().as_ref() {
@@ -533,7 +532,7 @@ fn dev_screenshot(window: &impl IsA<gtk::Widget>, path: &str) {
     let height = window.height();
     let paintable = gtk::WidgetPaintable::new(Some(window));
     let snapshot = gtk::Snapshot::new();
-    paintable.snapshot(&snapshot, width as f64, height as f64);
+    paintable.snapshot(&snapshot, f64::from(width), f64::from(height));
     let Some(node) = snapshot.to_node() else {
         eprintln!("dev screenshot: nothing to render");
         return;

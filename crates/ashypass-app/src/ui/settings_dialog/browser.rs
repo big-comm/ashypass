@@ -97,7 +97,7 @@ pub(super) fn populate_browser(page: &adw::PreferencesPage, state: SharedState, 
         // Weak: the Connect button and the switch, inside the page, call it.
         let group = connect_group.downgrade();
         let switch = switch.downgrade();
-        let rows = status_rows.clone();
+        let rows = status_rows;
         Rc::new(move || {
             let (Some(group), Some(switch)) = (group.upgrade(), switch.upgrade()) else {
                 return;
@@ -135,7 +135,6 @@ pub(super) fn populate_browser(page: &adw::PreferencesPage, state: SharedState, 
     };
     refresh_status();
     {
-        let state = state.clone();
         let refresh_status = refresh_status.clone();
         switch.connect_active_notify(move |row| {
             let active = row.is_active();
@@ -146,7 +145,6 @@ pub(super) fn populate_browser(page: &adw::PreferencesPage, state: SharedState, 
         });
     }
     {
-        let toast = toast.clone();
         let refresh_status = refresh_status.clone();
         let switch = switch.downgrade();
         connect.connect_clicked(move |button| {

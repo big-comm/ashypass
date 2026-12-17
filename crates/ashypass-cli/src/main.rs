@@ -357,7 +357,7 @@ fn run_drives(action: DrivesAction) -> Result<()> {
                 eprintln!("    To confirm, type the device path exactly (case-sensitive):");
                 eprint!("    > ");
                 use std::io::Write as _;
-                std::io::stderr().flush().ok();
+                std::io::stderr().flush()?;
                 let mut typed = String::new();
                 std::io::stdin().read_line(&mut typed)?;
                 if typed.trim() != expected {

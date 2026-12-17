@@ -312,11 +312,14 @@ fn export(vault: &Vault, path: impl AsRef<Path>, password: Option<&str>) -> Resu
         let Some(secret) = entry.totp_secret.filter(|s| !s.trim().is_empty()) else {
             continue;
         };
-        let account = entry.username.clone().unwrap_or_default();
+        let name = match entry.username {
+            Some(account) if !account.is_empty() => account,
+            _ => entry.title.clone(),
+        };
         entries.push(serde_json::json!({
             "type": "totp",
             "uuid": random_uuid(),
-            "name": if account.is_empty() { entry.title.clone() } else { account },
+            "name": name,
             "issuer": entry.title,
             "note": entry.notes.unwrap_or_default(),
             "favorite": entry.favorite,

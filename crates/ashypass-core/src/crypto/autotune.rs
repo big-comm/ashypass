@@ -75,10 +75,10 @@ pub fn autotune(target_millis: u64, max_m_cost_kib: u32) -> TunedParams {
         let Some(elapsed) = candidate.measure_ms() else {
             break;
         };
-        if elapsed >= target_millis as u128 {
+        if elapsed >= u128::from(target_millis) {
             // Choose whichever (current best vs candidate) is closer to target.
-            let prev_diff = (target_millis as i128 - best_ms as i128).abs();
-            let new_diff = (target_millis as i128 - elapsed as i128).abs();
+            let prev_diff = (i128::from(target_millis) - best_ms as i128).abs();
+            let new_diff = (i128::from(target_millis) - elapsed as i128).abs();
             if new_diff < prev_diff {
                 best = candidate;
             }
@@ -94,7 +94,7 @@ pub fn autotune(target_millis: u64, max_m_cost_kib: u32) -> TunedParams {
 
     // Hit the memory cap before reaching the target; bump t_cost to compensate.
     let mut t = t_cost;
-    while best_ms < target_millis as u128 && t < 12 {
+    while best_ms < u128::from(target_millis) && t < 12 {
         t += 1;
         let candidate = TunedParams {
             t_cost: t,

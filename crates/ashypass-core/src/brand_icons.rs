@@ -143,7 +143,7 @@ impl BrandIcon {
         } else {
             "777777"
         };
-        let channel = |i: usize| u8::from_str_radix(&hex[i..i + 2], 16).unwrap_or(0x77) as f64;
+        let channel = |i: usize| f64::from(u8::from_str_radix(&hex[i..i + 2], 16).unwrap_or(0x77));
         // Relative luminance (sRGB, roughly): light brand colours get a black mark.
         let luminance = (0.2126 * channel(0) + 0.7152 * channel(2) + 0.0722 * channel(4)) / 255.0;
         let mark = if luminance > 0.6 {

@@ -598,7 +598,6 @@ impl Inner {
         {
             let chosen = chosen.clone();
             let file_row = file_row.downgrade();
-            let update = update.clone();
             let state = self.state.clone();
             choose.connect_clicked(move |button| {
                 let filter = gtk::FileFilter::new();

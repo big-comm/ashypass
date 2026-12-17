@@ -829,7 +829,6 @@ impl NotesEditor {
         };
         {
             let chosen = chosen.clone();
-            let typed_to = typed_to.clone();
             let sync_buttons = sync_buttons.clone();
             buffer.connect_mark_set(move |buffer, location, mark| {
                 if mark.name().as_deref() != Some("insert") {
@@ -903,7 +902,6 @@ impl NotesEditor {
         let keys = gtk::EventControllerKey::new();
         keys.set_propagation_phase(gtk::PropagationPhase::Capture);
         {
-            let buttons = buttons.clone();
             keys.connect_key_pressed(move |_, key, _, modifiers| {
                 let only_ctrl = modifiers
                     & (gdk::ModifierType::CONTROL_MASK
