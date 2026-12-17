@@ -50,6 +50,48 @@ pub enum Error {
     )]
     MassDelete { count: usize, mapped: usize },
 
+    /// Protected folders need gocryptfs, gocryptfs-xray and fusermount3.
+    #[error("gocryptfs is not installed")]
+    GocryptfsMissing,
+
+    /// The key does not open this protected folder.
+    #[error("the key does not open this protected folder")]
+    WrongFolderKey,
+
+    /// A protected folder cannot lock while programs keep files open in it.
+    #[error("the folder is in use by: {}", programs.join(", "))]
+    FolderInUse { programs: Vec<String> },
+
+    /// A folder to protect holds sockets, pipes or device files, which
+    /// gocryptfs cannot store encrypted. `paths` lists every one of them.
+    #[error(
+        "special files cannot be encrypted: {}",
+        paths.iter().map(|p| p.display().to_string()).collect::<Vec<_>>().join(", ")
+    )]
+    SpecialFiles { paths: Vec<std::path::PathBuf> },
+
+    /// A folder to protect holds files or folders the person cannot read,
+    /// or folders of another user they cannot empty. `paths` lists every
+    /// one of them.
+    #[error(
+        "no permission to move: {}",
+        paths.iter().map(|p| p.display().to_string()).collect::<Vec<_>>().join(", ")
+    )]
+    NoAccess { paths: Vec<std::path::PathBuf> },
+
+    /// The folder is on a drive whose file system ignores permissions, so a
+    /// locked folder there would stay writable.
+    #[error("a {file_system} drive cannot keep a locked folder read-only")]
+    PermissionsIgnored { file_system: String },
+
+    /// An external program exited with an error.
+    #[error("{program} failed: {message}")]
+    ToolFailed {
+        program: String,
+        status: Option<i32>,
+        message: String,
+    },
+
     #[error("{0}")]
     Other(String),
 }

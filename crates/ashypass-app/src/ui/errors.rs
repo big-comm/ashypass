@@ -33,6 +33,38 @@ fn describe_core(error: &ashypass_core::Error) -> String {
             tr!("this unlock no longer opens the vault; enter the master password").to_string()
         }
         Error::Io(io) => describe_io(io),
+        Error::GocryptfsMissing => {
+            tr!("gocryptfs is not installed; install the gocryptfs package").to_string()
+        }
+        Error::WrongFolderKey => tr!("the saved key does not open this folder").to_string(),
+        Error::FolderInUse { programs } if programs.is_empty() => {
+            tr!("files in the folder are still open; close them and try again").to_string()
+        }
+        Error::FolderInUse { programs } => format!(
+            "{} {}",
+            tr!("files in the folder are still open in:"),
+            programs.join(", ")
+        ),
+        // A socket or pipe that appeared after the folder was counted.
+        Error::SpecialFiles { paths } => format!(
+            "{} {}",
+            tr!("sockets, pipes or device files cannot be encrypted:"),
+            paths
+                .iter()
+                .map(|path| path.display().to_string())
+                .collect::<Vec<_>>()
+                .join(", ")
+        ),
+        Error::PermissionsIgnored { .. } => tr!("This drive uses FAT, exFAT or NTFS, which cannot keep a locked folder read-only. Choose a folder on another drive.").to_string(),
+        Error::NoAccess { paths } => format!(
+            "{}: {}",
+            tr!("no permission to read or write there"),
+            paths
+                .iter()
+                .map(|path| path.display().to_string())
+                .collect::<Vec<_>>()
+                .join(", ")
+        ),
         other => other.to_string(),
     }
 }

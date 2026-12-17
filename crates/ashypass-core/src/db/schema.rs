@@ -172,6 +172,23 @@ CREATE TABLE IF NOT EXISTS folders (
 )
 "#;
 
+/// Folders whose files gocryptfs encrypts (`crate::protected_folder`).
+/// Paths are stored as their bytes; `secrets_encrypted` is the
+/// `aes_gcm_v2` envelope of the folder's `FolderSecrets` as JSON.
+/// `placeholder_name` is the file left in the folder while it is locked,
+/// kept so a later change of language still finds it.
+pub const CREATE_PROTECTED_FOLDERS: &str = r#"
+CREATE TABLE IF NOT EXISTS protected_folders (
+    id                 INTEGER PRIMARY KEY AUTOINCREMENT,
+    mount              BLOB    NOT NULL UNIQUE,
+    cipher             BLOB    NOT NULL,
+    secrets_encrypted  BLOB    NOT NULL,
+    open_with_vault    INTEGER NOT NULL DEFAULT 1,
+    created_at         INTEGER NOT NULL,
+    placeholder_name   TEXT
+)
+"#;
+
 /// Encrypted file attachments. The blob is the standard `aes_gcm_v2` envelope
 /// (version byte + nonce + AES-GCM ciphertext). `size_bytes` is the plaintext
 /// length, kept for UI display without needing to decrypt.
@@ -303,6 +320,7 @@ pub const LEGACY_COLUMN_ALTERS: &[&str] = &[
     // A stable identity for each entry across devices (folder sync).
     "ALTER TABLE passwords ADD COLUMN uid TEXT",
     "ALTER TABLE passwords_trash ADD COLUMN uid TEXT",
+    "ALTER TABLE protected_folders ADD COLUMN placeholder_name TEXT",
 ];
 
 /// Give every entry a `uid` (32 hex chars): the existing ones now, new ones
@@ -336,6 +354,7 @@ const SETUP_STATEMENTS: &[&str] = &[
     CREATE_ENTRY_TAGS,
     CREATE_ENTRY_TAGS_INDEX,
     CREATE_FOLDERS,
+    CREATE_PROTECTED_FOLDERS,
     CREATE_ATTACHMENTS,
     CREATE_ATTACHMENTS_INDEX,
     CREATE_SYNC_META,
@@ -393,6 +412,7 @@ const REQUIRED_TABLES: &[&str] = &[
     "tags",
     "entry_tags",
     "folders",
+    "protected_folders",
     "attachments",
     "sync_meta",
     "nextcloud_mapping",

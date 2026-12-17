@@ -3,11 +3,11 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ashypass\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-31 15:37-0300\n"
+"POT-Creation-Date: 2026-12-17 16:04-0300\n"
 "PO-Revision-Date: 2026-05-12 19:49\n"
 "Last-Translator: Translation Automator <auto@translator.ai>\n"
-"Language-Team: Chinese <zh@li.org>\n"
-"Language: zh\n"
+"Language-Team: Chinese (simplified) <zh_CN@li.org>\n"
+"Language: zh_CN\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
@@ -47,6 +47,11 @@ msgid ""
 "A password is incorrect: the file password or the master password of the "
 "copy. Nothing was changed."
 msgstr "密码不正确：文件密码或副本的主密码有误。未做任何更改。"
+
+#, rust-format
+msgid "A protected folder is still open"
+msgid_plural "{count} protected folders are still open"
+msgstr[0] "仍有 {count} 个受保护文件夹处于打开状态"
 
 msgid "A warning appears before it locks, with time to keep using it"
 msgstr "锁定前会显示提醒，留出继续使用的时间"
@@ -164,6 +169,9 @@ msgstr "允许通过加密映射使用TRIM"
 msgid "Allow the browser extension"
 msgstr "允许浏览器扩展"
 
+msgid "Also in the file manager"
+msgstr "也可在文件管理器中操作"
+
 msgid ""
 "Another device deleted them from the encrypted sync folder. If that was you, "
 "they move to Deleted items here. If not, keep them: they are sent to the "
@@ -207,6 +215,14 @@ msgstr "正在应用本地删除"
 
 msgid "Ashy Pass backups"
 msgstr "Ashy Pass 备份"
+
+msgid ""
+"Ashy Pass cannot read these files or folders, or cannot empty them because "
+"they belong to another user. Change their permissions or owner, or move them "
+"out of the folder, then try again."
+msgstr ""
+"Ashy Pass 无法读取这些文件或文件夹，或因它们属于其他用户而无法清空。请更改其"
+"权限或所有者，或将它们移出该文件夹，然后重试。"
 
 msgid ""
 "Ashy Pass cannot recover the master password, and there is no PIN on this "
@@ -408,6 +424,13 @@ msgid "Choose a backup"
 msgstr "选择备份"
 
 msgid ""
+"Choose a folder and Ashy Pass encrypts what is in it. It opens when you "
+"unlock the vault and locks with it."
+msgstr ""
+"选择一个文件夹，Ashy Pass 会加密其中的内容。解锁保险库时文件夹随之打开，保险"
+"库锁定时也随之锁定。"
+
+msgid ""
 "Choose a master password. It protects everything you keep in Ashy Pass on "
 "this computer."
 msgstr "设置一个主密码。它保护你在此电脑上保存在 Ashy Pass 中的所有内容。"
@@ -492,6 +515,13 @@ msgstr "关闭活动映射"
 msgid "Close mapping"
 msgstr "关闭映射"
 
+msgid ""
+"Close the programs using them, then try again. Quitting now leaves them "
+"readable by any program until Ashy Pass locks them."
+msgstr ""
+"请关闭正在使用它们的程序，然后重试。现在退出会使它们在 Ashy Pass 锁定之前可被"
+"任何程序读取。"
+
 msgid "Closing mapping"
 msgstr "正在关闭映射"
 
@@ -553,9 +583,6 @@ msgstr "确认"
 
 msgid "Confirm Device"
 msgstr "确认设备"
-
-msgid "Confirm Password"
-msgstr "确认密码"
 
 msgid "Confirm master password"
 msgstr "确认主密码"
@@ -756,9 +783,6 @@ msgstr "无法解锁保险库"
 msgid "Create"
 msgstr "创建"
 
-msgid "Create Master Password"
-msgstr "创建主密码"
-
 msgid "Create backup"
 msgstr "创建备份"
 
@@ -858,6 +882,10 @@ msgstr "设备"
 msgid "Device path"
 msgstr "设备路径"
 
+#, rust-format
+msgid "Did not work: {reason}"
+msgstr "操作失败：{reason}"
+
 msgid "Digits"
 msgstr "位数"
 
@@ -893,6 +921,12 @@ msgstr "驱动器已锁定"
 
 msgid "Duplicate items"
 msgstr "重复项目"
+
+msgid ""
+"Each folder has its own key, kept in your vault. It comes along in vault "
+"backups."
+msgstr ""
+"每个文件夹都有自己的密钥，保存在你的保险库中。保险库备份中也会包含这些密钥。"
 
 msgid ""
 "Each icon is downloaded from the site itself, which sees your internet "
@@ -936,6 +970,9 @@ msgstr "加密 KeePass 导出"
 
 msgid "Encrypt again"
 msgstr "重新加密"
+
+msgid "Encrypt the files of a folder"
+msgstr "加密文件夹中的文件"
 
 msgid "Encrypted as"
 msgstr "加密方式"
@@ -1096,14 +1133,14 @@ msgstr "FIDO2 密钥槽已添加"
 msgid "FIDO2 vault protection unavailable"
 msgstr "FIDO2 保险库保护不可用"
 
+msgid "FOLDER"
+msgstr "文件夹"
+
 msgid "Failed"
 msgstr "失败"
 
 msgid "Failed to scan drives"
 msgstr "扫描驱动器失败"
-
-msgid "Failed to unlock vault"
-msgstr "解锁保险库失败"
 
 msgid "Favorite"
 msgstr "收藏"
@@ -1309,6 +1346,9 @@ msgstr ""
 msgid "History cleared"
 msgstr "历史记录已清除"
 
+msgid "How it works"
+msgstr "工作原理"
+
 msgid "How the master password becomes the encryption key"
 msgstr "主密码如何转换为加密密钥"
 
@@ -1418,6 +1458,9 @@ msgstr "内部错误：驱动器未经检查"
 msgid "It can be restored from Deleted items."
 msgstr "可以从“已删除项目”中恢复。"
 
+msgid "It is empty: what you put in it from now on is encrypted."
+msgstr "文件夹为空：今后放入其中的内容都会被加密。"
+
 msgid ""
 "It opens the vault on this computer. Nobody can recover it for you — not "
 "even Ashy Pass."
@@ -1429,8 +1472,25 @@ msgstr "斜体 (Ctrl+I)"
 msgid "Items stay here and in the folder; connecting again merges them"
 msgstr "项目会保留在此处和文件夹中；重新连接时会合并"
 
+msgid ""
+"Its files are decrypted back into the folder, readable by any program, and "
+"the hidden encrypted folder is deleted."
+msgstr ""
+"其中的文件会解密回原文件夹，任何程序都能读取，隐藏的加密文件夹将被删除。"
+
 msgid "Its user, password and other details appear here."
 msgstr "它的用户、密码和其他详细信息会显示在这里。"
+
+#, rust-format
+msgid ""
+"Its {count} file ({size}) moves into the encrypted area, on the same disk. "
+"Leave it alone until it finishes."
+msgid_plural ""
+"Its {count} files ({size}) move into the encrypted area, on the same disk. "
+"Leave them alone until it finishes."
+msgstr[0] ""
+"其中的 {count} 个文件（{size}）将移入同一磁盘上的加密区域。完成之前请不要操作"
+"这些文件。"
 
 msgid "KeePass export complete"
 msgstr "KeePass导出完成"
@@ -1526,14 +1586,35 @@ msgstr "浅色"
 msgid "Lock"
 msgstr "锁定"
 
+msgid "Lock a protected folder"
+msgstr "锁定受保护的文件夹"
+
 msgid "Lock after inactivity"
 msgstr "闲置后锁定"
+
+msgid "Lock all"
+msgstr "全部锁定"
 
 msgid "Lock the vault now (Ctrl+L)"
 msgstr "立即锁定保险库（Ctrl+L）"
 
 msgid "Lock when the screen locks or the computer sleeps"
 msgstr "屏幕锁定或电脑休眠时锁定"
+
+msgid "Lock with Ashy Pass"
+msgstr "用 Ashy Pass 锁定"
+
+msgid "Locked"
+msgstr "已锁定"
+
+msgid "Locked folder - open it with Ashy Pass.txt"
+msgstr "已锁定的文件夹 - 请用 Ashy Pass 打开.txt"
+
+msgid "Locked · opens with Ashy Pass"
+msgstr "已锁定 · 用 Ashy Pass 打开"
+
+msgid "Locked, nobody can read them"
+msgstr "已锁定，任何人都无法读取"
 
 msgid "Login name"
 msgstr "登录名"
@@ -1576,9 +1657,6 @@ msgstr "主菜单"
 msgid "Make a backup"
 msgstr "创建备份"
 
-msgid "Master Password"
-msgstr "主密码"
-
 msgid "Master password"
 msgstr "主密码"
 
@@ -1615,6 +1693,9 @@ msgstr "现代密码生成器和加密密码保险库"
 msgid "Monochrome"
 msgstr "单色"
 
+msgid "More"
+msgstr "更多"
+
 msgid "More actions"
 msgstr "更多操作"
 
@@ -1627,11 +1708,26 @@ msgstr "移到已删除项目"
 msgid "Moved to Deleted items"
 msgstr "已移至“已删除项目”"
 
+#, rust-format
+msgid "Moving files: {done} of {total}"
+msgid_plural "Moving files: {done} of {total}"
+msgstr[0] "正在移动文件：{done}/{total}"
+
 msgid "My passwords"
 msgstr "我的密码"
 
 msgid "Name"
 msgstr "名称"
+
+msgid ""
+"Names and contents are encrypted, in a hidden folder next to the protected "
+"one that stays encrypted when copied to a backup or a cloud. While the "
+"folder is open, a program that copies the folder around it, such as a cloud "
+"client, copies its files unencrypted."
+msgstr ""
+"文件名和内容都经过加密，存放在受保护文件夹旁边的一个隐藏文件夹中，该文件夹复"
+"制到备份或云端后仍保持加密。文件夹打开期间，复制其所在文件夹的程序（例如云同"
+"步客户端）会以未加密的形式复制其中的文件。"
 
 msgid "Names, accounts and sites were searched."
 msgstr "已搜索名称、账户和网站。"
@@ -1720,6 +1816,9 @@ msgstr "没有重复项目"
 msgid "No external drives detected"
 msgstr "未检测到外部驱动器"
 
+msgid "No extra password"
+msgstr "无需额外密码"
+
 msgid "No file chosen"
 msgstr "未选择文件"
 
@@ -1740,6 +1839,9 @@ msgstr "未找到密码："
 
 msgid "No previous passwords"
 msgstr "没有以前的密码"
+
+msgid "No protected folders"
+msgstr "没有受保护的文件夹"
 
 msgid "No security key or recovery phrase changes can be made in this version."
 msgstr "此版本不支持更改安全密钥或恢复短语。"
@@ -1849,6 +1951,14 @@ msgid "On"
 msgstr "开"
 
 msgid ""
+"On an SSD, traces of the original files can stay on the disk until they are "
+"overwritten. For real secrets, protect an empty folder and put the files in "
+"afterwards."
+msgstr ""
+"在 SSD 上，原始文件的痕迹在被覆盖之前可能会残留在磁盘上。对于真正的机密，请先"
+"保护一个空文件夹，再把文件放进去。"
+
+msgid ""
 "On the site you want to protect, open the two-step verification settings and "
 "choose an authenticator app. Read the QR code it shows, or copy the setup "
 "key (the letters and numbers shown under the QR code, often behind “Can't "
@@ -1884,11 +1994,21 @@ msgstr ""
 "仅当剪贴板仍包含 Ashy Pass 复制的内容时才清除，因此之后在其他应用中复制的文本"
 "会保留。剪贴板历史管理器可能保留 Ashy Pass 无法删除的副本。"
 
+msgid ""
+"Only folders protected by Ashy Pass open and lock with it. Right-click it "
+"and choose Protect with Ashy Pass to protect it."
+msgstr ""
+"只有受 Ashy Pass 保护的文件夹才会随它打开和锁定。如需保护，请右键单击该文件夹"
+"并选择“用 Ashy Pass 保护”。"
+
 msgid "Only needed when a site has specific rules"
 msgstr "仅在网站有特定规则时需要"
 
 msgid "Only when some entries come from Nextcloud Passwords and others do not"
 msgstr "仅当部分条目来自 Nextcloud Passwords 而其他条目不是时"
+
+msgid "Open"
+msgstr "打开"
 
 msgid "Open Dropbox"
 msgstr "打开 Dropbox"
@@ -1898,6 +2018,9 @@ msgstr "打开 Dropbox，允许 Ashy Pass，然后粘贴显示的代码"
 
 msgid "Open a password and mark the star to find it faster."
 msgstr "打开一个密码并点亮星标，可以更快找到它。"
+
+msgid "Open a protected folder"
+msgstr "打开受保护的文件夹"
 
 msgid "Open automatically at login"
 msgstr "登录时自动打开"
@@ -1914,6 +2037,9 @@ msgstr "打开图片…"
 msgid "Open in the store"
 msgstr "在商店中打开"
 
+msgid "Open or lock it from this page or from the file manager."
+msgstr "可以在此页面或文件管理器中打开或锁定它。"
+
 msgid "Open the encrypted volume"
 msgstr "打开加密卷"
 
@@ -1922,6 +2048,12 @@ msgstr "打开网站"
 
 msgid "Open website"
 msgstr "打开网站"
+
+msgid "Open when Ashy Pass unlocks"
+msgstr "Ashy Pass 解锁时打开"
+
+msgid "Open with Ashy Pass"
+msgstr "用 Ashy Pass 打开"
 
 msgid "Open your browser once, then connect"
 msgstr "请先打开一次浏览器，然后再连接"
@@ -2027,9 +2159,6 @@ msgstr "备份的密码"
 msgid "Password of the backup file"
 msgstr "备份文件的密码"
 
-msgid "Password too short"
-msgstr "密码太短"
-
 msgid "Password-protected .kdbx database"
 msgstr "受密码保护的 .kdbx 数据库"
 
@@ -2087,11 +2216,30 @@ msgstr "正在准备…"
 msgid "Previous passwords kept by Ashy Pass when this one was changed."
 msgstr "更改此密码时 Ashy Pass 保留的旧密码。"
 
+msgid "Protect"
+msgstr "保护"
+
+msgid "Protect a folder"
+msgstr "保护文件夹"
+
+msgid "Protect a folder…"
+msgstr "保护文件夹…"
+
+msgid "Protect with Ashy Pass"
+msgstr "用 Ashy Pass 保护"
+
+#, rust-format
+msgid "Protect “{name}”?"
+msgstr "要保护“{name}”吗？"
+
 msgid "Protected by a password you choose"
 msgstr "由你选择的密码保护"
 
 msgid "Protected by a password. Opens in KeePass, KeePassXC and other apps"
 msgstr "受密码保护。可在 KeePass、KeePassXC 和其他应用中打开"
+
+msgid "Protected folders"
+msgstr "受保护的文件夹"
 
 msgid "Protection"
 msgstr "保护"
@@ -2104,6 +2252,9 @@ msgstr "在这台电脑上比主密码更快"
 
 msgid "Quit"
 msgstr "退出"
+
+msgid "Quit Anyway"
+msgstr "仍然退出"
 
 msgid "Random pass (slowest)"
 msgstr "随机写入（最慢）"
@@ -2129,6 +2280,13 @@ msgstr "推荐用于你保存在保险库中的账户。"
 msgid "Reconciled items"
 msgstr "已协调的项目"
 
+#, rust-format
+msgid "Recovery key of “{name}”"
+msgstr "“{name}”的恢复密钥"
+
+msgid "Recovery key…"
+msgstr "恢复密钥…"
+
 msgid "Refresh listing"
 msgstr "刷新列表"
 
@@ -2150,6 +2308,9 @@ msgstr "远程版本："
 msgid "Remove"
 msgstr "删除"
 
+msgid "Remove and Continue"
+msgstr "移除并继续"
+
 msgid "Remove attachment"
 msgstr "移除附件"
 
@@ -2165,11 +2326,24 @@ msgstr "移除文件夹"
 msgid "Remove from favorites"
 msgstr "从收藏中移除"
 
+msgid "Remove from list"
+msgstr "从列表中移除"
+
+msgid "Remove protection"
+msgstr "取消保护"
+
+msgid "Remove protection…"
+msgstr "取消保护…"
+
 msgid "Remove table"
 msgstr "移除表格"
 
 msgid "Remove the old copy?"
 msgstr "移除旧副本？"
+
+#, rust-format
+msgid "Remove the protection of “{name}”?"
+msgstr "要取消“{name}”的保护吗？"
 
 msgid "Remove the verification code from"
 msgstr "移除以下条目的验证码："
@@ -2233,6 +2407,10 @@ msgstr "正在恢复副本…"
 
 msgid "Retention"
 msgstr "保留期限"
+
+msgid ""
+"Right-click a folder in Files, Dolphin or Nemo to protect, open or lock it."
+msgstr "在“文件”、Dolphin 或 Nemo 中右键单击文件夹，即可保护、打开或锁定它。"
 
 msgid "Rose"
 msgstr "玫瑰"
@@ -2431,6 +2609,9 @@ msgstr "显示网站图标"
 msgid "Show icons beside the codes"
 msgstr "在验证码旁显示图标"
 
+msgid "Show in file manager"
+msgstr "在文件管理器中显示"
+
 msgid "Show only favorites"
 msgstr "仅显示收藏"
 
@@ -2496,6 +2677,13 @@ msgstr "第 2 步,共 3 步"
 
 msgid "Step 3 of 3"
 msgstr "第 3 步,共 3 步"
+
+msgid "Still open: files in it are in use"
+msgstr "仍处于打开状态：其中有文件正在使用"
+
+#, rust-format
+msgid "Still open: in use by {programs}"
+msgstr "仍处于打开状态：正被 {programs} 使用"
 
 msgid "Strength"
 msgstr "强度"
@@ -2650,6 +2838,10 @@ msgstr[0] "副本已校验，包含 {} 个条目。"
 msgid "The current master password is incorrect. Nothing was changed."
 msgstr "当前主密码不正确。未做任何更改。"
 
+#, rust-format
+msgid "The encrypted files of “{name}” are gone"
+msgstr "“{name}”的加密文件不见了"
+
 msgid ""
 "The extension asks for your master password and keeps the vault open only "
 "until the automatic lock. If “Open automatically at login” is on, it opens "
@@ -2662,8 +2854,46 @@ msgid ""
 "The file is overwritten and deleted. Your current vault is not affected."
 msgstr "该文件将被覆写并删除。当前保险库不受影响。"
 
+#, rust-format
+msgid ""
+"The folder holds a device file, or a socket or pipe in use by a program, "
+"which cannot be encrypted. Move it out of the folder, or close the program, "
+"then try again."
+msgid_plural ""
+"The folder holds {count} sockets, pipes or device files, which cannot be "
+"encrypted, and some are devices or in use by a program. Move them out of the "
+"folder, or close the programs, then try again."
+msgstr[0] ""
+"文件夹中有 {count} 个无法加密的套接字、管道或设备文件，其中部分是设备或正被程"
+"序使用。请将它们移出该文件夹，或关闭相关程序，然后重试。"
+
+#, rust-format
+msgid ""
+"The folder holds a socket or pipe: a file programs use to talk to each "
+"other, which holds no data and cannot be encrypted. No program is using it "
+"now, so it can be removed."
+msgid_plural ""
+"The folder holds {count} sockets or pipes: files programs use to talk to "
+"each other, which hold no data and cannot be encrypted. No program is using "
+"them now, so they can be removed."
+msgstr[0] ""
+"文件夹中有 {count} 个套接字或管道：程序之间通信所用的文件。它们不含数据，也无"
+"法加密。目前没有程序在使用它们，因此可以移除。"
+
 msgid "The folder is empty."
 msgstr "文件夹为空。"
+
+msgid "The folder was not protected"
+msgstr "未能保护文件夹"
+
+#, rust-format
+msgid ""
+"The hidden folder {path} was deleted or moved. If it is in the trash, "
+"restore it and choose Open. Otherwise remove the folder from the list: what "
+"is left in it becomes an ordinary folder."
+msgstr ""
+"隐藏文件夹 {path} 已被删除或移走。如果它在回收站中，请还原它并选择“打开”。否"
+"则请将该文件夹从列表中移除：其中剩下的内容会变回普通文件夹。"
 
 msgid ""
 "The image is read on this computer only. A screen capture is deleted right "
@@ -2788,6 +3018,13 @@ msgid_plural ""
 "The {} passwords in it stay in the vault and move to “No folder”."
 msgstr[0] "其中的 {} 个密码将保留在保险库中，并移至“无文件夹”。"
 
+msgid ""
+"Their files stay encrypted on the disk. They open when you unlock Ashy Pass "
+"and lock with it."
+msgstr ""
+"其中的文件在磁盘上始终保持加密。解锁 Ashy Pass 时它们随之打开，并随 Ashy "
+"Pass 一起锁定。"
+
 msgid "There is no PIN on this computer. Nothing was changed."
 msgstr "此电脑上没有 PIN。未做任何更改。"
 
@@ -2858,6 +3095,13 @@ msgstr ""
 "此驱动器在 /dev/disk/by-id 中没有链接，因此 Ashy Pass 无法确保擦除时仍是同一"
 "个驱动器。无法在此加密。"
 
+msgid ""
+"This drive uses FAT, exFAT or NTFS, which cannot keep a locked folder read-"
+"only. Choose a folder on another drive."
+msgstr ""
+"此驱动器使用 FAT、exFAT 或 NTFS，无法使锁定的文件夹保持只读。请选择其他驱动器"
+"上的文件夹。"
+
 msgid "This file can be read without a password"
 msgstr "此文件无需密码即可读取"
 
@@ -2872,6 +3116,14 @@ msgstr "此文件夹已存在"
 
 msgid "This folder is empty"
 msgstr "此文件夹为空"
+
+msgid ""
+"This folder is protected by Ashy Pass. Its files are encrypted in the hidden "
+"folder next to it. Unlock Ashy Pass, or right-click the folder and choose "
+"Open with Ashy Pass, to see them."
+msgstr ""
+"此文件夹受 Ashy Pass 保护。其中的文件已加密存放在旁边的隐藏文件夹中。要查看这"
+"些文件，请解锁 Ashy Pass，或右键单击该文件夹并选择“用 Ashy Pass 打开”。"
 
 msgid ""
 "This image could not be opened. Use a PNG, JPEG or WebP picture of up to 20 "
@@ -2933,6 +3185,9 @@ msgstr "回收站为空。"
 msgid "Trashed entries"
 msgstr "回收站中的条目"
 
+msgid "Try again"
+msgstr "重试"
+
 msgid "Turn off"
 msgstr "关闭"
 
@@ -2988,9 +3243,6 @@ msgstr "解锁"
 msgid "Unlock Drive"
 msgstr "解锁驱动器"
 
-msgid "Unlock Vault"
-msgstr "解锁保险库"
-
 msgid "Unlock the vault first"
 msgstr "请先解锁密码库"
 
@@ -3016,6 +3268,9 @@ msgstr "使用副本的主密码解锁。"
 
 msgid "Unlock your vault"
 msgstr "解锁你的保险库"
+
+msgid "Unlocked"
+msgstr "已解锁"
 
 msgid "Unlocked at"
 msgstr "解锁于"
@@ -3146,9 +3401,6 @@ msgstr "保险库因闲置一段时间而锁定"
 msgid "Vault locked. Open windows were closed; unsaved changes were discarded."
 msgstr "保险库已锁定。打开的窗口已关闭，未保存的更改已丢弃。"
 
-msgid "Vault must be unlocked to configure"
-msgstr "需先解锁密码库才能配置"
-
 msgid "Vendor"
 msgstr "厂商"
 
@@ -3247,14 +3499,23 @@ msgstr "擦除设备"
 msgid "Wiping device"
 msgstr "正在擦除设备"
 
+#, rust-format
+msgid ""
+"With this key and the hidden folder “{folder}”, the files open even without "
+"Ashy Pass, using the gocryptfs program. Keep it somewhere safe, away from "
+"this computer."
+msgstr ""
+"有了此密钥和隐藏文件夹“{folder}”，即使没有 Ashy Pass，也能用 gocryptfs 程序打"
+"开这些文件。请将它保存在此电脑以外的安全地方。"
+
 msgid ""
 "With two-step verification on, pCloud e-mails you about the new sign-in: "
 "approve it there and connect again."
 msgstr ""
 "如果开启了两步验证，pCloud 会发邮件告知这次新登录：在邮件中批准后再连接一次。"
 
-msgid "Working..."
-msgstr "处理中..."
+msgid "Working…"
+msgstr "处理中…"
 
 msgid "Write LUKS2 header"
 msgstr "写入 LUKS2 头部"
@@ -3320,6 +3581,11 @@ msgstr "你的保险库未被更改。副本已保存在："
 msgid "allocated"
 msgstr "已分配"
 
+#, rust-format
+msgid "and {count} more"
+msgid_plural "and {count} more"
+msgstr[0] "以及另外 {count} 个"
+
 msgid "breached"
 msgstr "已泄露密码"
 
@@ -3339,6 +3605,12 @@ msgid "entry synchronized"
 msgid_plural "entries synchronized"
 msgstr[0] "个条目已同步"
 
+msgid "files in the folder are still open in:"
+msgstr "文件夹中的文件仍在以下程序中打开："
+
+msgid "files in the folder are still open; close them and try again"
+msgstr "文件夹中的文件仍处于打开状态；请关闭后重试"
+
 msgid "flash storage"
 msgstr "闪存存储"
 
@@ -3347,6 +3619,9 @@ msgstr "空闲"
 
 msgid "free of"
 msgstr "空闲空间"
+
+msgid "gocryptfs is not installed; install the gocryptfs package"
+msgstr "未安装 gocryptfs；请安装 gocryptfs 软件包"
 
 msgid "high"
 msgstr "高"
@@ -3416,6 +3691,9 @@ msgstr "已查看"
 msgid "sent:"
 msgstr "已发送："
 
+msgid "sockets, pipes or device files cannot be encrypted:"
+msgstr "套接字、管道和设备文件无法加密："
+
 msgid "solid-state"
 msgstr "固态硬盘"
 
@@ -3427,6 +3705,9 @@ msgstr "磁盘已满"
 
 msgid "the file or folder does not exist"
 msgstr "文件或文件夹不存在"
+
+msgid "the saved key does not open this folder"
+msgstr "保存的密钥无法打开此文件夹"
 
 msgid "the vault is locked; unlock it and try again"
 msgstr "保险库已锁定;请解锁后重试"
@@ -3555,6 +3836,18 @@ msgstr[0] "{} 个将在调整后导入。"
 msgid "{} word"
 msgid_plural "{} words"
 msgstr[0] "{} 个单词"
+
+#, rust-format
+msgid "“{name}” cannot be protected yet"
+msgstr "暂时无法保护“{name}”"
+
+#, rust-format
+msgid "“{name}” is not protected"
+msgstr "“{name}”未受保护"
+
+#, rust-format
+msgid "“{name}” is protected already"
+msgstr "“{name}”已受保护"
 
 #, rust-format
 msgid "“{}” is deleted for good. This cannot be undone."

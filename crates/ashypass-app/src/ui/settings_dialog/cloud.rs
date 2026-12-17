@@ -6,13 +6,7 @@ use super::*;
 // Cloud Backup — Google Drive (task #11)
 // ---------------------------------------------------------------------------
 
-pub(super) fn populate_cloud(
-    page: &adw::PreferencesPage,
-    state: SharedState,
-    toast: Toaster,
-    parent: gtk::Widget,
-    dialog_slot: DialogSlot,
-) {
+pub(super) fn populate_cloud(page: &adw::PreferencesPage, state: SharedState, toast: Toaster) {
     let creds = Rc::new(RefCell::new(
         ashypass_core::backup::ClientCredentials::load(),
     ));
@@ -287,18 +281,11 @@ pub(super) fn populate_cloud(
     page.add(&group);
 
     page.add(&build_webdav_group(state.clone(), toast.clone()));
-    let _ = (parent, dialog_slot);
 }
 
 /// Settings → Synchronization: services that keep entries in step, as
 /// opposed to the backup copies above.
-pub(super) fn populate_sync(
-    page: &adw::PreferencesPage,
-    state: SharedState,
-    toast: Toaster,
-    parent: gtk::Widget,
-    dialog_slot: DialogSlot,
-) {
+pub(super) fn populate_sync(page: &adw::PreferencesPage, state: SharedState, toast: Toaster) {
     page.add(&super::folder_sync::build_folder_sync_group(
         state.clone(),
         toast.clone(),
@@ -329,8 +316,6 @@ pub(super) fn populate_sync(
         content.add(&build_nextcloud_passwords_group(
             state.clone(),
             toast.clone(),
-            parent.clone(),
-            dialog_slot.clone(),
         ));
         let toolbar = adw::ToolbarView::new();
         toolbar.add_top_bar(&adw::HeaderBar::new());

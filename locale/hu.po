@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ashypass\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-31 15:37-0300\n"
+"POT-Creation-Date: 2026-12-17 16:04-0300\n"
 "PO-Revision-Date: 2026-05-12 19:32\n"
 "Last-Translator: Translation Automator <auto@translator.ai>\n"
 "Language-Team: Hungarian <hu@li.org>\n"
@@ -52,6 +52,12 @@ msgid ""
 msgstr ""
 "Az egyik jelszó hibás: a fájl jelszava vagy a másolat fő jelszava. Semmi sem "
 "változott."
+
+#, rust-format
+msgid "A protected folder is still open"
+msgid_plural "{count} protected folders are still open"
+msgstr[0] "Egy védett mappa még nyitva van"
+msgstr[1] "{count} védett mappa még nyitva van"
 
 msgid "A warning appears before it locks, with time to keep using it"
 msgstr ""
@@ -175,6 +181,9 @@ msgstr "TRIM engedélyezése titkosított leképezésen keresztül"
 msgid "Allow the browser extension"
 msgstr "Böngészőbővítmény engedélyezése"
 
+msgid "Also in the file manager"
+msgstr "A fájlkezelőben is"
+
 msgid ""
 "Another device deleted them from the encrypted sync folder. If that was you, "
 "they move to Deleted items here. If not, keep them: they are sent to the "
@@ -221,6 +230,16 @@ msgstr "Helyi törlések alkalmazása"
 
 msgid "Ashy Pass backups"
 msgstr "Ashy Pass mentések"
+
+msgid ""
+"Ashy Pass cannot read these files or folders, or cannot empty them because "
+"they belong to another user. Change their permissions or owner, or move them "
+"out of the folder, then try again."
+msgstr ""
+"Az Ashy Pass nem tudja olvasni ezeket a fájlokat vagy mappákat, vagy nem "
+"tudja kiüríteni őket, mert egy másik felhasználóhoz tartoznak. Módosítsa a "
+"jogosultságaikat vagy a tulajdonosukat, vagy helyezze át őket a mappán "
+"kívülre, majd próbálja újra."
 
 msgid ""
 "Ashy Pass cannot recover the master password, and there is no PIN on this "
@@ -433,6 +452,13 @@ msgid "Choose a backup"
 msgstr "Mentés kiválasztása"
 
 msgid ""
+"Choose a folder and Ashy Pass encrypts what is in it. It opens when you "
+"unlock the vault and locks with it."
+msgstr ""
+"Válasszon egy mappát, és az Ashy Pass titkosítja a tartalmát. A tár "
+"feloldásakor megnyílik, és a tárral együtt zárolódik."
+
+msgid ""
 "Choose a master password. It protects everything you keep in Ashy Pass on "
 "this computer."
 msgstr ""
@@ -522,6 +548,13 @@ msgstr "Aktív leképezés bezárása"
 msgid "Close mapping"
 msgstr "Leképezés bezárása"
 
+msgid ""
+"Close the programs using them, then try again. Quitting now leaves them "
+"readable by any program until Ashy Pass locks them."
+msgstr ""
+"Zárja be az őket használó programokat, majd próbálja újra. Ha most kilép, "
+"bármely program olvashatja őket, amíg az Ashy Pass nem zárolja őket."
+
 msgid "Closing mapping"
 msgstr "Leképezés bezárása"
 
@@ -584,9 +617,6 @@ msgstr "Megerősítés"
 
 msgid "Confirm Device"
 msgstr "Eszköz megerősítése"
-
-msgid "Confirm Password"
-msgstr "Jelszó megerősítése"
 
 msgid "Confirm master password"
 msgstr "Fő jelszó megerősítése"
@@ -789,9 +819,6 @@ msgstr "Nem sikerült feloldani a tárat"
 msgid "Create"
 msgstr "Létrehozás"
 
-msgid "Create Master Password"
-msgstr "Főjelszó létrehozása"
-
 msgid "Create backup"
 msgstr "Biztonsági mentés létrehozása"
 
@@ -896,6 +923,10 @@ msgstr "Eszköz"
 msgid "Device path"
 msgstr "Eszköz elérési útja"
 
+#, rust-format
+msgid "Did not work: {reason}"
+msgstr "Nem sikerült: {reason}"
+
 msgid "Digits"
 msgstr "Számjegyek"
 
@@ -931,6 +962,13 @@ msgstr "Meghajtó zárolva"
 
 msgid "Duplicate items"
 msgstr "Ismétlődő elemek"
+
+msgid ""
+"Each folder has its own key, kept in your vault. It comes along in vault "
+"backups."
+msgstr ""
+"Minden mappának saját kulcsa van, amelyet a tár őriz. A tár biztonsági "
+"mentéseibe is bekerül."
 
 msgid ""
 "Each icon is downloaded from the site itself, which sees your internet "
@@ -974,6 +1012,9 @@ msgstr "KeePass exportálás titkosítása"
 
 msgid "Encrypt again"
 msgstr "Újratitkosítás"
+
+msgid "Encrypt the files of a folder"
+msgstr "Egy mappa fájljainak titkosítása"
 
 msgid "Encrypted as"
 msgstr "Titkosítva mint"
@@ -1145,14 +1186,14 @@ msgstr "FIDO2 kulcstartó hozzáadva"
 msgid "FIDO2 vault protection unavailable"
 msgstr "A tár FIDO2-védelme nem érhető el"
 
+msgid "FOLDER"
+msgstr "MAPPA"
+
 msgid "Failed"
 msgstr "Sikertelen"
 
 msgid "Failed to scan drives"
 msgstr "A meghajtók keresése sikertelen"
-
-msgid "Failed to unlock vault"
-msgstr "A tároló feloldása sikertelen"
 
 msgid "Favorite"
 msgstr "Kedvenc"
@@ -1372,6 +1413,9 @@ msgstr ""
 msgid "History cleared"
 msgstr "Előzmények törölve"
 
+msgid "How it works"
+msgstr "Hogyan működik"
+
 msgid "How the master password becomes the encryption key"
 msgstr "Hogyan lesz a fő jelszóból titkosítási kulcs"
 
@@ -1490,6 +1534,9 @@ msgstr "Belső hiba: a meghajtó nem lett ellenőrizve"
 msgid "It can be restored from Deleted items."
 msgstr "Visszaállítható a Törölt elemek közül."
 
+msgid "It is empty: what you put in it from now on is encrypted."
+msgstr "Üres: amit mostantól beletesz, az titkosítva lesz."
+
 msgid ""
 "It opens the vault on this computer. Nobody can recover it for you — not "
 "even Ashy Pass."
@@ -1503,8 +1550,29 @@ msgstr "Dőlt (Ctrl+I)"
 msgid "Items stay here and in the folder; connecting again merges them"
 msgstr "Az elemek itt és a mappában maradnak; az újracsatlakozás egyesíti őket"
 
+msgid ""
+"Its files are decrypted back into the folder, readable by any program, and "
+"the hidden encrypted folder is deleted."
+msgstr ""
+"A fájljai visszafejtve visszakerülnek a mappába, bármely program számára "
+"olvashatóan, a rejtett titkosított mappa pedig törlődik."
+
 msgid "Its user, password and other details appear here."
 msgstr "A felhasználó, a jelszó és a többi részlet itt jelenik meg."
+
+#, rust-format
+msgid ""
+"Its {count} file ({size}) moves into the encrypted area, on the same disk. "
+"Leave it alone until it finishes."
+msgid_plural ""
+"Its {count} files ({size}) move into the encrypted area, on the same disk. "
+"Leave them alone until it finishes."
+msgstr[0] ""
+"A benne lévő {count} fájl ({size}) átkerül a titkosított területre, "
+"ugyanazon a lemezen. Ne nyúljon hozzá, amíg a folyamat be nem fejeződik."
+msgstr[1] ""
+"A benne lévő {count} fájl ({size}) átkerül a titkosított területre, "
+"ugyanazon a lemezen. Ne nyúljon hozzájuk, amíg a folyamat be nem fejeződik."
 
 msgid "KeePass export complete"
 msgstr "KeePass exportálás kész"
@@ -1603,8 +1671,14 @@ msgstr "Világos"
 msgid "Lock"
 msgstr "Zárolás"
 
+msgid "Lock a protected folder"
+msgstr "Védett mappa zárolása"
+
 msgid "Lock after inactivity"
 msgstr "Zárolás inaktivitás után"
+
+msgid "Lock all"
+msgstr "Összes zárolása"
 
 msgid "Lock the vault now (Ctrl+L)"
 msgstr "A tár zárolása most (Ctrl+L)"
@@ -1612,6 +1686,21 @@ msgstr "A tár zárolása most (Ctrl+L)"
 msgid "Lock when the screen locks or the computer sleeps"
 msgstr ""
 "Zárolás a képernyő zárolásakor vagy a számítógép alvó állapotba lépésekor"
+
+msgid "Lock with Ashy Pass"
+msgstr "Zárolás az Ashy Passal"
+
+msgid "Locked"
+msgstr "Zárolva"
+
+msgid "Locked folder - open it with Ashy Pass.txt"
+msgstr "Zárolt mappa - nyissa meg az Ashy Passal.txt"
+
+msgid "Locked · opens with Ashy Pass"
+msgstr "Zárolva · az Ashy Passal nyitható meg"
+
+msgid "Locked, nobody can read them"
+msgstr "Zárolva, senki sem olvashatja őket"
 
 msgid "Login name"
 msgstr "Bejelentkezési név"
@@ -1658,9 +1747,6 @@ msgstr "Főmenü"
 msgid "Make a backup"
 msgstr "Készítsen biztonsági mentést"
 
-msgid "Master Password"
-msgstr "Fő jelszó"
-
 msgid "Master password"
 msgstr "Fő jelszó"
 
@@ -1697,6 +1783,9 @@ msgstr "Modern jelszógenerátor és titkosított jelszótároló"
 msgid "Monochrome"
 msgstr "Monokróm"
 
+msgid "More"
+msgstr "Továbbiak"
+
 msgid "More actions"
 msgstr "További műveletek"
 
@@ -1709,11 +1798,28 @@ msgstr "Áthelyezés a Törölt elemek közé"
 msgid "Moved to Deleted items"
 msgstr "Áthelyezve a Törölt elemek közé"
 
+#, rust-format
+msgid "Moving files: {done} of {total}"
+msgid_plural "Moving files: {done} of {total}"
+msgstr[0] "Fájlok áthelyezése: {done} / {total}"
+msgstr[1] "Fájlok áthelyezése: {done} / {total}"
+
 msgid "My passwords"
 msgstr "Jelszavaim"
 
 msgid "Name"
 msgstr "Név"
+
+msgid ""
+"Names and contents are encrypted, in a hidden folder next to the protected "
+"one that stays encrypted when copied to a backup or a cloud. While the "
+"folder is open, a program that copies the folder around it, such as a cloud "
+"client, copies its files unencrypted."
+msgstr ""
+"A nevek és a tartalom titkosítva, egy rejtett mappában vannak a védett mappa "
+"mellett, amely biztonsági mentésbe vagy felhőbe másolva is titkosítva marad. "
+"Amíg a mappa nyitva van, az a program, amely az azt tartalmazó mappát "
+"másolja (például egy felhőkliens), titkosítatlanul másolja a fájljait."
 
 msgid "Names, accounts and sites were searched."
 msgstr "Keresés a nevekben, fiókokban és webhelyekben."
@@ -1809,6 +1915,9 @@ msgstr "Nincsenek ismétlődő elemek"
 msgid "No external drives detected"
 msgstr "Nincs észlelve külső meghajtó"
 
+msgid "No extra password"
+msgstr "Nincs külön jelszó"
+
 msgid "No file chosen"
 msgstr "Nincs kiválasztott fájl"
 
@@ -1829,6 +1938,9 @@ msgstr "Nincs találat jelszóra:"
 
 msgid "No previous passwords"
 msgstr "Nincsenek korábbi jelszavak"
+
+msgid "No protected folders"
+msgstr "Nincsenek védett mappák"
 
 msgid "No security key or recovery phrase changes can be made in this version."
 msgstr ""
@@ -1946,6 +2058,15 @@ msgid "On"
 msgstr "Be"
 
 msgid ""
+"On an SSD, traces of the original files can stay on the disk until they are "
+"overwritten. For real secrets, protect an empty folder and put the files in "
+"afterwards."
+msgstr ""
+"SSD-n az eredeti fájlok nyomai a lemezen maradhatnak, amíg felül nem "
+"íródnak. Valóban bizalmas adatokhoz egy üres mappát tegyen védetté, és csak "
+"utána helyezze bele a fájlokat."
+
+msgid ""
 "On the site you want to protect, open the two-step verification settings and "
 "choose an authenticator app. Read the QR code it shows, or copy the setup "
 "key (the letters and numbers shown under the QR code, often behind “Can't "
@@ -1992,6 +2113,14 @@ msgstr ""
 "kezelők megőrizhetnek olyan másolatokat, amelyeket az Ashy Pass nem tud "
 "eltávolítani."
 
+msgid ""
+"Only folders protected by Ashy Pass open and lock with it. Right-click it "
+"and choose Protect with Ashy Pass to protect it."
+msgstr ""
+"Csak az Ashy Pass által védett mappák nyílnak meg és zárolódnak vele. A "
+"védelméhez kattintson rá a jobb gombbal, és válassza a „Védelem az Ashy "
+"Passal” lehetőséget."
+
 msgid "Only needed when a site has specific rules"
 msgstr "Csak akkor szükséges, ha egy webhelynek külön szabályai vannak"
 
@@ -1999,6 +2128,9 @@ msgid "Only when some entries come from Nextcloud Passwords and others do not"
 msgstr ""
 "Csak ha a bejegyzések egy része a Nextcloud Passwords szolgáltatásból "
 "származik, más része nem"
+
+msgid "Open"
+msgstr "Megnyitás"
 
 msgid "Open Dropbox"
 msgstr "Dropbox megnyitása"
@@ -2012,6 +2144,9 @@ msgid "Open a password and mark the star to find it faster."
 msgstr ""
 "Nyisson meg egy jelszót, és jelölje meg csillaggal, hogy gyorsabban "
 "megtalálja."
+
+msgid "Open a protected folder"
+msgstr "Védett mappa megnyitása"
 
 msgid "Open automatically at login"
 msgstr "Automatikus megnyitás bejelentkezéskor"
@@ -2028,6 +2163,9 @@ msgstr "Kép megnyitása…"
 msgid "Open in the store"
 msgstr "Megnyitás az áruházban"
 
+msgid "Open or lock it from this page or from the file manager."
+msgstr "Nyissa meg vagy zárolja erről az oldalról vagy a fájlkezelőből."
+
 msgid "Open the encrypted volume"
 msgstr "A titkosított kötet megnyitása"
 
@@ -2036,6 +2174,12 @@ msgstr "Webhely megnyitása"
 
 msgid "Open website"
 msgstr "Webhely megnyitása"
+
+msgid "Open when Ashy Pass unlocks"
+msgstr "Megnyitás az Ashy Pass feloldásakor"
+
+msgid "Open with Ashy Pass"
+msgstr "Megnyitás az Ashy Passal"
 
 msgid "Open your browser once, then connect"
 msgstr "Nyissa meg egyszer a böngészőt, majd csatlakoztassa"
@@ -2144,9 +2288,6 @@ msgstr "A mentés jelszava"
 msgid "Password of the backup file"
 msgstr "A mentésfájl jelszava"
 
-msgid "Password too short"
-msgstr "Túl rövid jelszó"
-
 msgid "Password-protected .kdbx database"
 msgstr "Jelszóval védett .kdbx adatbázis"
 
@@ -2211,6 +2352,22 @@ msgid "Previous passwords kept by Ashy Pass when this one was changed."
 msgstr ""
 "Korábbi jelszavak, amelyeket az Ashy Pass megőrzött, amikor ezt módosították."
 
+msgid "Protect"
+msgstr "Védelem"
+
+msgid "Protect a folder"
+msgstr "Mappa védelme"
+
+msgid "Protect a folder…"
+msgstr "Mappa védelme…"
+
+msgid "Protect with Ashy Pass"
+msgstr "Védelem az Ashy Passal"
+
+#, rust-format
+msgid "Protect “{name}”?"
+msgstr "Védetté teszi a(z) „{name}” mappát?"
+
 msgid "Protected by a password you choose"
 msgstr "Az Ön által választott jelszóval védve"
 
@@ -2218,6 +2375,9 @@ msgid "Protected by a password. Opens in KeePass, KeePassXC and other apps"
 msgstr ""
 "Jelszóval védett. Megnyitható KeePassban, KeePassXC-ben és más "
 "alkalmazásokban"
+
+msgid "Protected folders"
+msgstr "Védett mappák"
 
 msgid "Protection"
 msgstr "Védelem"
@@ -2230,6 +2390,9 @@ msgstr "Gyorsabb, mint a fő jelszó ezen a számítógépen"
 
 msgid "Quit"
 msgstr "Kilépés"
+
+msgid "Quit Anyway"
+msgstr "Kilépés mindenképp"
 
 msgid "Random pass (slowest)"
 msgstr "Véletlenszerű írás (leglassabb)"
@@ -2255,6 +2418,13 @@ msgstr "Ajánlott a tárban tárolt fiókokhoz."
 msgid "Reconciled items"
 msgstr "Egyeztetett elemek"
 
+#, rust-format
+msgid "Recovery key of “{name}”"
+msgstr "A(z) „{name}” mappa helyreállítási kulcsa"
+
+msgid "Recovery key…"
+msgstr "Helyreállítási kulcs…"
+
 msgid "Refresh listing"
 msgstr "Lista frissítése"
 
@@ -2277,6 +2447,9 @@ msgstr "Távoli generáció:"
 msgid "Remove"
 msgstr "Eltávolítás"
 
+msgid "Remove and Continue"
+msgstr "Eltávolítás és folytatás"
+
 msgid "Remove attachment"
 msgstr "Melléklet eltávolítása"
 
@@ -2292,11 +2465,24 @@ msgstr "Mappa eltávolítása"
 msgid "Remove from favorites"
 msgstr "Eltávolítás a kedvencek közül"
 
+msgid "Remove from list"
+msgstr "Eltávolítás a listából"
+
+msgid "Remove protection"
+msgstr "Védelem eltávolítása"
+
+msgid "Remove protection…"
+msgstr "Védelem eltávolítása…"
+
 msgid "Remove table"
 msgstr "Táblázat eltávolítása"
 
 msgid "Remove the old copy?"
 msgstr "Eltávolítja a régi másolatot?"
+
+#, rust-format
+msgid "Remove the protection of “{name}”?"
+msgstr "Eltávolítja a(z) „{name}” mappa védelmét?"
 
 msgid "Remove the verification code from"
 msgstr "Ellenőrző kód eltávolítása innen:"
@@ -2362,6 +2548,12 @@ msgstr "Másolat visszaállítása…"
 
 msgid "Retention"
 msgstr "Megőrzés"
+
+msgid ""
+"Right-click a folder in Files, Dolphin or Nemo to protect, open or lock it."
+msgstr ""
+"Kattintson a jobb gombbal egy mappára a Fájlok, a Dolphin vagy a Nemo "
+"fájlkezelőben a védelméhez, megnyitásához vagy zárolásához."
 
 msgid "Rose"
 msgstr "Rózsa"
@@ -2565,6 +2757,9 @@ msgstr "Kedvencek megjelenítése"
 msgid "Show icons beside the codes"
 msgstr "Ikonok megjelenítése a kódok mellett"
 
+msgid "Show in file manager"
+msgstr "Megjelenítés a fájlkezelőben"
+
 msgid "Show only favorites"
 msgstr "Csak a kedvencek megjelenítése"
 
@@ -2630,6 +2825,13 @@ msgstr "2. lépés / 3"
 
 msgid "Step 3 of 3"
 msgstr "3. lépés / 3"
+
+msgid "Still open: files in it are in use"
+msgstr "Még nyitva: a benne lévő fájlok használatban vannak"
+
+#, rust-format
+msgid "Still open: in use by {programs}"
+msgstr "Még nyitva: {programs} használja"
 
 msgid "Strength"
 msgstr "Erősség"
@@ -2795,6 +2997,10 @@ msgstr[1] "A másolat ellenőrizve, {} bejegyzést tartalmaz."
 msgid "The current master password is incorrect. Nothing was changed."
 msgstr "A jelenlegi fő jelszó hibás. Semmi sem változott."
 
+#, rust-format
+msgid "The encrypted files of “{name}” are gone"
+msgstr "A(z) „{name}” mappa titkosított fájljai eltűntek"
+
 msgid ""
 "The extension asks for your master password and keeps the vault open only "
 "until the automatic lock. If “Open automatically at login” is on, it opens "
@@ -2809,8 +3015,58 @@ msgid ""
 "The file is overwritten and deleted. Your current vault is not affected."
 msgstr "A fájl felülírásra és törlésre kerül. A jelenlegi tárat ez nem érinti."
 
+#, rust-format
+msgid ""
+"The folder holds a device file, or a socket or pipe in use by a program, "
+"which cannot be encrypted. Move it out of the folder, or close the program, "
+"then try again."
+msgid_plural ""
+"The folder holds {count} sockets, pipes or device files, which cannot be "
+"encrypted, and some are devices or in use by a program. Move them out of the "
+"folder, or close the programs, then try again."
+msgstr[0] ""
+"A mappában egy eszközfájl, vagy egy program által használt socket vagy cső "
+"van, amely nem titkosítható. Helyezze át a mappán kívülre, vagy zárja be a "
+"programot, majd próbálja újra."
+msgstr[1] ""
+"A mappában {count} socket, cső vagy eszközfájl van, amelyek nem "
+"titkosíthatók, és némelyik eszköz, vagy egy program használja. Helyezze át "
+"őket a mappán kívülre, vagy zárja be a programokat, majd próbálja újra."
+
+#, rust-format
+msgid ""
+"The folder holds a socket or pipe: a file programs use to talk to each "
+"other, which holds no data and cannot be encrypted. No program is using it "
+"now, so it can be removed."
+msgid_plural ""
+"The folder holds {count} sockets or pipes: files programs use to talk to "
+"each other, which hold no data and cannot be encrypted. No program is using "
+"them now, so they can be removed."
+msgstr[0] ""
+"A mappában egy socket vagy cső van: olyan fájl, amelyen keresztül a "
+"programok egymással kommunikálnak. Nem tárol adatot, és nem titkosítható. "
+"Most egyetlen program sem használja, ezért eltávolítható."
+msgstr[1] ""
+"A mappában {count} socket vagy cső van: olyan fájlok, amelyeken keresztül a "
+"programok egymással kommunikálnak. Nem tárolnak adatot, és nem "
+"titkosíthatók. Most egyetlen program sem használja őket, ezért "
+"eltávolíthatók."
+
 msgid "The folder is empty."
 msgstr "A mappa üres."
+
+msgid "The folder was not protected"
+msgstr "A mappa védelme nem sikerült"
+
+#, rust-format
+msgid ""
+"The hidden folder {path} was deleted or moved. If it is in the trash, "
+"restore it and choose Open. Otherwise remove the folder from the list: what "
+"is left in it becomes an ordinary folder."
+msgstr ""
+"A(z) {path} rejtett mappát törölték vagy áthelyezték. Ha a Kukában van, "
+"állítsa vissza, és válassza a „Megnyitás” lehetőséget. Ellenkező esetben "
+"távolítsa el a mappát a listából: ami benne maradt, közönséges mappa lesz."
 
 msgid ""
 "The image is read on this computer only. A screen capture is deleted right "
@@ -2956,6 +3212,13 @@ msgstr[0] ""
 msgstr[1] ""
 "A benne lévő {} jelszó a tárban marad, és a „Nincs mappa” alá kerül."
 
+msgid ""
+"Their files stay encrypted on the disk. They open when you unlock Ashy Pass "
+"and lock with it."
+msgstr ""
+"A fájljaik titkosítva maradnak a lemezen. Az Ashy Pass feloldásakor "
+"megnyílnak, és vele együtt zárolódnak."
+
 msgid "There is no PIN on this computer. Nothing was changed."
 msgstr "Ezen a számítógépen nincs PIN. Semmi sem változott."
 
@@ -3031,6 +3294,14 @@ msgstr ""
 "Pass nem tudja biztosítani, hogy törléskor is ugyanaz a meghajtó legyen. Itt "
 "nem titkosítható."
 
+msgid ""
+"This drive uses FAT, exFAT or NTFS, which cannot keep a locked folder read-"
+"only. Choose a folder on another drive."
+msgstr ""
+"Ez a meghajtó FAT, exFAT vagy NTFS fájlrendszert használ, amely nem tudja "
+"csak olvashatóként tartani a zárolt mappát. Válasszon mappát egy másik "
+"meghajtón."
+
 msgid "This file can be read without a password"
 msgstr "Ez a fájl jelszó nélkül olvasható"
 
@@ -3045,6 +3316,16 @@ msgstr "Ez a mappa már létezik"
 
 msgid "This folder is empty"
 msgstr "Ez a mappa üres"
+
+msgid ""
+"This folder is protected by Ashy Pass. Its files are encrypted in the hidden "
+"folder next to it. Unlock Ashy Pass, or right-click the folder and choose "
+"Open with Ashy Pass, to see them."
+msgstr ""
+"Ezt a mappát az Ashy Pass védi. A fájljai a mellette lévő rejtett mappában "
+"vannak titkosítva. A megtekintésükhöz oldja fel az Ashy Passt, vagy "
+"kattintson a jobb gombbal a mappára, és válassza a „Megnyitás az Ashy "
+"Passal” lehetőséget."
 
 msgid ""
 "This image could not be opened. Use a PNG, JPEG or WebP picture of up to 20 "
@@ -3115,6 +3396,9 @@ msgstr "A kuka üres."
 msgid "Trashed entries"
 msgstr "Kukázott bejegyzések"
 
+msgid "Try again"
+msgstr "Újrapróbálás"
+
 msgid "Turn off"
 msgstr "Kikapcsolás"
 
@@ -3175,9 +3459,6 @@ msgstr "Feloldás"
 msgid "Unlock Drive"
 msgstr "Meghajtó feloldása"
 
-msgid "Unlock Vault"
-msgstr "Tár feloldása"
-
 msgid "Unlock the vault first"
 msgstr "Először oldja fel a tárolót"
 
@@ -3203,6 +3484,9 @@ msgstr "Oldja fel a másolat fő jelszavával."
 
 msgid "Unlock your vault"
 msgstr "Tár feloldása"
+
+msgid "Unlocked"
+msgstr "Feloldva"
 
 msgid "Unlocked at"
 msgstr "Feloldva ekkor:"
@@ -3342,9 +3626,6 @@ msgstr ""
 "A tár zárolva. A nyitott ablakok bezárultak, a nem mentett módosítások "
 "elvesztek."
 
-msgid "Vault must be unlocked to configure"
-msgstr "A tárolót fel kell oldani a konfiguráláshoz"
-
 msgid "Vendor"
 msgstr "Gyártó"
 
@@ -3446,6 +3727,16 @@ msgstr "Eszköz törlése"
 msgid "Wiping device"
 msgstr "Eszköz törlése"
 
+#, rust-format
+msgid ""
+"With this key and the hidden folder “{folder}”, the files open even without "
+"Ashy Pass, using the gocryptfs program. Keep it somewhere safe, away from "
+"this computer."
+msgstr ""
+"Ezzel a kulccsal és a(z) „{folder}” rejtett mappával a fájlok az Ashy Pass "
+"nélkül is megnyithatók, a gocryptfs program segítségével. Tartsa biztonságos "
+"helyen, ettől a számítógéptől távol."
+
 msgid ""
 "With two-step verification on, pCloud e-mails you about the new sign-in: "
 "approve it there and connect again."
@@ -3453,8 +3744,8 @@ msgstr ""
 "Bekapcsolt kétlépcsős azonosításnál a pCloud e-mailt küld az új "
 "bejelentkezésről: hagyja jóvá ott, majd csatlakozzon újra."
 
-msgid "Working..."
-msgstr "Folyamatban..."
+msgid "Working…"
+msgstr "Folyamatban…"
 
 msgid "Write LUKS2 header"
 msgstr "LUKS2 fejléc írása"
@@ -3531,6 +3822,12 @@ msgstr "A tár nem változott. A másolat ide lett mentve:"
 msgid "allocated"
 msgstr "lefoglalt"
 
+#, rust-format
+msgid "and {count} more"
+msgid_plural "and {count} more"
+msgstr[0] "és még {count}"
+msgstr[1] "és még {count}"
+
 msgid "breached"
 msgstr "feltört"
 
@@ -3551,6 +3848,13 @@ msgid_plural "entries synchronized"
 msgstr[0] "bejegyzés szinkronizálva"
 msgstr[1] "bejegyzés szinkronizálva"
 
+msgid "files in the folder are still open in:"
+msgstr "a mappában lévő fájlok még nyitva vannak ezekben:"
+
+msgid "files in the folder are still open; close them and try again"
+msgstr ""
+"a mappában lévő fájlok még nyitva vannak; zárja be őket, és próbálja újra"
+
 msgid "flash storage"
 msgstr "flash tároló"
 
@@ -3559,6 +3863,9 @@ msgstr "szabad"
 
 msgid "free of"
 msgstr "szabad"
+
+msgid "gocryptfs is not installed; install the gocryptfs package"
+msgstr "a gocryptfs nincs telepítve; telepítse a gocryptfs csomagot"
 
 msgid "high"
 msgstr "magas"
@@ -3632,6 +3939,9 @@ msgstr "látott"
 msgid "sent:"
 msgstr "elküldve:"
 
+msgid "sockets, pipes or device files cannot be encrypted:"
+msgstr "a socketek, csövek és eszközfájlok nem titkosíthatók:"
+
 msgid "solid-state"
 msgstr "szilárdtest"
 
@@ -3643,6 +3953,9 @@ msgstr "a lemez megtelt"
 
 msgid "the file or folder does not exist"
 msgstr "a fájl vagy mappa nem létezik"
+
+msgid "the saved key does not open this folder"
+msgstr "a mentett kulcs nem nyitja meg ezt a mappát"
 
 msgid "the vault is locked; unlock it and try again"
 msgstr "a tár zárolva van; oldja fel, és próbálja újra"
@@ -3798,6 +4111,18 @@ msgid "{} word"
 msgid_plural "{} words"
 msgstr[0] "{} szó"
 msgstr[1] "{} szó"
+
+#, rust-format
+msgid "“{name}” cannot be protected yet"
+msgstr "A(z) „{name}” mappa még nem tehető védetté"
+
+#, rust-format
+msgid "“{name}” is not protected"
+msgstr "a(z) „{name}” mappa nem védett"
+
+#, rust-format
+msgid "“{name}” is protected already"
+msgstr "a(z) „{name}” mappa már védett"
 
 #, rust-format
 msgid "“{}” is deleted for good. This cannot be undone."

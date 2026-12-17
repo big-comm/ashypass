@@ -11,8 +11,6 @@ use super::*;
 pub(super) fn build_nextcloud_passwords_group(
     state: SharedState,
     toast: Toaster,
-    parent: gtk::Widget,
-    dialog_slot: DialogSlot,
 ) -> adw::PreferencesGroup {
     let logged_in = state.nextcloud.borrow().is_logged_in();
     let group = adw::PreferencesGroup::builder()
@@ -49,8 +47,6 @@ pub(super) fn build_nextcloud_passwords_group(
         let toast = toast.clone();
         let status = status_row.clone();
         let action_rows = nextcloud_action_rows.clone();
-        let parent_widget = parent.clone();
-        let dialog_slot = dialog_slot.clone();
         configure_row.connect_activated(move |row| {
             // From the argument: a captured copy would make the row hold itself.
             let configure = row.clone();
@@ -101,25 +97,18 @@ pub(super) fn build_nextcloud_passwords_group(
                 return;
             }
             let parent = row.root().and_then(|r| r.downcast::<gtk::Window>().ok());
-            show_nextcloud_dialog(
-                parent.as_ref(),
-                state.clone(),
-                toast.clone(),
-                parent_widget.clone(),
-                dialog_slot.clone(),
-                {
-                    let status = status.clone();
-                    let configure = configure.clone();
-                    let action_rows = action_rows.clone();
-                    move || {
-                        status.set_subtitle(tr!("Configured"));
-                        configure.set_title(tr!("Sign out"));
-                        for row in action_rows.borrow().iter() {
-                            row.set_sensitive(true);
-                        }
+            show_nextcloud_dialog(parent.as_ref(), state.clone(), toast.clone(), {
+                let status = status.clone();
+                let configure = configure.clone();
+                let action_rows = action_rows.clone();
+                move || {
+                    status.set_subtitle(tr!("Configured"));
+                    configure.set_title(tr!("Sign out"));
+                    for row in action_rows.borrow().iter() {
+                        row.set_sensitive(true);
                     }
-                },
-            );
+                }
+            });
         });
     }
     group.add(&configure_row);
@@ -137,16 +126,12 @@ pub(super) fn build_nextcloud_passwords_group(
     {
         let state = state.clone();
         let toast = toast.clone();
-        let parent_widget = parent.clone();
-        let dialog_slot = dialog_slot.clone();
         sync_row.connect_activated(move |row| {
             let parent = row.root().and_then(|r| r.downcast::<gtk::Window>().ok());
             run_nextcloud_sync(
                 parent.as_ref(),
                 state.clone(),
                 toast.clone(),
-                Some(parent_widget.clone()),
-                Some(dialog_slot.clone()),
                 Some(row.clone()),
             );
         });
@@ -269,8 +254,6 @@ pub(super) fn show_nextcloud_dialog<F>(
     parent: Option<&gtk::Window>,
     state: SharedState,
     toast: Toaster,
-    unlock_parent: gtk::Widget,
-    dialog_slot: DialogSlot,
     on_saved: F,
 ) where
     F: Fn() + 'static,
@@ -311,8 +294,6 @@ pub(super) fn show_nextcloud_dialog<F>(
         let pass_row = pass_row.clone();
         let on_saved = on_saved.clone();
         let parent_window = parent_window.clone();
-        let unlock_parent = unlock_parent.clone();
-        let dialog_slot = dialog_slot.clone();
         dialog.connect_response(None, move |_dlg, resp| {
             if resp != "save" {
                 return;
@@ -327,8 +308,6 @@ pub(super) fn show_nextcloud_dialog<F>(
             let toast_done = toast.clone();
             let on_saved_done = on_saved.clone();
             let parent_window_done = parent_window.clone();
-            let unlock_parent_done = unlock_parent.clone();
-            let dialog_slot_done = dialog_slot.clone();
             run_background(
                 move || {
                     let result = client.login(cfg);
@@ -344,8 +323,6 @@ pub(super) fn show_nextcloud_dialog<F>(
                                 parent_window_done.as_ref(),
                                 state_done.clone(),
                                 toast_done.clone(),
-                                unlock_parent_done.clone(),
-                                dialog_slot_done.clone(),
                             );
                         }
                         Err(e) => show_toast(
@@ -368,12 +345,9 @@ pub(super) fn show_nextcloud_initial_sync_dialog(
     parent: Option<&gtk::Window>,
     state: SharedState,
     toast: Toaster,
-    unlock_parent: gtk::Widget,
-    dialog_slot: DialogSlot,
 ) {
+    // The vault locked while signing in, and Settings closed with it.
     if !state.vault.borrow().is_unlocked() {
-        show_toast(&toast, tr!("Unlock the vault first"));
-        show_settings_unlock_dialog(&unlock_parent, state, toast, dialog_slot);
         return;
     }
 
@@ -391,14 +365,7 @@ pub(super) fn show_nextcloud_initial_sync_dialog(
     let parent_window = parent.cloned();
     dialog.connect_response(None, move |dlg, response| {
         if response == "sync" {
-            run_nextcloud_sync(
-                parent_window.as_ref(),
-                state.clone(),
-                toast.clone(),
-                None,
-                None,
-                None,
-            );
+            run_nextcloud_sync(parent_window.as_ref(), state.clone(), toast.clone(), None);
         }
         dlg.close();
     });
@@ -409,22 +376,11 @@ pub(super) fn run_nextcloud_sync(
     parent: Option<&gtk::Window>,
     state: SharedState,
     toast: Toaster,
-    unlock_parent: Option<gtk::Widget>,
-    dialog_slot: Option<DialogSlot>,
     active_row: Option<adw::ActionRow>,
 ) {
     use ashypass_core::sync::{nextcloud_engine, ConflictResolution};
     if !state.vault.borrow().is_unlocked() {
         show_toast(&toast, tr!("Unlock the vault first"));
-        if let (Some(unlock_parent), Some(dialog_slot)) = (unlock_parent, dialog_slot) {
-            show_settings_unlock_dialog(&unlock_parent, state, toast, dialog_slot);
-        } else {
-            show_message_dialog(
-                parent,
-                tr!("Vault must be unlocked to configure"),
-                tr!("Unlock the vault first"),
-            );
-        }
         return;
     }
     let (db_path, session_key) = match state.vault.borrow().session_reopen_parts() {

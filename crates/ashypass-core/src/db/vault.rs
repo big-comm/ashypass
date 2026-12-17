@@ -32,8 +32,13 @@ pub const MIN_QUICK_UNLOCK_PIN_LENGTH: usize = 4;
 mod folder_sync;
 #[path = "vault_folders.rs"]
 mod folders;
+#[cfg(target_os = "linux")]
+#[path = "vault_protected_folders.rs"]
+mod protected_folders;
 pub use folder_sync::SyncItem;
 pub use folders::NextcloudFolderOp;
+#[cfg(target_os = "linux")]
+pub use protected_folders::ProtectedFolderRecord;
 
 type ChangeListener = Rc<dyn Fn() + 'static>;
 type EncryptedEntryRow = (i64, Vec<u8>, Option<Vec<u8>>, Option<Vec<u8>>);
@@ -2121,6 +2126,8 @@ impl Vault {
             "password_encrypted",
         )?;
         let attachments = collect_encrypted_blobs(&tx, "attachments", "id", "ciphertext")?;
+        let protected_folders =
+            collect_encrypted_blobs(&tx, "protected_folders", "id", "secrets_encrypted")?;
         // Cards, identities and extra websites: forgetting these here would
         // leave them unreadable after the master password changes.
         let extras = collect_optional_blobs(&tx, "passwords", "extra_encrypted")?;
@@ -2186,6 +2193,12 @@ impl Vault {
                 trash_history,
             ),
             ("attachments", "id", "ciphertext", attachments),
+            (
+                "protected_folders",
+                "id",
+                "secrets_encrypted",
+                protected_folders,
+            ),
             (
                 "attachments_trash",
                 "original_attachment_id",

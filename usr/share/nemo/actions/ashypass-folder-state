@@ -1,0 +1,40 @@
+#!/bin/sh
+# Usage: ashypass-folder-state unprotected|locked|open FOLDER
+# Exits 0 when FOLDER is in that state, so Nemo shows each Ashy Pass action
+# only on the folders it applies to.
+
+folder=$(readlink -f -- "$2") || exit 1
+[ -d "$folder" ] || exit 1
+name=${folder##*/}
+case $name in
+.*.ashypass) exit 1 ;;
+esac
+
+if [ ! -d "${folder%/*}/.$name.ashypass" ]; then
+	[ "$1" = unprotected ]
+	exit
+fi
+
+# Field 5 of mountinfo is the mount point, with space, tab, newline and
+# backslash written as octal escapes; the file system type follows " - ".
+if FOLDER=$folder awk '
+	{
+		for (i = 7; i < NF && $i != "-"; i++)
+			;
+		if ($(i + 1) != "fuse.gocryptfs")
+			next
+		point = $5
+		gsub(/\\040/, " ", point)
+		gsub(/\\011/, "\t", point)
+		gsub(/\\012/, "\n", point)
+		gsub(/\\134/, "\\", point)
+		if (point == ENVIRON["FOLDER"]) {
+			found = 1
+			exit
+		}
+	}
+	END { exit !found }' /proc/self/mountinfo; then
+	[ "$1" = open ]
+else
+	[ "$1" = locked ]
+fi

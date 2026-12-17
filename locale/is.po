@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ashypass\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-31 15:37-0300\n"
+"POT-Creation-Date: 2026-12-17 16:04-0300\n"
 "PO-Revision-Date: 2026-05-12 19:34\n"
 "Last-Translator: Translation Automator <auto@translator.ai>\n"
 "Language-Team: Icelandic <is@li.org>\n"
@@ -51,6 +51,12 @@ msgid ""
 msgstr ""
 "Lykilorð er rangt: lykilorð skrárinnar eða aðallykilorð afritsins. Engu var "
 "breytt."
+
+#, rust-format
+msgid "A protected folder is still open"
+msgid_plural "{count} protected folders are still open"
+msgstr[0] "{count} varin mappa er enn opin"
+msgstr[1] "{count} varðar möppur eru enn opnar"
 
 msgid "A warning appears before it locks, with time to keep using it"
 msgstr "Viðvörun birtist áður en hún læsist, með tíma til að halda áfram"
@@ -172,6 +178,9 @@ msgstr "Leyfa TRIM í gegnum dulkóðaða vörpun"
 msgid "Allow the browser extension"
 msgstr "Leyfa vafraviðbótina"
 
+msgid "Also in the file manager"
+msgstr "Einnig í skráastjóranum"
+
 msgid ""
 "Another device deleted them from the encrypted sync folder. If that was you, "
 "they move to Deleted items here. If not, keep them: they are sent to the "
@@ -217,6 +226,15 @@ msgstr "Beiti staðbundnum eyðingum"
 
 msgid "Ashy Pass backups"
 msgstr "Öryggisafrit Ashy Pass"
+
+msgid ""
+"Ashy Pass cannot read these files or folders, or cannot empty them because "
+"they belong to another user. Change their permissions or owner, or move them "
+"out of the folder, then try again."
+msgstr ""
+"Ashy Pass getur ekki lesið þessar skrár eða möppur, eða getur ekki tæmt þær "
+"því þær tilheyra öðrum notanda. Breyttu heimildum þeirra eða eiganda, eða "
+"færðu þær út úr möppunni og reyndu svo aftur."
 
 msgid ""
 "Ashy Pass cannot recover the master password, and there is no PIN on this "
@@ -425,6 +443,13 @@ msgid "Choose a backup"
 msgstr "Veldu öryggisafrit"
 
 msgid ""
+"Choose a folder and Ashy Pass encrypts what is in it. It opens when you "
+"unlock the vault and locks with it."
+msgstr ""
+"Veldu möppu og Ashy Pass dulkóðar innihald hennar. Hún opnast þegar þú opnar "
+"hvelfinguna og læsist með henni."
+
+msgid ""
 "Choose a master password. It protects everything you keep in Ashy Pass on "
 "this computer."
 msgstr ""
@@ -513,6 +538,13 @@ msgstr "Loka virkri vörpun"
 msgid "Close mapping"
 msgstr "Loka vörpun"
 
+msgid ""
+"Close the programs using them, then try again. Quitting now leaves them "
+"readable by any program until Ashy Pass locks them."
+msgstr ""
+"Lokaðu forritunum sem nota þær og reyndu svo aftur. Ef þú hættir núna geta "
+"öll forrit lesið þær þar til Ashy Pass læsir þeim."
+
 msgid "Closing mapping"
 msgstr "Loka vörpun"
 
@@ -575,9 +607,6 @@ msgstr "Staðfesta"
 
 msgid "Confirm Device"
 msgstr "Staðfesta tæki"
-
-msgid "Confirm Password"
-msgstr "Staðfesta lykilorð"
 
 msgid "Confirm master password"
 msgstr "Staðfesta aðallykilorð"
@@ -780,9 +809,6 @@ msgstr "Ekki tókst að opna hvelfinguna"
 msgid "Create"
 msgstr "Búa til"
 
-msgid "Create Master Password"
-msgstr "Búa til aðallykilorð"
-
 msgid "Create backup"
 msgstr "Búa til öryggisafrit"
 
@@ -886,6 +912,10 @@ msgstr "Tæki"
 msgid "Device path"
 msgstr "Slóð tækis"
 
+#, rust-format
+msgid "Did not work: {reason}"
+msgstr "Tókst ekki: {reason}"
+
 msgid "Digits"
 msgstr "Tölustafir"
 
@@ -921,6 +951,13 @@ msgstr "Drif læst"
 
 msgid "Duplicate items"
 msgstr "Tvítekin atriði"
+
+msgid ""
+"Each folder has its own key, kept in your vault. It comes along in vault "
+"backups."
+msgstr ""
+"Hver mappa hefur sinn eigin lykil sem er geymdur í hvelfingunni. Hann fylgir "
+"með í öryggisafritum hvelfingarinnar."
 
 msgid ""
 "Each icon is downloaded from the site itself, which sees your internet "
@@ -964,6 +1001,9 @@ msgstr "Dulkóða KeePass útflutning"
 
 msgid "Encrypt again"
 msgstr "Dulrita aftur"
+
+msgid "Encrypt the files of a folder"
+msgstr "Dulkóða skrár í möppu"
 
 msgid "Encrypted as"
 msgstr "Dulritað sem"
@@ -1131,14 +1171,14 @@ msgstr "FIDO2 lykilsæti bætt við"
 msgid "FIDO2 vault protection unavailable"
 msgstr "FIDO2-vörn hvelfingarinnar er ekki tiltæk"
 
+msgid "FOLDER"
+msgstr "MAPPA"
+
 msgid "Failed"
 msgstr "Mistókst"
 
 msgid "Failed to scan drives"
 msgstr "Mistókst að skanna drif"
-
-msgid "Failed to unlock vault"
-msgstr "Mistókst að opna hvelfingu"
 
 msgid "Favorite"
 msgstr "Eftirlæti"
@@ -1352,6 +1392,9 @@ msgstr ""
 msgid "History cleared"
 msgstr "Ferill hreinsaður"
 
+msgid "How it works"
+msgstr "Hvernig þetta virkar"
+
 msgid "How the master password becomes the encryption key"
 msgstr "Hvernig aðallykilorðið verður að dulkóðunarlykli"
 
@@ -1469,6 +1512,9 @@ msgstr "Innri villa: drifið var ekki athugað"
 msgid "It can be restored from Deleted items."
 msgstr "Hægt er að endurheimta hana úr Eydd atriði."
 
+msgid "It is empty: what you put in it from now on is encrypted."
+msgstr "Hún er tóm: það sem þú setur í hana héðan í frá verður dulkóðað."
+
 msgid ""
 "It opens the vault on this computer. Nobody can recover it for you — not "
 "even Ashy Pass."
@@ -1482,8 +1528,29 @@ msgstr "Skáletrað (Ctrl+I)"
 msgid "Items stay here and in the folder; connecting again merges them"
 msgstr "Atriðin haldast hér og í möppunni; ný tenging sameinar þau"
 
+msgid ""
+"Its files are decrypted back into the folder, readable by any program, and "
+"the hidden encrypted folder is deleted."
+msgstr ""
+"Skrárnar eru afkóðaðar aftur í möppuna, þar sem öll forrit geta lesið þær, "
+"og földu dulkóðuðu möppunni er eytt."
+
 msgid "Its user, password and other details appear here."
 msgstr "Notandi, lykilorð og aðrar upplýsingar hennar birtast hér."
+
+#, rust-format
+msgid ""
+"Its {count} file ({size}) moves into the encrypted area, on the same disk. "
+"Leave it alone until it finishes."
+msgid_plural ""
+"Its {count} files ({size}) move into the encrypted area, on the same disk. "
+"Leave them alone until it finishes."
+msgstr[0] ""
+"{count} skrá ({size}) í möppunni er færð á dulkóðaða svæðið, á sama diski. "
+"Láttu hana vera þar til þessu lýkur."
+msgstr[1] ""
+"{count} skrár ({size}) í möppunni eru færðar á dulkóðaða svæðið, á sama "
+"diski. Láttu þær vera þar til þessu lýkur."
 
 msgid "KeePass export complete"
 msgstr "KeePass-útflutningi lokið"
@@ -1582,14 +1649,35 @@ msgstr "Ljóst"
 msgid "Lock"
 msgstr "Læsa"
 
+msgid "Lock a protected folder"
+msgstr "Læsa varinni möppu"
+
 msgid "Lock after inactivity"
 msgstr "Læsa eftir aðgerðaleysi"
+
+msgid "Lock all"
+msgstr "Læsa öllum"
 
 msgid "Lock the vault now (Ctrl+L)"
 msgstr "Læsa hvelfingunni núna (Ctrl+L)"
 
 msgid "Lock when the screen locks or the computer sleeps"
 msgstr "Læsa þegar skjárinn læsist eða tölvan fer í biðstöðu"
+
+msgid "Lock with Ashy Pass"
+msgstr "Læsa með Ashy Pass"
+
+msgid "Locked"
+msgstr "Læst"
+
+msgid "Locked folder - open it with Ashy Pass.txt"
+msgstr "Læst mappa - opnaðu hana með Ashy Pass.txt"
+
+msgid "Locked · opens with Ashy Pass"
+msgstr "Læst · opnast með Ashy Pass"
+
+msgid "Locked, nobody can read them"
+msgstr "Læstar, enginn getur lesið þær"
 
 msgid "Login name"
 msgstr "Innskráningarnafn"
@@ -1636,9 +1724,6 @@ msgstr "Aðalvalmynd"
 msgid "Make a backup"
 msgstr "Taktu öryggisafrit"
 
-msgid "Master Password"
-msgstr "Aðal lykilorð"
-
 msgid "Master password"
 msgstr "Aðallykilorð"
 
@@ -1676,6 +1761,9 @@ msgstr "Nútímalegur lykilorðsgjafi og dulkóðuð lykilorðahvelfing"
 msgid "Monochrome"
 msgstr "Einlitt"
 
+msgid "More"
+msgstr "Meira"
+
 msgid "More actions"
 msgstr "Fleiri aðgerðir"
 
@@ -1688,11 +1776,28 @@ msgstr "Færa í Eyddar færslur"
 msgid "Moved to Deleted items"
 msgstr "Fært í Eydd atriði"
 
+#, rust-format
+msgid "Moving files: {done} of {total}"
+msgid_plural "Moving files: {done} of {total}"
+msgstr[0] "Flyt skrár: {done} af {total}"
+msgstr[1] "Flyt skrár: {done} af {total}"
+
 msgid "My passwords"
 msgstr "Lykilorðin mín"
 
 msgid "Name"
 msgstr "Heiti"
+
+msgid ""
+"Names and contents are encrypted, in a hidden folder next to the protected "
+"one that stays encrypted when copied to a backup or a cloud. While the "
+"folder is open, a program that copies the folder around it, such as a cloud "
+"client, copies its files unencrypted."
+msgstr ""
+"Nöfn og innihald eru dulkóðuð, í falinni möppu við hliðina á þeirri vörðu, "
+"sem helst dulkóðuð þegar hún er afrituð í öryggisafrit eða í skýið. Á meðan "
+"mappan er opin afritar forrit sem afritar möppuna sem hún er í, til dæmis "
+"skýjaforrit, skrárnar hennar ódulkóðaðar."
 
 msgid "Names, accounts and sites were searched."
 msgstr "Leitað var í nöfnum, aðgöngum og vefsvæðum."
@@ -1787,6 +1892,9 @@ msgstr "Engin tvítekin atriði"
 msgid "No external drives detected"
 msgstr "Engin ytri drif fundust"
 
+msgid "No extra password"
+msgstr "Ekkert aukalykilorð"
+
 msgid "No file chosen"
 msgstr "Engin skrá valin"
 
@@ -1807,6 +1915,9 @@ msgstr "Engin lykilorð fundust fyrir"
 
 msgid "No previous passwords"
 msgstr "Engin fyrri lykilorð"
+
+msgid "No protected folders"
+msgstr "Engar varðar möppur"
 
 msgid "No security key or recovery phrase changes can be made in this version."
 msgstr ""
@@ -1921,6 +2032,15 @@ msgid "On"
 msgstr "Kveikt"
 
 msgid ""
+"On an SSD, traces of the original files can stay on the disk until they are "
+"overwritten. For real secrets, protect an empty folder and put the files in "
+"afterwards."
+msgstr ""
+"Á SSD-diski geta leifar af upprunalegu skránum orðið eftir þar til skrifað "
+"er yfir þær. Fyrir raunveruleg leyndarmál skaltu verja tóma möppu og setja "
+"skrárnar í hana eftir á."
+
+msgid ""
 "On the site you want to protect, open the two-step verification settings and "
 "choose an authenticator app. Read the QR code it shows, or copy the setup "
 "key (the letters and numbers shown under the QR code, often behind “Can't "
@@ -1965,11 +2085,21 @@ msgstr ""
 "svo texti sem þú afritaðir síðar í öðru forriti helst. Forrit sem halda "
 "feril klippispjaldsins geta geymt afrit sem Ashy Pass getur ekki fjarlægt."
 
+msgid ""
+"Only folders protected by Ashy Pass open and lock with it. Right-click it "
+"and choose Protect with Ashy Pass to protect it."
+msgstr ""
+"Aðeins möppur sem Ashy Pass ver opnast og læsast með því. Hægrismelltu á "
+"möppuna og veldu Verja með Ashy Pass til að verja hana."
+
 msgid "Only needed when a site has specific rules"
 msgstr "Aðeins nauðsynlegt þegar vefsvæði hefur sérstakar reglur"
 
 msgid "Only when some entries come from Nextcloud Passwords and others do not"
 msgstr "Aðeins þegar sumar færslur koma úr Nextcloud Passwords og aðrar ekki"
+
+msgid "Open"
+msgstr "Opna"
 
 msgid "Open Dropbox"
 msgstr "Opna Dropbox"
@@ -1979,6 +2109,9 @@ msgstr "Opnaðu Dropbox, leyfðu Ashy Pass og límdu kóðann sem birtist"
 
 msgid "Open a password and mark the star to find it faster."
 msgstr "Opnaðu lykilorð og merktu við stjörnuna til að finna það hraðar."
+
+msgid "Open a protected folder"
+msgstr "Opna varða möppu"
 
 msgid "Open automatically at login"
 msgstr "Opna sjálfkrafa við innskráningu"
@@ -1995,6 +2128,9 @@ msgstr "Opna mynd…"
 msgid "Open in the store"
 msgstr "Opna í versluninni"
 
+msgid "Open or lock it from this page or from the file manager."
+msgstr "Opnaðu hana eða læstu henni af þessari síðu eða úr skráastjóranum."
+
 msgid "Open the encrypted volume"
 msgstr "Opna dulkóðaða gagnasvæðið"
 
@@ -2003,6 +2139,12 @@ msgstr "Opna vefsvæðið"
 
 msgid "Open website"
 msgstr "Opna vefsvæði"
+
+msgid "Open when Ashy Pass unlocks"
+msgstr "Opna þegar Ashy Pass er opnað"
+
+msgid "Open with Ashy Pass"
+msgstr "Opna með Ashy Pass"
 
 msgid "Open your browser once, then connect"
 msgstr "Opnaðu vafrann einu sinni og tengdu svo"
@@ -2111,9 +2253,6 @@ msgstr "Lykilorð öryggisafritsins"
 msgid "Password of the backup file"
 msgstr "Lykilorð öryggisafritsskrárinnar"
 
-msgid "Password too short"
-msgstr "Lykilorðið er of stutt"
-
 msgid "Password-protected .kdbx database"
 msgstr ".kdbx-gagnagrunnur varinn með lykilorði"
 
@@ -2176,11 +2315,30 @@ msgstr "Undirbý…"
 msgid "Previous passwords kept by Ashy Pass when this one was changed."
 msgstr "Fyrri lykilorð sem Ashy Pass geymdi þegar þessu var breytt."
 
+msgid "Protect"
+msgstr "Verja"
+
+msgid "Protect a folder"
+msgstr "Verja möppu"
+
+msgid "Protect a folder…"
+msgstr "Verja möppu…"
+
+msgid "Protect with Ashy Pass"
+msgstr "Verja með Ashy Pass"
+
+#, rust-format
+msgid "Protect “{name}”?"
+msgstr "Verja „{name}“?"
+
 msgid "Protected by a password you choose"
 msgstr "Varið með lykilorði sem þú velur"
 
 msgid "Protected by a password. Opens in KeePass, KeePassXC and other apps"
 msgstr "Varið með lykilorði. Opnast í KeePass, KeePassXC og öðrum forritum"
+
+msgid "Protected folders"
+msgstr "Varðar möppur"
 
 msgid "Protection"
 msgstr "Vörn"
@@ -2193,6 +2351,9 @@ msgstr "Fljótlegra en aðal lykilorðið á þessari tölvu"
 
 msgid "Quit"
 msgstr "Hætta"
+
+msgid "Quit Anyway"
+msgstr "Hætta samt"
 
 msgid "Random pass (slowest)"
 msgstr "Handahófslykilorð (hægast)"
@@ -2218,6 +2379,13 @@ msgstr "Mælt með fyrir aðganga sem þú geymir í hvelfingunni."
 msgid "Reconciled items"
 msgstr "Samræmdar færslur"
 
+#, rust-format
+msgid "Recovery key of “{name}”"
+msgstr "Endurheimtarlykill fyrir „{name}“"
+
+msgid "Recovery key…"
+msgstr "Endurheimtarlykill…"
+
 msgid "Refresh listing"
 msgstr "Endurnýja lista"
 
@@ -2239,6 +2407,9 @@ msgstr "Fjartengd kynslóð:"
 msgid "Remove"
 msgstr "Fjarlægja"
 
+msgid "Remove and Continue"
+msgstr "Fjarlægja og halda áfram"
+
 msgid "Remove attachment"
 msgstr "Fjarlægja viðhengi"
 
@@ -2254,11 +2425,24 @@ msgstr "Fjarlægja möppu"
 msgid "Remove from favorites"
 msgstr "Fjarlægja úr eftirlæti"
 
+msgid "Remove from list"
+msgstr "Fjarlægja af listanum"
+
+msgid "Remove protection"
+msgstr "Fjarlægja vörn"
+
+msgid "Remove protection…"
+msgstr "Fjarlægja vörn…"
+
 msgid "Remove table"
 msgstr "Fjarlægja töflu"
 
 msgid "Remove the old copy?"
 msgstr "Fjarlægja gamla afritið?"
+
+#, rust-format
+msgid "Remove the protection of “{name}”?"
+msgstr "Fjarlægja vörnina af „{name}“?"
 
 msgid "Remove the verification code from"
 msgstr "Fjarlægja staðfestingarkóðann úr"
@@ -2323,6 +2507,12 @@ msgstr "Endurheimti afritið…"
 
 msgid "Retention"
 msgstr "Geymslutími"
+
+msgid ""
+"Right-click a folder in Files, Dolphin or Nemo to protect, open or lock it."
+msgstr ""
+"Hægrismelltu á möppu í Skrár, Dolphin eða Nemo til að verja hana, opna hana "
+"eða læsa henni."
 
 msgid "Rose"
 msgstr "Rós"
@@ -2526,6 +2716,9 @@ msgstr "Sýna táknmyndir vefsvæða"
 msgid "Show icons beside the codes"
 msgstr "Sýna tákn við kóðana"
 
+msgid "Show in file manager"
+msgstr "Sýna í skráastjóra"
+
 msgid "Show only favorites"
 msgstr "Sýna aðeins eftirlæti"
 
@@ -2591,6 +2784,13 @@ msgstr "Skref 2 af 3"
 
 msgid "Step 3 of 3"
 msgstr "Skref 3 af 3"
+
+msgid "Still open: files in it are in use"
+msgstr "Enn opin: skrár í henni eru í notkun"
+
+#, rust-format
+msgid "Still open: in use by {programs}"
+msgstr "Enn opin: í notkun hjá {programs}"
 
 msgid "Strength"
 msgstr "Styrkur"
@@ -2752,6 +2952,10 @@ msgstr[1] "Afritið var yfirfarið og inniheldur {} færslur."
 msgid "The current master password is incorrect. Nothing was changed."
 msgstr "Núverandi aðallykilorð er rangt. Engu var breytt."
 
+#, rust-format
+msgid "The encrypted files of “{name}” are gone"
+msgstr "Dulkóðuðu skrárnar í „{name}“ eru horfnar"
+
 msgid ""
 "The extension asks for your master password and keeps the vault open only "
 "until the automatic lock. If “Open automatically at login” is on, it opens "
@@ -2768,8 +2972,57 @@ msgstr ""
 "Skrifað er yfir skrána og henni eytt. Núverandi hvelfing þín verður ekki "
 "fyrir áhrifum."
 
+#, rust-format
+msgid ""
+"The folder holds a device file, or a socket or pipe in use by a program, "
+"which cannot be encrypted. Move it out of the folder, or close the program, "
+"then try again."
+msgid_plural ""
+"The folder holds {count} sockets, pipes or device files, which cannot be "
+"encrypted, and some are devices or in use by a program. Move them out of the "
+"folder, or close the programs, then try again."
+msgstr[0] ""
+"Í möppunni er {count} tækjaskrá, eða sökkull eða pípa sem forrit notar, og "
+"ekki er hægt að dulkóða hana. Færðu hana úr möppunni eða lokaðu forritinu og "
+"reyndu aftur."
+msgstr[1] ""
+"Í möppunni eru {count} sökklar, pípur eða tækjaskrár sem ekki er hægt að "
+"dulkóða, og sumar eru tæki eða forrit notar þær. Færðu þær úr möppunni eða "
+"lokaðu forritunum og reyndu aftur."
+
+#, rust-format
+msgid ""
+"The folder holds a socket or pipe: a file programs use to talk to each "
+"other, which holds no data and cannot be encrypted. No program is using it "
+"now, so it can be removed."
+msgid_plural ""
+"The folder holds {count} sockets or pipes: files programs use to talk to "
+"each other, which hold no data and cannot be encrypted. No program is using "
+"them now, so they can be removed."
+msgstr[0] ""
+"Í möppunni er {count} sökkull eða pípa: skrá sem forrit nota til að tala "
+"saman. Hún geymir engin gögn og ekki er hægt að dulkóða hana. Ekkert forrit "
+"notar hana núna, svo það má fjarlægja hana."
+msgstr[1] ""
+"Í möppunni eru {count} sökklar eða pípur: skrár sem forrit nota til að tala "
+"saman. Þær geyma engin gögn og ekki er hægt að dulkóða þær. Ekkert forrit "
+"notar þær núna, svo það má fjarlægja þær."
+
 msgid "The folder is empty."
 msgstr "Mappan er tóm."
+
+msgid "The folder was not protected"
+msgstr "Mappan var ekki varin"
+
+#, rust-format
+msgid ""
+"The hidden folder {path} was deleted or moved. If it is in the trash, "
+"restore it and choose Open. Otherwise remove the folder from the list: what "
+"is left in it becomes an ordinary folder."
+msgstr ""
+"Falda mappan {path} var færð eða henni eytt. Ef hún er í ruslinu skaltu "
+"endurheimta hana og velja Opna. Annars skaltu fjarlægja möppuna af listanum: "
+"það sem eftir er í henni verður venjuleg mappa."
 
 msgid ""
 "The image is read on this computer only. A screen capture is deleted right "
@@ -2916,6 +3169,13 @@ msgstr[0] ""
 msgstr[1] ""
 "{} lykilorð í henni verða áfram í hvelfingunni og færast í „Engin mappa“."
 
+msgid ""
+"Their files stay encrypted on the disk. They open when you unlock Ashy Pass "
+"and lock with it."
+msgstr ""
+"Skrárnar í þeim haldast dulkóðaðar á diskinum. Þær opnast þegar þú opnar "
+"Ashy Pass og læsast með því."
+
 msgid "There is no PIN on this computer. Nothing was changed."
 msgstr "Ekkert PIN-númer er á þessari tölvu. Engu var breytt."
 
@@ -2991,6 +3251,13 @@ msgstr ""
 "tryggt að þetta sé enn sama drifið þegar því er eytt. Ekki er hægt að "
 "dulrita það hér."
 
+msgid ""
+"This drive uses FAT, exFAT or NTFS, which cannot keep a locked folder read-"
+"only. Choose a folder on another drive."
+msgstr ""
+"Þetta drif notar FAT, exFAT eða NTFS, sem geta ekki haldið læstri möppu "
+"skrifvarinni. Veldu möppu á öðru drifi."
+
 msgid "This file can be read without a password"
 msgstr "Þessa skrá er hægt að lesa án lykilorðs"
 
@@ -3005,6 +3272,15 @@ msgstr "Þessi mappa er þegar til"
 
 msgid "This folder is empty"
 msgstr "Þessi mappa er tóm"
+
+msgid ""
+"This folder is protected by Ashy Pass. Its files are encrypted in the hidden "
+"folder next to it. Unlock Ashy Pass, or right-click the folder and choose "
+"Open with Ashy Pass, to see them."
+msgstr ""
+"Þessi mappa er varin af Ashy Pass. Skrárnar í henni eru dulkóðaðar í földu "
+"möppunni við hliðina á henni. Opnaðu Ashy Pass, eða hægrismelltu á möppuna "
+"og veldu Opna með Ashy Pass, til að sjá þær."
 
 msgid ""
 "This image could not be opened. Use a PNG, JPEG or WebP picture of up to 20 "
@@ -3075,6 +3351,9 @@ msgstr "Ruslið er tómt."
 msgid "Trashed entries"
 msgstr "Færslur í rusli"
 
+msgid "Try again"
+msgstr "Reyna aftur"
+
 msgid "Turn off"
 msgstr "Slökkva"
 
@@ -3135,9 +3414,6 @@ msgstr "Opna"
 msgid "Unlock Drive"
 msgstr "Opna drif"
 
-msgid "Unlock Vault"
-msgstr "Opna hvelfingu"
-
 msgid "Unlock the vault first"
 msgstr "Opnaðu hvelfinguna fyrst"
 
@@ -3164,6 +3440,9 @@ msgstr "Aflæstu með aðallykilorði afritsins."
 
 msgid "Unlock your vault"
 msgstr "Aflæstu hvelfingunni þinni"
+
+msgid "Unlocked"
+msgstr "Ólæst"
 
 msgid "Unlocked at"
 msgstr "Opnað kl."
@@ -3300,9 +3579,6 @@ msgid "Vault locked. Open windows were closed; unsaved changes were discarded."
 msgstr ""
 "Hvelfingunni læst. Opnum gluggum var lokað og óvistuðum breytingum hent."
 
-msgid "Vault must be unlocked to configure"
-msgstr "Hvelfingin verður að vera opnuð til að stilla"
-
 msgid "Vendor"
 msgstr "Framleiðandi"
 
@@ -3404,6 +3680,16 @@ msgstr "Þurrka tæki"
 msgid "Wiping device"
 msgstr "Þurrka tæki"
 
+#, rust-format
+msgid ""
+"With this key and the hidden folder “{folder}”, the files open even without "
+"Ashy Pass, using the gocryptfs program. Keep it somewhere safe, away from "
+"this computer."
+msgstr ""
+"Með þessum lykli og földu möppunni „{folder}“ er hægt að opna skrárnar án "
+"Ashy Pass, með forritinu gocryptfs. Geymdu hann á öruggum stað, fjarri "
+"þessari tölvu."
+
 msgid ""
 "With two-step verification on, pCloud e-mails you about the new sign-in: "
 "approve it there and connect again."
@@ -3411,8 +3697,8 @@ msgstr ""
 "Með tveggja þrepa staðfestingu sendir pCloud þér tölvupóst um nýju "
 "innskráninguna: samþykktu hana þar og tengstu aftur."
 
-msgid "Working..."
-msgstr "Vinn..."
+msgid "Working…"
+msgstr "Vinn…"
 
 msgid "Write LUKS2 header"
 msgstr "Skrifa LUKS2 haus"
@@ -3488,6 +3774,12 @@ msgstr "Hvelfingunni þinni var ekki breytt. Afritið var vistað í:"
 msgid "allocated"
 msgstr "úthlutað"
 
+#, rust-format
+msgid "and {count} more"
+msgid_plural "and {count} more"
+msgstr[0] "og {count} í viðbót"
+msgstr[1] "og {count} í viðbót"
+
 msgid "breached"
 msgstr "brotist inn"
 
@@ -3508,6 +3800,12 @@ msgid_plural "entries synchronized"
 msgstr[0] "færsla samstillt"
 msgstr[1] "færslur samstilltar"
 
+msgid "files in the folder are still open in:"
+msgstr "skrár í möppunni eru enn opnar í:"
+
+msgid "files in the folder are still open; close them and try again"
+msgstr "skrár í möppunni eru enn opnar; lokaðu þeim og reyndu aftur"
+
 msgid "flash storage"
 msgstr "flassgeymslu"
 
@@ -3516,6 +3814,9 @@ msgstr "laust"
 
 msgid "free of"
 msgstr "laust af"
+
+msgid "gocryptfs is not installed; install the gocryptfs package"
+msgstr "gocryptfs er ekki uppsett; settu upp gocryptfs-pakkann"
 
 msgid "high"
 msgstr "mikill"
@@ -3589,6 +3890,9 @@ msgstr "séð"
 msgid "sent:"
 msgstr "sent:"
 
+msgid "sockets, pipes or device files cannot be encrypted:"
+msgstr "ekki er hægt að dulkóða sökkla, pípur og tækjaskrár:"
+
 msgid "solid-state"
 msgstr "solid-state"
 
@@ -3600,6 +3904,9 @@ msgstr "diskurinn er fullur"
 
 msgid "the file or folder does not exist"
 msgstr "skráin eða mappan er ekki til"
+
+msgid "the saved key does not open this folder"
+msgstr "vistaði lykillinn opnar ekki þessa möppu"
 
 msgid "the vault is locked; unlock it and try again"
 msgstr "hvelfingin er læst; opnaðu hana og reyndu aftur"
@@ -3751,6 +4058,18 @@ msgid "{} word"
 msgid_plural "{} words"
 msgstr[0] "{} orð"
 msgstr[1] "{} orð"
+
+#, rust-format
+msgid "“{name}” cannot be protected yet"
+msgstr "Ekki er enn hægt að verja „{name}“"
+
+#, rust-format
+msgid "“{name}” is not protected"
+msgstr "„{name}“ er ekki varin"
+
+#, rust-format
+msgid "“{name}” is protected already"
+msgstr "„{name}“ er þegar varin"
 
 #, rust-format
 msgid "“{}” is deleted for good. This cannot be undone."

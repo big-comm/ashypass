@@ -82,11 +82,20 @@ Nothing leaves your machine unless you turn on a sync or backup service. The vau
 - **Fills only the site the login belongs to**, and only after a click — a page can never obtain another site's password. Matching uses the Public Suffix List and the port.
 - Source and build instructions: [`browser-extension/`](browser-extension/README.md); protocol: [`PROTOCOL.md`](browser-extension/PROTOCOL.md).
 
+### Protected folders
+- **Encrypt a folder in place** (*Protected folders → Protect a folder…*, or right-click it in Files, Dolphin or Nemo). Its names and contents are encrypted with [gocryptfs](https://nuetzlich.net/gocryptfs/) into the hidden folder `.NAME.ashypass` next to it, which can go to a backup or a cloud as it is. Files and Nemo offer *Protect*, *Open* or *Lock* only where it applies; Dolphin cannot check a folder's state, so it offers all three and Ashy Pass says when one does not apply.
+- **Opens and locks with the vault.** Folders marked *Open when Ashy Pass unlocks* open when you unlock and every folder locks when the vault locks, the screen locks or Ashy Pass quits. A folder whose files are still open in a program stays open, names that program, and is tried again until it locks; quitting with one still open asks first.
+- **No extra password.** Each folder has its own random key, kept in the vault (and in its backups). *Recovery key…* shows the gocryptfs master key, which opens the files without Ashy Pass: `gocryptfs -masterkey=stdin .NAME.ashypass NAME`.
+- **Remove protection** decrypts the files back into the folder and deletes the hidden one.
+- Folders on FAT, exFAT or NTFS drives cannot be protected: those file systems cannot keep a locked folder read-only.
+- While a folder is open, its files are unencrypted to every program: a cloud client or backup that copies the folder around it copies them unencrypted too. Keep open folders outside synced folders, or sync only the hidden `.NAME.ashypass`.
+- Files moved into a folder being protected are copied, synced to the disk and only then deleted. On an SSD, traces of the original files can remain until they are overwritten: for real secrets, protect an empty folder and put the files in afterwards.
+
 ### More
 - **External drives** (*Tools → External drives*): list removable drives and encrypt them with LUKS2 through a polkit-protected helper, with the device identity checked before any destructive step.
 - **Command line:** `ashypass-cli` shares the vault and keyring with the desktop app.
 - **Adaptive layout** from narrow to wide windows, keyboard shortcuts, and accessible names on icon buttons.
-- **29 languages:** bg, cs, da, de, el, en, es, et, fi, fr, he, hr, hu, is, it, ja, ko, nl, no, pl, pt, pt_BR, ro, ru, sk, sv, tr, uk, zh.
+- **29 languages** besides English: bg, cs, da, de, el, es, et, fi, fr, he, hr, hu, is, it, ja, ko, nb, nl, pl, pt, pt_BR, ro, ru, sk, sv, tr, uk, zh_CN, zh_TW.
 - **Browser extension** for [Chrome, Brave, Edge and Vivaldi](https://chromewebstore.google.com/detail/ashy-pass/aaffaajejkomddnihpblnkolkhcgaoom) and [Firefox and LibreWolf](https://addons.mozilla.org/firefox/addon/ashy-pass/); then *Settings → Browser → Connect* in Ashy Pass.
 
 ## Not available yet
@@ -100,6 +109,7 @@ Nothing leaves your machine unless you turn on a sync or backup service. The vau
 | Operating system | Linux with GTK 4.12+ and libadwaita 1.5+ |
 | Build tools | Rust 1.85+, `pkg-config`, GTK4 and libadwaita development headers |
 | Runtime | `gtk4`, `libadwaita`, `gettext`, `sqlite`, `openssl`; optional Secret Service (GNOME Keyring or KWallet) for the PIN and automatic login |
+| Protected folders | `gocryptfs`, `fuse3`; `nautilus-python` for the Files context menu |
 | External drives (optional) | `cryptsetup`, `polkit`; `systemd-cryptenroll` for FIDO2 keyslots |
 
 ## Installation
@@ -160,6 +170,10 @@ ashypass-cli totp <id-or-title>       # current verification code
 ashypass-cli gen --length 24          # generate a password
 ashypass-cli add                      # add an entry interactively
 ashypass-cli drives list              # removable drives
+
+ashypass --protect-folder FOLDER      # protect, open or lock a folder in the
+ashypass --open-folder FOLDER         # running Ashy Pass (the file manager
+ashypass --lock-folder FOLDER         # menus run these)
 ```
 
 ## Files
@@ -170,6 +184,7 @@ ashypass-cli drives list              # removable drives
 | `~/.config/ashypass/settings.json` | Preferences: lock and clipboard delays, appearance, trash retention |
 | `~/.config/ashypass/backup-status.json` | When and where the last backup was made |
 | `~/.local/share/ashypass/favicons/` | Cached site icons |
+| `FOLDER` and `.FOLDER.ashypass` | A protected folder and its encrypted files |
 | System keyring | PIN record, optional master password, service credentials and tokens |
 
 ## Architecture

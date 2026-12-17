@@ -15,12 +15,14 @@
 //! Width breakpoints collapse the list/details split first and then the
 //! sidebar, so the window stays usable from phone-like widths up.
 
+use crate::protected_folders::{FolderRequest, ProtectedFolders};
 use crate::session::SessionManager;
 use crate::state::SharedState;
 use crate::tr;
 use crate::trn;
 use crate::ui::backups_view::BackupsView;
 use crate::ui::first_steps::{self, FirstStepsCard, Progress, Step};
+use crate::ui::protected_folders_view::ProtectedFoldersView;
 use crate::ui::unlock_view::UnlockView;
 use crate::ui::vault_view::EntryShortcut;
 use crate::ui::widgets::Chrome;
@@ -31,6 +33,7 @@ use crate::ui::{
 use adw::prelude::*;
 use gtk::{gio, glib};
 use std::cell::{Cell, RefCell};
+use std::path::PathBuf;
 use std::rc::Rc;
 use zeroize::Zeroizing;
 
@@ -47,6 +50,7 @@ const WINDOW_CSS_CLASS: &str = "ashypass";
 const NAV: &[(&str, &str)] = &[
     ("vault", "dialog-password-symbolic"),
     ("totp", "security-high-symbolic"),
+    ("folders", "changes-prevent-symbolic"),
     ("generator", "list-add-symbolic"),
     ("backups", "document-save-symbolic"),
     ("settings", "emblem-system-symbolic"),
@@ -56,6 +60,7 @@ fn nav_label(name: &str) -> &'static str {
     match name {
         "vault" => tr!("My passwords"),
         "totp" => tr!("Verification codes"),
+        "folders" => tr!("Protected folders"),
         "generator" => tr!("Password generator"),
         "backups" => tr!("Backups"),
         "settings" => tr!("Settings"),
@@ -65,7 +70,7 @@ fn nav_label(name: &str) -> &'static str {
 }
 
 fn requires_vault(page: &str) -> bool {
-    matches!(page, "vault" | "totp" | "backups")
+    matches!(page, "vault" | "totp" | "folders" | "backups")
 }
 
 pub struct MainWindow {
@@ -85,20 +90,31 @@ struct MainWindowInner {
     pages: gtk::Stack,
     current: Cell<&'static str>,
     pending_page: Cell<Option<&'static str>>,
+    /// Settings asked for while the vault was locked, opened once it unlocks.
+    pending_settings: Cell<Option<settings_dialog::Page>>,
     /// A password created on the generator page while the vault was locked,
     /// waiting for the unlock to open the entry form.
     pending_password: RefCell<Option<Zeroizing<String>>>,
+    /// A file-manager request that needs the vault, waiting for the unlock.
+    pending_folder: RefCell<Option<(FolderRequest, PathBuf)>>,
     banner_timer: RefCell<Option<glib::SourceId>>,
     unlock_view: Rc<UnlockView>,
     vault_view: Rc<VaultView>,
     totp_view: Rc<TotpView>,
     generator_view: GeneratorView,
+    protected_folders: Rc<ProtectedFolders>,
+    folders_view: ProtectedFoldersView,
     backups_view: Rc<BackupsView>,
     first_steps: FirstStepsCard,
     /// "No backup yet", above the list once there is something to lose.
     backup_banner: adw::Banner,
     auto_sync: crate::auto_sync::Handle,
     folder_sync: crate::folder_sync::Handle,
+    /// Quitting was checked: the protected folders locked, or the person
+    /// chose to leave some open.
+    quit_checked: Cell<bool>,
+    /// A quit is locking folders or asking: a second request waits for it.
+    quit_pending: Cell<bool>,
 }
 
 impl MainWindow {
@@ -150,6 +166,9 @@ impl MainWindow {
         let vault_view = VaultView::new(state.clone(), toast_overlay.clone(), &chrome);
         let totp_view = TotpView::new(state.clone(), toast_overlay.clone(), &chrome);
         let generator_view = GeneratorView::new(state.clone(), toast_overlay.clone(), &chrome);
+        let protected_folders = ProtectedFolders::new(state.clone());
+        let folders_view =
+            ProtectedFoldersView::new(state.clone(), protected_folders.clone(), &chrome);
         let backups_view = BackupsView::new(state.clone(), toast_overlay.clone(), &chrome);
         let first_steps = FirstStepsCard::new();
         let backup_banner = adw::Banner::builder()
@@ -176,6 +195,7 @@ impl MainWindow {
             .build();
         pages.add_named(&vault_view.root, Some("vault"));
         pages.add_named(&totp_view.root, Some("totp"));
+        pages.add_named(&folders_view.root, Some("folders"));
         pages.add_named(&generator_view.root, Some("generator"));
         pages.add_named(&backups_view.root, Some("backups"));
         pages.add_named(&drives_page, Some("drives"));
@@ -345,20 +365,29 @@ impl MainWindow {
             pages,
             current: Cell::new("vault"),
             pending_page: Cell::new(None),
+            pending_settings: Cell::new(None),
             pending_password: RefCell::new(None),
+            pending_folder: RefCell::new(None),
             banner_timer: RefCell::new(None),
             unlock_view: unlock_view.clone(),
             vault_view: vault_view.clone(),
             totp_view: totp_view.clone(),
             generator_view,
+            protected_folders,
+            folders_view,
             backups_view,
             first_steps,
             backup_banner,
             auto_sync,
             folder_sync,
+            quit_checked: Cell::new(false),
+            quit_pending: Cell::new(false),
         });
 
         wire(&inner, app);
+        // The vault starts locked, so do its folders: one left open by an
+        // Ashy Pass that did not quit cleanly locks here.
+        inner.protected_folders.on_vault_locked();
 
         // Apply the persisted auto-lock delay.
         {
@@ -383,6 +412,33 @@ impl MainWindow {
         self.window.present();
     }
 
+    /// A request from the file manager menus. Locking needs nothing more;
+    /// protecting and opening wait for the vault to unlock.
+    pub fn folder_request(&self, request: FolderRequest, path: PathBuf) {
+        self.window.present();
+        let inner = &self.inner;
+        if request != FolderRequest::Lock && !inner.unlocked() {
+            *inner.pending_folder.borrow_mut() = Some((request, path));
+            inner.show_page("folders");
+            return;
+        }
+        if inner.unlocked() {
+            inner.show_page("folders");
+        }
+        inner.folders_view.request(request, path);
+    }
+
+    /// Quit once the protected folders are locked, or the person chose to
+    /// leave the ones still in use open.
+    pub fn request_quit(&self) {
+        self.inner.request_quit();
+    }
+
+    /// Ashy Pass is quitting: lock every protected folder that can be.
+    pub fn lock_folders_now(&self) {
+        self.inner.protected_folders.lock_all_now();
+    }
+
     /// Lock from outside the window (screen lock, suspend).
     pub fn lock_handle(&self) -> Rc<dyn Fn()> {
         let weak = Rc::downgrade(&self.inner);
@@ -402,6 +458,19 @@ impl MainWindow {
 }
 
 fn wire(inner: &Rc<MainWindowInner>, app: &adw::Application) {
+    {
+        let weak = Rc::downgrade(inner);
+        inner.window.connect_close_request(move |_| {
+            let Some(inner) = weak.upgrade() else {
+                return glib::Propagation::Proceed;
+            };
+            if inner.quit_checked.get() {
+                return glib::Propagation::Proceed;
+            }
+            inner.request_quit();
+            glib::Propagation::Stop
+        });
+    }
     // Sidebar selection.
     {
         let weak = Rc::downgrade(inner);
@@ -475,18 +544,6 @@ fn wire(inner: &Rc<MainWindowInner>, app: &adw::Application) {
                 inner.on_unlocked();
             }
         }));
-    }
-    {
-        let weak = Rc::downgrade(inner);
-        let _permanent = inner.state.events.subscribe(move |event| {
-            if matches!(event, crate::events::AppEvent::VaultUnlocked) {
-                if let Some(inner) = weak.upgrade() {
-                    if inner.unlocked() {
-                        inner.on_unlocked();
-                    }
-                }
-            }
-        });
     }
     {
         let weak = Rc::downgrade(inner);
@@ -782,6 +839,7 @@ impl MainWindowInner {
     }
 
     fn show_page(self: &Rc<Self>, page: &'static str) {
+        self.pending_settings.set(None);
         self.current.set(page);
         self.highlight_nav(page);
         self.pages.set_visible_child_name(page);
@@ -803,6 +861,9 @@ impl MainWindowInner {
             // Back from making a backup or an import.
             self.refresh_first_steps();
         }
+        if page == "folders" && self.unlocked() {
+            self.folders_view.refresh();
+        }
         if self.split.is_collapsed() {
             self.split.set_show_sidebar(false);
         }
@@ -821,6 +882,8 @@ impl MainWindowInner {
         self.backups_view.on_unlocked();
         self.auto_sync.on_vault_unlocked();
         self.folder_sync.on_vault_unlocked();
+        self.protected_folders.on_vault_unlocked();
+        let settings = self.pending_settings.take();
         let target = self.pending_page.take().unwrap_or(self.current.get());
         self.show_page(target);
         self.refresh_first_steps();
@@ -831,6 +894,89 @@ impl MainWindowInner {
             self.show_page("vault");
             self.vault_view.show_add_dialog(Some(password));
         }
+        if let Some(page) = settings {
+            self.open_settings_page(page);
+        }
+        if let Some((request, path)) = self.pending_folder.borrow_mut().take() {
+            self.show_page("folders");
+            self.folders_view.request(request, path);
+        }
+    }
+
+    /// Quit once no protected folder is left open, or the person chose to.
+    fn request_quit(self: &Rc<Self>) {
+        if self.quit_checked.get() {
+            self.quit();
+            return;
+        }
+        if self.quit_pending.replace(true) {
+            return;
+        }
+        let weak = Rc::downgrade(self);
+        self.protected_folders.lock_for_quit(move |still_open| {
+            let Some(inner) = weak.upgrade() else { return };
+            if still_open.is_empty() {
+                inner.quit();
+            } else {
+                inner.confirm_quit(&still_open);
+            }
+        });
+    }
+
+    fn quit(&self) {
+        self.quit_checked.set(true);
+        if let Some(app) = self.window.application() {
+            app.quit();
+        }
+    }
+
+    fn confirm_quit(self: &Rc<Self>, still_open: &[crate::protected_folders::FolderView]) {
+        let lines: Vec<String> = still_open
+            .iter()
+            .map(|folder| {
+                format!(
+                    "{}: {}",
+                    crate::ui::protected_folders_view::folder_name(&folder.record.mount),
+                    crate::ui::protected_folders_view::state_line(
+                        &folder.state,
+                        folder.record.open_with_vault
+                    )
+                )
+            })
+            .collect();
+        let dialog = big_gtk_kit::alert::Alert::builder(Some(&self.window))
+            .heading(
+                trn!(
+                    "A protected folder is still open",
+                    "{count} protected folders are still open",
+                    still_open.len()
+                )
+                .replace("{count}", &still_open.len().to_string()),
+            )
+            .body(format!(
+                "{}\n\n{}",
+                lines.join("\n"),
+                tr!("Close the programs using them, then try again. Quitting now leaves them readable by any program until Ashy Pass locks them.")
+            ))
+            .default_response("retry")
+            .close_response("cancel")
+            .build();
+        dialog.add_response("cancel", tr!("Cancel"));
+        dialog.add_response("quit", tr!("Quit Anyway"));
+        dialog.add_response("retry", tr!("Try again"));
+        dialog.set_response_appearance("quit", adw::ResponseAppearance::Destructive);
+        dialog.set_response_appearance("retry", adw::ResponseAppearance::Suggested);
+        let weak = Rc::downgrade(self);
+        dialog.connect_response(None, move |_, response| {
+            let Some(inner) = weak.upgrade() else { return };
+            inner.quit_pending.set(false);
+            match response {
+                "quit" => inner.quit(),
+                "retry" => inner.request_quit(),
+                _ => {}
+            }
+        });
+        dialog.present();
     }
 
     /// The single lock path for every trigger: sidebar button, Ctrl+L and
@@ -844,6 +990,7 @@ impl MainWindowInner {
         self.vault_view.on_locked();
         self.totp_view.on_locked();
         self.backups_view.on_locked();
+        self.protected_folders.on_vault_locked();
         self.unlock_view.on_locked();
         self.generator_view.panel.regenerate();
         crate::favicons::clear_cache();
@@ -1020,6 +1167,17 @@ impl MainWindowInner {
     fn open_settings_page(self: &Rc<Self>, page: settings_dialog::Page) {
         // Ctrl+, twice, or over the entry form, must not stack dialogs.
         if self.window.visible_dialog().is_some() {
+            return;
+        }
+        // Settings can weaken the vault's protection: they open only after
+        // the same unlock as the vault.
+        if !self.unlocked() {
+            if self.gate.visible_child_name().as_deref() != Some("unlock") {
+                self.unlock_view.refresh();
+            }
+            self.gate.set_visible_child_name("unlock");
+            self.unlock_view.focus();
+            self.pending_settings.set(Some(page));
             return;
         }
         let dialog = settings_dialog::present(
@@ -1352,6 +1510,27 @@ impl DevHandle {
             }
             "lock" => inner.lock_now(false),
             "warn" => inner.show_lock_warning(arg.parse().unwrap_or(20)),
+            "protect-folder" => inner
+                .folders_view
+                .request(FolderRequest::Protect, arg.into()),
+            "lock-folder" => inner.folders_view.request(FolderRequest::Lock, arg.into()),
+            // The window's close button, which asks before quitting with a
+            // protected folder still open; `quit` skips that.
+            "close-window" => inner.window.close(),
+            // folder-menu:<action>: an item of the first protected folder's menu.
+            "folder-menu" => {
+                let menu = find_widget(&inner.folders_view.root.clone().upcast(), &|w| {
+                    w.is::<gtk::MenuButton>()
+                });
+                match menu {
+                    Some(menu) => {
+                        if let Err(error) = menu.activate_action(&format!("folder.{arg}"), None) {
+                            eprintln!("dev: {error}");
+                        }
+                    }
+                    None => eprintln!("dev: no protected folder"),
+                }
+            }
             "gen-kind" => inner.generator_view.panel.dev_set_kind(arg),
             "gen-expand" => inner.generator_view.panel.dev_expand(arg != "0"),
             "save-generated" => {
@@ -1402,9 +1581,13 @@ impl DevHandle {
                 }
             }
             "click" => {
-                // click:<button label> — anywhere in the window, dialogs
-                // included. A check button is toggled.
-                match find_widget(&inner.window.clone().upcast(), &|w| {
+                // click:<button label> — in the open dialog, else anywhere
+                // in the window. A check button is toggled.
+                let root: gtk::Widget = match inner.window.visible_dialog() {
+                    Some(dialog) => dialog.upcast(),
+                    None => inner.window.clone().upcast(),
+                };
+                match find_widget(&root, &|w| {
                     button_label(w).as_deref() == Some(arg)
                         || w.downcast_ref::<gtk::MenuButton>()
                             .is_some_and(|m| m.tooltip_text().as_deref() == Some(arg))
