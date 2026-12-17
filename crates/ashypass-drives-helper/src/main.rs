@@ -57,6 +57,7 @@ use ashypass_drives::{
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 use std::io::{BufRead, Write};
+use std::ops::ControlFlow;
 use std::path::{Path, PathBuf};
 use zeroize::Zeroize;
 
@@ -190,6 +191,7 @@ struct ProgressPayload {
 fn main() {
     // We're invoked as root via pkexec. Bail loudly if not — running as a
     // regular user would silently fail at the first `cryptsetup`.
+    // SAFETY: geteuid takes no arguments, touches no memory and cannot fail.
     if unsafe { libc::geteuid() } != 0 {
         eprintln!("ashypass-drives-helper: must run as root (via pkexec)");
         std::process::exit(2);
@@ -235,23 +237,24 @@ fn main() {
             }
         };
 
-        let res = handle(&runner, &mut state, req, &mut stdout);
+        let ControlFlow::Continue(res) = handle(&runner, &mut state, req, &mut stdout) else {
+            break;
+        };
         write_response(&mut stdout, res);
     }
     close_session_mappers(&runner, &mut state);
 }
 
+/// Run one request. `Break` means stop reading: the caller then closes the
+/// session's mappings and exits.
 fn handle(
     runner: &PlainRunner,
     state: &mut SessionState,
     req: Request,
     stdout: &mut std::io::StdoutLock<'_>,
-) -> Response {
-    match req {
-        Request::Shutdown => {
-            close_session_mappers(runner, state);
-            std::process::exit(0);
-        }
+) -> ControlFlow<(), Response> {
+    let response = match req {
+        Request::Shutdown => return ControlFlow::Break(()),
         Request::LuksFormat {
             device,
             label,
@@ -261,19 +264,19 @@ fn handle(
         } => {
             let device = match validate_destructive_device(&device, &expected) {
                 Ok(device) => device,
-                Err(error) => return Response::Error { error },
+                Err(error) => return ControlFlow::Continue(Response::Error { error }),
             };
             if let Err(error) = validate_label(&label) {
-                return Response::Error { error };
+                return ControlFlow::Continue(Response::Error { error });
             }
             let pp = match decode_pp(&passphrase_b64) {
                 Ok(p) => p,
-                Err(e) => return Response::Error { error: e },
+                Err(e) => return ControlFlow::Continue(Response::Error { error: e }),
             };
             if pp.is_empty() {
-                return Response::Error {
+                return ControlFlow::Continue(Response::Error {
                     error: "refusing empty passphrase".into(),
-                };
+                });
             }
             let opts = FormatOptions {
                 label,
@@ -296,18 +299,18 @@ fn handle(
             keep_open,
         } => {
             if let Err(error) = validate_open_mapper_name(&mapper_name) {
-                return Response::Error { error };
+                return ControlFlow::Continue(Response::Error { error });
             }
             if state.opened_mappers.contains_key(&mapper_name) {
-                return Response::Error {
+                return ControlFlow::Continue(Response::Error {
                     error: "mapper is already open in this session".into(),
-                };
+                });
             }
             let validated = if keep_open {
                 if expected.is_some() {
-                    return Response::Error {
+                    return ControlFlow::Continue(Response::Error {
                         error: "keep_open cannot be combined with expected".into(),
-                    };
+                    });
                 }
                 validate_unlock_device(&device, true).map(|device| (device, None))
             } else {
@@ -315,19 +318,19 @@ fn handle(
                 // to the drive the user confirmed, like the other
                 // destructive steps.
                 let Some(expected) = expected else {
-                    return Response::Error {
+                    return ControlFlow::Continue(Response::Error {
                         error: "a session luks-open requires the confirmed device identity".into(),
-                    };
+                    });
                 };
                 validate_luks_device(&device, &expected).map(|device| (device, Some(expected)))
             };
             let (device, expected) = match validated {
                 Ok(validated) => validated,
-                Err(error) => return Response::Error { error },
+                Err(error) => return ControlFlow::Continue(Response::Error { error }),
             };
             let pp = match decode_pp(&passphrase_b64) {
                 Ok(p) => p,
-                Err(e) => return Response::Error { error: e },
+                Err(e) => return ControlFlow::Continue(Response::Error { error: e }),
             };
             match luks_open(runner, &device, &mapper_name, &pp, allow_discards) {
                 Ok(_) => {
@@ -345,9 +348,9 @@ fn handle(
         }
         Request::LuksClose { mapper_name } => {
             if !state.opened_mappers.contains_key(&mapper_name) {
-                return Response::Error {
+                return ControlFlow::Continue(Response::Error {
                     error: "refusing to close a mapper not opened by this session".into(),
-                };
+                });
             }
             // Runs right after mkfs: wait for udev and retry while busy.
             match luks_close_settled(runner, &mapper_name) {
@@ -362,9 +365,9 @@ fn handle(
         }
         Request::LuksLock { mapper_name } => {
             if state.opened_mappers.contains_key(&mapper_name) {
-                return Response::Error {
+                return ControlFlow::Continue(Response::Error {
                     error: "mapper belongs to this session; use luks-close".into(),
-                };
+                });
             }
             if let Err(error) = list_all()
                 .map_err(|error| error.to_string())
@@ -374,7 +377,7 @@ fn handle(
                         .map_err(|error| error.to_string())
                 })
             {
-                return Response::Error { error };
+                return ControlFlow::Continue(Response::Error { error });
             }
             match luks_close_settled(runner, &mapper_name) {
                 Ok(()) => Response::Ok { ok: true },
@@ -391,11 +394,11 @@ fn handle(
         } => {
             let device = match validate_unlock_device(&device, false) {
                 Ok(device) => device,
-                Err(error) => return Response::Error { error },
+                Err(error) => return ControlFlow::Continue(Response::Error { error }),
             };
             let pp = match decode_pp(&passphrase_b64) {
                 Ok(p) => p,
-                Err(e) => return Response::Error { error: e },
+                Err(e) => return ControlFlow::Continue(Response::Error { error: e }),
             };
             match enroll_fido2(runner, &device, &pp, pin_required, user_presence_required) {
                 Ok(()) => Response::Ok { ok: true },
@@ -411,7 +414,7 @@ fn handle(
         } => {
             let device = match validate_destructive_device(&device, &expected) {
                 Ok(device) => device,
-                Err(error) => return Response::Error { error },
+                Err(error) => return ControlFlow::Continue(Response::Error { error }),
             };
             let r = wipe_with_progress(runner, &device, mode.into(), &mut |copied| {
                 // Use 0 as total when unknown — the GUI will fall back to
@@ -434,25 +437,25 @@ fn handle(
         }
         Request::Mkfs { mapped, fs, label } => {
             let Some(mapper_name) = mapped.file_name().and_then(|name| name.to_str()) else {
-                return Response::Error {
+                return ControlFlow::Continue(Response::Error {
                     error: "invalid mapper path".into(),
-                };
+                });
             };
             let mapper_path = PathBuf::from("/dev/mapper").join(mapper_name);
             let session = state.opened_mappers.get(mapper_name);
             let Some(session) = session.filter(|_| mapped == mapper_path) else {
-                return Response::Error {
+                return ControlFlow::Continue(Response::Error {
                     error: "refusing to format a mapper not opened by this session".into(),
-                };
+                });
             };
             let fs: Filesystem = fs.into();
             if let Err(error) = validate::validate_label_for_fs(&label, fs) {
-                return Response::Error {
+                return ControlFlow::Continue(Response::Error {
                     error: error.to_string(),
-                };
+                });
             }
             if let Err(error) = verify_session_mapping(mapper_name, session) {
-                return Response::Error { error };
+                return ControlFlow::Continue(Response::Error { error });
             }
             match mkfs(runner, &mapped, fs, &label) {
                 Ok(()) => Response::Ok { ok: true },
@@ -461,7 +464,8 @@ fn handle(
                 },
             }
         }
-    }
+    };
+    ControlFlow::Continue(response)
 }
 
 fn close_session_mappers(runner: &PlainRunner, state: &mut SessionState) {
@@ -727,7 +731,10 @@ mod tests {
     fn handle_line(state: &mut SessionState, line: &str) -> Response {
         let req: Request = serde_json::from_str(line).unwrap();
         let stdout = std::io::stdout();
-        handle(&PlainRunner, state, req, &mut stdout.lock())
+        match handle(&PlainRunner, state, req, &mut stdout.lock()) {
+            ControlFlow::Continue(response) => response,
+            ControlFlow::Break(()) => panic!("{line} stops the helper"),
+        }
     }
 
     fn error_of(response: Response) -> String {
