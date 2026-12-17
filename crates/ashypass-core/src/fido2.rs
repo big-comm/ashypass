@@ -50,6 +50,11 @@ impl Fido2Config {
         }
     }
 
+    /// Write the configuration to the FIDO2 file, private to the owner.
+    ///
+    /// # Errors
+    /// `Json` when the configuration cannot be serialized, `Io` when the file
+    /// cannot be replaced.
     pub fn save(&self) -> Result<()> {
         let path = fido2_file();
         let serialized = serde_json::to_string_pretty(self)?;
@@ -63,6 +68,9 @@ impl Fido2Config {
 }
 
 /// 12-word BIP39 phrase. Returned once to the user; we only keep its hash.
+///
+/// # Errors
+/// `Other` when the entropy cannot be turned into a mnemonic.
 pub fn generate_backup_phrase() -> Result<String> {
     let mut entropy = [0u8; 16];
     rand::thread_rng().fill_bytes(&mut entropy);
@@ -71,10 +79,19 @@ pub fn generate_backup_phrase() -> Result<String> {
     Ok(mnemonic.to_string())
 }
 
+/// Hash a backup phrase for storage.
+///
+/// # Errors
+/// `Argon2` when hashing fails.
 pub fn hash_backup_phrase(phrase: &str) -> Result<String> {
     crate::crypto::argon2_kdf::hash_master(phrase.trim())
 }
 
+/// Check a backup phrase against its stored hash.
+///
+/// # Errors
+/// `Argon2` when `stored` is not a valid hash or its cost parameters are out of
+/// range.
 pub fn verify_backup_phrase(phrase: &str, stored: &str) -> Result<bool> {
     crate::crypto::argon2_kdf::verify_master(phrase.trim(), stored)
 }
@@ -111,6 +128,10 @@ pub struct Assertion {
     pub hmac_secret: Vec<u8>,
 }
 
+/// Register a FIDO2 token.
+///
+/// # Errors
+/// `Other`, always: hardware registration is not implemented.
 pub fn register(_pin: Option<&str>, _nickname: Option<String>) -> Result<Fido2Slot> {
     Err(Error::Other(
         "FIDO2 vault protection is unavailable until hardware registration \
@@ -119,6 +140,10 @@ pub fn register(_pin: Option<&str>, _nickname: Option<String>) -> Result<Fido2Sl
     ))
 }
 
+/// Ask a registered FIDO2 token for its hmac-secret.
+///
+/// # Errors
+/// `Other`, always: hardware assertion is not implemented.
 pub fn assert_any(_pin: Option<&str>, _config: &Fido2Config) -> Result<Assertion> {
     Err(Error::Other(
         "FIDO2 hardware assertion is not yet wired in this build.".into(),

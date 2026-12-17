@@ -1,6 +1,6 @@
 //! Have I Been Pwned — k-anonymity password check.
 //!
-//! Protocol (cf. https://haveibeenpwned.com/API/v3#PwnedPasswords):
+//! Protocol (cf. <https://haveibeenpwned.com/API/v3#PwnedPasswords>):
 //!
 //! 1. SHA-1 the password, uppercase hex.
 //! 2. Send the first 5 hex chars as `GET https://api.pwnedpasswords.com/range/{prefix}`.
@@ -141,6 +141,9 @@ fn parse_body(body: &str, suffix: &str) -> BreachStatus {
 /// Padded responses are honoured (rows with count=0 are skipped automatically
 /// because parse() only matches the suffix — padding suffixes are random so
 /// the match is statistically negligible).
+///
+/// # Errors
+/// As [`check_many`].
 pub fn check(password: &str) -> Result<BreachStatus> {
     into_result(check_many_report(&[password]))?
         .pop()
@@ -151,6 +154,10 @@ pub fn check(password: &str) -> Result<BreachStatus> {
 /// Returns the status for each input in input order, or the first network
 /// error if any password could not be checked. Use `check_many_report` to
 /// keep the partial results instead.
+///
+/// # Errors
+/// `Other` with the first network error when the range of any password cannot
+/// be fetched.
 pub fn check_many(passwords: &[&str]) -> Result<Vec<BreachStatus>> {
     into_result(check_many_report(passwords))
 }

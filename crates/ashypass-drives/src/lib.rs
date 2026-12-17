@@ -1,7 +1,7 @@
 //! External drive encryption for Ashy Pass.
 //!
 //! Wraps the Linux kernel's LUKS2 stack (`cryptsetup` + `udisks2`) instead of
-//! reimplementing block-level cryptography. See [`CRYPTO_SPEC.md`] § External
+//! reimplementing block-level cryptography. See `CRYPTO_SPEC.md` § External
 //! drives for the rationale and parameter set.
 //!
 //! Layered into independent modules so each piece is unit-testable in

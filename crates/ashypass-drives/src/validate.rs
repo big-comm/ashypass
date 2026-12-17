@@ -57,6 +57,11 @@ pub fn fs_label_max_bytes(fs: Filesystem) -> usize {
 }
 
 /// Generic label rules: what the LUKS2 header (and our argv) accept.
+///
+/// # Errors
+/// [`LabelError::Empty`] for an empty label, [`LabelError::InvalidCharacters`]
+/// for control characters, `/` or a leading `-`, [`LabelError::TooLong`] above
+/// the LUKS2 limit.
 pub fn check_label(label: &str) -> std::result::Result<(), LabelError> {
     if label.is_empty() {
         return Err(LabelError::Empty);
@@ -74,6 +79,9 @@ pub fn check_label(label: &str) -> std::result::Result<(), LabelError> {
 
 /// Label rules for a label that will be written both to the LUKS2 header and
 /// to a filesystem of type `fs`.
+///
+/// # Errors
+/// As [`check_label`], and [`LabelError::TooLong`] above the limit of `fs`.
 pub fn check_label_for_fs(label: &str, fs: Filesystem) -> std::result::Result<(), LabelError> {
     check_label(label)?;
     let max_bytes = fs_label_max_bytes(fs).min(LUKS2_LABEL_MAX_BYTES);
@@ -83,10 +91,18 @@ pub fn check_label_for_fs(label: &str, fs: Filesystem) -> std::result::Result<()
     Ok(())
 }
 
+/// Refuse a label the LUKS2 header cannot hold.
+///
+/// # Errors
+/// `Refused` with the [`check_label`] message.
 pub fn validate_label(label: &str) -> Result<()> {
     check_label(label).map_err(|e| Error::Refused(e.to_string()))
 }
 
+/// Refuse a label that does not fit both the LUKS2 header and the filesystem `fs`.
+///
+/// # Errors
+/// `Refused` with the [`check_label_for_fs`] message.
 pub fn validate_label_for_fs(label: &str, fs: Filesystem) -> Result<()> {
     check_label_for_fs(label, fs).map_err(|e| Error::Refused(e.to_string()))
 }
@@ -94,6 +110,10 @@ pub fn validate_label_for_fs(label: &str, fs: Filesystem) -> Result<()> {
 /// Mapper names must carry [`MAPPER_PREFIX`], stay short and only use
 /// `[A-Za-z0-9_-]`, so they can never name a path outside `/dev/mapper` or
 /// another tool's mapping.
+///
+/// # Errors
+/// `Refused` when `name` is not [`MAPPER_PREFIX`] followed by at least one
+/// character, is too long, or has characters outside `[A-Za-z0-9_-]`.
 pub fn validate_mapper_name(name: &str) -> Result<()> {
     let ok = name.len() > MAPPER_PREFIX.len()
         && name.starts_with(MAPPER_PREFIX)
@@ -112,6 +132,10 @@ pub fn validate_mapper_name(name: &str) -> Result<()> {
     }
 }
 
+/// Refuse an empty passphrase.
+///
+/// # Errors
+/// `Refused` when `passphrase` is empty.
 pub fn validate_passphrase(passphrase: &Passphrase) -> Result<()> {
     if passphrase.is_empty() {
         return Err(Error::Refused("refusing empty passphrase".into()));

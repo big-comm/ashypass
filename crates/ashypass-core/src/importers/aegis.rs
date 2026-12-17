@@ -180,15 +180,28 @@ struct AegisInfo {
     period: Option<u32>,
 }
 
+/// Parse the plain Aegis vault at `path`.
+///
+/// # Errors
+/// `Io` when `path` cannot be read, `InvalidInput` when the file exceeds the
+/// import size limit, otherwise as [`parse_str`].
 pub fn parse_file(path: impl AsRef<Path>) -> Result<ParsedImport> {
     parse_str(&super::read_text_limited(path)?)
 }
 
 /// An encrypted Aegis vault needs its password; a plain one ignores it.
+///
+/// # Errors
+/// `Io` when `path` cannot be read, `InvalidInput` when the file exceeds the
+/// import size limit, otherwise as [`parse_str_with_password`].
 pub fn parse_file_with_password(path: impl AsRef<Path>, password: &str) -> Result<ParsedImport> {
     parse_str_with_password(&super::read_text_limited(path)?, Some(password))
 }
 
+/// Parse a plain Aegis vault.
+///
+/// # Errors
+/// As [`parse_str_with_password`] with no password.
 pub fn parse_str(text: &str) -> Result<ParsedImport> {
     parse_str_with_password(text, None)
 }
@@ -197,6 +210,13 @@ pub fn parse_str(text: &str) -> Result<ParsedImport> {
 /// recognise it to ask for one.
 pub const NEEDS_PASSWORD: &str = "this Aegis vault is encrypted: enter its password";
 
+/// Parse an Aegis vault, decrypting it with `password` when it is encrypted.
+///
+/// # Errors
+/// `InvalidInput` ([`NEEDS_PASSWORD`]) when the vault is encrypted and
+/// `password` is missing or empty; `InvalidMasterPassword` when no password
+/// slot opens with it; `Other` when the JSON, the header or the encrypted data
+/// is malformed or damaged, or the vault has no password slot.
 pub fn parse_str_with_password(text: &str, password: Option<&str>) -> Result<ParsedImport> {
     let parsed: AegisFile =
         serde_json::from_str(text).map_err(|e| Error::Other(format!("aegis json: {e}")))?;
@@ -278,10 +298,19 @@ pub fn parse_str_with_password(text: &str, password: Option<&str>) -> Result<Par
     Ok(out)
 }
 
+/// Preview importing the Aegis export at `path` into `vault`.
+///
+/// # Errors
+/// As [`parse_file`], then `Locked`, `Crypto` or `Sqlite` when `vault` cannot
+/// be read.
 pub fn preview_file(vault: &Vault, path: impl AsRef<Path>) -> Result<ImportPreview> {
     report::preview(vault, &parse_file(path)?)
 }
 
+/// Import the Aegis export at `path` into `vault`, skipping exact duplicates.
+///
+/// # Errors
+/// As [`parse_file`], then as [`crate::importers::apply_with`].
 pub fn import_into_vault(vault: &Vault, path: impl AsRef<Path>) -> Result<ImportReport> {
     report::apply(vault, parse_file(path)?)
 }
@@ -290,12 +319,20 @@ pub fn import_into_vault(vault: &Vault, path: impl AsRef<Path>) -> Result<Import
 /// unencrypted Aegis vault (Aegis, 2FAS, Ente Auth and others import it;
 /// so does Ashy Pass). Returns how many codes were written. The file holds
 /// the secrets in clear: it is created owner-only (0600).
+///
+/// # Errors
+/// `Locked`, `Crypto` or `Sqlite` when an entry cannot be read, `Json` when the
+/// file cannot be serialized, `Io` when `path` cannot be written.
 pub fn export_plain(vault: &Vault, path: impl AsRef<Path>) -> Result<usize> {
     export(vault, path, None)
 }
 
 /// Like [`export_plain`], encrypted with `password` the way Aegis does it
 /// (scrypt password slot, AES-256-GCM): Aegis opens it with that password.
+///
+/// # Errors
+/// `InvalidInput` when `password` is empty, `Crypto` or `Other` when the
+/// encryption fails, otherwise as [`export_plain`].
 pub fn export_encrypted(vault: &Vault, path: impl AsRef<Path>, password: &str) -> Result<usize> {
     if password.is_empty() {
         return Err(Error::InvalidInput("the export password is empty".into()));

@@ -27,7 +27,10 @@ type HmacSha256 = Hmac<Sha256>;
 const FERNET_VERSION: u8 = 0x80;
 
 /// Derive the 32-byte Fernet key exactly as the Python implementation did.
-/// Returns (signing_key[16], encryption_key[16]).
+/// Returns `(signing_key, encryption_key)`, 16 bytes each.
+///
+/// # Errors
+/// Never returns `Err`.
 pub fn derive_fernet_keys(password: &str, salt_text: &str) -> Result<([u8; 16], [u8; 16])> {
     let mut raw = [0u8; 32];
     pbkdf2_hmac::<Sha256>(password.as_bytes(), salt_text.as_bytes(), 100_000, &mut raw);
@@ -42,6 +45,10 @@ pub fn derive_fernet_keys(password: &str, salt_text: &str) -> Result<([u8; 16], 
 }
 
 /// Decrypt a single Fernet token (urlsafe-b64 string OR raw bytes of that string).
+///
+/// # Errors
+/// `Crypto` when `token` is not ASCII, not url-safe base64, has a bad length or
+/// version, fails the HMAC check, or does not decrypt to valid padding.
 pub fn decrypt_token(
     signing_key: &[u8; 16],
     encryption_key: &[u8; 16],

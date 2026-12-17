@@ -99,12 +99,19 @@ where
 /// Write the master password to the user's default collection, replacing any
 /// existing entry with the same attributes. `replace=true` so we don't grow
 /// duplicate items if the user toggles the setting off and on.
+///
+/// # Errors
+/// As [`store_named_secret`].
 pub fn store_master(password: &str) -> Result<()> {
     store_named_secret(MASTER_PASSWORD_KIND, LABEL, password)
 }
 
 /// Write an application secret under a stable kind. Intended for service
 /// app-passwords that should not be persisted in plaintext JSON configs.
+///
+/// # Errors
+/// `Other` when the Secret Service is unavailable or not responding, or when
+/// the default collection cannot be unlocked or the item cannot be created.
 pub fn store_named_secret(kind: &'static str, label: &str, secret: &str) -> Result<()> {
     let ss = service()?;
     let collection = ss
@@ -130,11 +137,18 @@ pub fn store_named_secret(kind: &'static str, label: &str, secret: &str) -> Resu
 /// Look up the master password if one is stored. Returns `Ok(None)` if no
 /// item matching our attributes exists (i.e. user hasn't opted in yet, or
 /// previously opted out). Bubbles up real errors otherwise.
+///
+/// # Errors
+/// As [`load_named_secret`].
 pub fn load_master() -> Result<Option<String>> {
     load_named_secret(MASTER_PASSWORD_KIND)
 }
 
 /// Look up an application secret by kind.
+///
+/// # Errors
+/// `Other` when the Secret Service is unavailable or not responding, an item
+/// cannot be unlocked or read, or its secret is not valid UTF-8.
 pub fn load_named_secret(kind: &'static str) -> Result<Option<String>> {
     let ss = service()?;
     let found = ss
@@ -160,21 +174,38 @@ pub fn load_named_secret(kind: &'static str) -> Result<Option<String>> {
 }
 
 /// Remove the stored master password. No-op if nothing is stored.
+///
+/// # Errors
+/// As [`delete_named_secret`].
 pub fn delete_master() -> Result<()> {
     delete_named_secret(MASTER_PASSWORD_KIND)
 }
 
+/// Store the quick unlock preferences as a keyring secret.
+///
+/// # Errors
+/// `Json` when `prefs` cannot be serialized, otherwise as
+/// [`store_named_secret`].
 pub fn store_quick_unlock(prefs: &crate::settings::QuickUnlockPrefs) -> Result<()> {
     let serialized = serde_json::to_string(prefs)?;
     store_named_secret(QUICK_UNLOCK_KIND, QUICK_UNLOCK_LABEL, &serialized)
 }
 
+/// Load the quick unlock preferences, or `None` when none are stored.
+///
+/// # Errors
+/// `Json` when the stored secret is not valid preferences, otherwise as
+/// [`load_named_secret`].
 pub fn load_quick_unlock() -> Result<Option<crate::settings::QuickUnlockPrefs>> {
     load_named_secret(QUICK_UNLOCK_KIND)?
         .map(|serialized| serde_json::from_str(&serialized).map_err(Error::from))
         .transpose()
 }
 
+/// Remove the stored quick unlock preferences. No-op if none are stored.
+///
+/// # Errors
+/// As [`delete_named_secret`].
 pub fn delete_quick_unlock() -> Result<()> {
     delete_named_secret(QUICK_UNLOCK_KIND)
 }
@@ -184,6 +215,10 @@ pub fn is_quick_unlock_stored() -> bool {
 }
 
 /// Remove application secrets with the given kind. No-op if none are stored.
+///
+/// # Errors
+/// `Other` when the Secret Service is unavailable or not responding, or an item
+/// cannot be deleted.
 pub fn delete_named_secret(kind: &'static str) -> Result<()> {
     let ss = service()?;
     let found = ss

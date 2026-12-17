@@ -110,10 +110,19 @@ struct BwExport {
 }
 
 /// Parse a Bitwarden JSON export without touching the vault.
+///
+/// # Errors
+/// `Io` when `path` cannot be read, `InvalidInput` when the file exceeds the
+/// import size limit, otherwise as [`parse_str`].
 pub fn parse_file(path: impl AsRef<Path>) -> Result<ParsedImport> {
     parse_str(&super::read_text_limited(path)?)
 }
 
+/// Parse a Bitwarden JSON export.
+///
+/// # Errors
+/// `Json` when `text` is not a Bitwarden JSON export, `Other` when the export
+/// is encrypted.
 pub fn parse_str(text: &str) -> Result<ParsedImport> {
     let doc: BwExport = serde_json::from_str(text)?;
     if doc.encrypted {
@@ -291,10 +300,19 @@ fn value_text(value: &serde_json::Value) -> Option<String> {
     }
 }
 
+/// Preview importing the Bitwarden export at `path` into `vault`.
+///
+/// # Errors
+/// As [`parse_file`], then `Locked`, `Crypto` or `Sqlite` when `vault` cannot
+/// be read.
 pub fn preview_file(vault: &Vault, path: impl AsRef<Path>) -> Result<ImportPreview> {
     report::preview(vault, &parse_file(path)?)
 }
 
+/// Import the Bitwarden export at `path` into `vault`, skipping exact duplicates.
+///
+/// # Errors
+/// As [`parse_file`], then as [`crate::importers::apply_with`].
 pub fn import_into_vault(vault: &Vault, path: impl AsRef<Path>) -> Result<ImportReport> {
     report::apply(vault, parse_file(path)?)
 }

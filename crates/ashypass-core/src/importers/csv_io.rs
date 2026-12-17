@@ -13,6 +13,10 @@ pub struct CsvEntry {
     pub notes: String,
 }
 
+/// Read the rows of a CSV file that has a password column.
+///
+/// # Errors
+/// `Other` when the file cannot be opened or parsed, or has no password column.
 pub fn import_csv(path: impl AsRef<Path>) -> Result<Vec<CsvEntry>> {
     let mut rdr = csv::ReaderBuilder::new()
         .has_headers(true)
@@ -91,6 +95,10 @@ pub fn import_csv(path: impl AsRef<Path>) -> Result<Vec<CsvEntry>> {
 }
 
 /// Parse a CSV export into an importable document.
+///
+/// # Errors
+/// `Io` when the metadata of `path` cannot be read, `InvalidInput` when the
+/// file exceeds the import size limit, otherwise as [`import_csv`].
 pub fn parse_file(path: impl AsRef<Path>) -> Result<crate::importers::ParsedImport> {
     let metadata = std::fs::metadata(path.as_ref())?;
     if metadata.len() > crate::importers::MAX_IMPORT_TEXT_BYTES {
@@ -101,6 +109,11 @@ pub fn parse_file(path: impl AsRef<Path>) -> Result<crate::importers::ParsedImpo
     ))
 }
 
+/// Preview importing the CSV file at `path` into `vault`.
+///
+/// # Errors
+/// As [`parse_file`], then `Locked`, `Crypto` or `Sqlite` when `vault` cannot
+/// be read.
 pub fn preview_file(
     vault: &crate::db::vault::Vault,
     path: impl AsRef<Path>,
@@ -108,6 +121,10 @@ pub fn preview_file(
     crate::importers::preview(vault, &parse_file(path)?)
 }
 
+/// Import the CSV file at `path` into `vault`, skipping exact duplicates.
+///
+/// # Errors
+/// As [`parse_file`], then as [`crate::importers::apply_with`].
 pub fn import_into_vault(
     vault: &crate::db::vault::Vault,
     path: impl AsRef<Path>,
@@ -115,6 +132,11 @@ pub fn import_into_vault(
     crate::importers::apply(vault, parse_file(path)?)
 }
 
+/// Write `entries` to `path` as a CSV file readable by browsers.
+///
+/// # Errors
+/// `Other` when a row cannot be serialized, `InvalidInput` when `path` has no
+/// file name, `Io` when `path` cannot be written.
 pub fn export_csv(path: impl AsRef<Path>, entries: &[CsvEntry]) -> Result<()> {
     let mut w = csv::WriterBuilder::new()
         .has_headers(true)

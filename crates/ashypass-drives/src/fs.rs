@@ -50,6 +50,10 @@ pub fn build_mkfs_spec(fs: Filesystem, mapped_device: &Path, label: &str) -> Com
     }
 }
 
+/// Make the filesystem `fs` labelled `label` on the unlocked `mapped_device`.
+///
+/// # Errors
+/// As [`Runner::run`].
 pub fn mkfs(runner: &dyn Runner, mapped_device: &Path, fs: Filesystem, label: &str) -> Result<()> {
     runner
         .run(build_mkfs_spec(fs, mapped_device, label))

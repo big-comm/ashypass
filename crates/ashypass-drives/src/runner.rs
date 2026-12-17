@@ -77,15 +77,24 @@ impl CommandSpec {
 }
 
 pub trait Runner: Send + Sync {
+    /// Run `spec` to completion and return its output.
+    ///
+    /// # Errors
+    /// `MissingTool` when the program is not installed, `Io` when it cannot be
+    /// started or waited for, `CommandFailed` when it exits non-zero or its
+    /// stdin cannot be written.
     fn run(&self, spec: CommandSpec) -> Result<CommandOutput>;
 
-    /// Like [`run`], but invokes `on_stderr_chunk` for every newline- or
+    /// Like [`Self::run`], but invokes `on_stderr_chunk` for every newline- or
     /// carriage-return-terminated chunk written to stderr. Used to drive
     /// progress UIs from tools that emit live updates to stderr
     /// (e.g. `dd status=progress`).
     ///
     /// Default implementation falls back to non-streaming `run` — concrete
     /// `Runner`s should override.
+    ///
+    /// # Errors
+    /// As [`Runner::run`].
     fn run_streaming(
         &self,
         spec: CommandSpec,

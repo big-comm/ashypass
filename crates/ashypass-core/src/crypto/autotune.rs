@@ -31,6 +31,11 @@ impl Default for TunedParams {
 }
 
 impl TunedParams {
+    /// The Argon2 parameters for these costs, with a 32-byte output.
+    ///
+    /// # Errors
+    /// [`argon2::Error`] when a cost is outside what Argon2 accepts, for
+    /// example `m_cost_kib` below `8 * p_cost`.
     pub fn to_argon2_params(self) -> Result<Params, argon2::Error> {
         Params::new(self.m_cost_kib, self.t_cost, self.p_cost, Some(32))
     }

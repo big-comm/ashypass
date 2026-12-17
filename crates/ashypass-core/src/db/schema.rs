@@ -424,6 +424,10 @@ const REQUIRED_TABLES: &[&str] = &[
     "passwords_fts",
 ];
 
+/// Whether every table in `REQUIRED_TABLES` exists.
+///
+/// # Errors
+/// [`rusqlite::Error`] when `sqlite_master` cannot be queried.
 pub fn required_tables_present(conn: &rusqlite::Connection) -> rusqlite::Result<bool> {
     let mut stmt = conn
         .prepare_cached("SELECT COUNT(*) FROM sqlite_master WHERE type = 'table' AND name = ?")?;
@@ -444,6 +448,10 @@ pub fn add_legacy_columns(conn: &rusqlite::Connection) {
     }
 }
 
+/// Set up the schema without reporting whether the full-text search index is available.
+///
+/// # Errors
+/// As [`initialize_reporting_search`].
 pub fn initialize(conn: &rusqlite::Connection) -> rusqlite::Result<()> {
     initialize_reporting_search(conn).map(|_| ())
 }
@@ -451,6 +459,11 @@ pub fn initialize(conn: &rusqlite::Connection) -> rusqlite::Result<()> {
 /// Full idempotent setup. Returns whether the full-text search index is
 /// available; when it is not (SQLite built without FTS5), setup should be
 /// retried on the next open, as it always was.
+///
+/// # Errors
+/// [`rusqlite::Error`] when a table, an index or the orphaned-trash migration
+/// fails. A full-text index that cannot be built is not an error: the result is
+/// `Ok(false)`.
 pub fn initialize_reporting_search(conn: &rusqlite::Connection) -> rusqlite::Result<bool> {
     conn.execute(CREATE_MASTER, [])?;
     conn.execute(CREATE_PASSWORDS, [])?;
@@ -465,6 +478,9 @@ pub fn initialize_reporting_search(conn: &rusqlite::Connection) -> rusqlite::Res
 
 /// True when trash-related history or attachment rows exist whose entry is
 /// gone. Read-only, so it is cheap to run on every open.
+///
+/// # Errors
+/// [`rusqlite::Error`] when the query fails.
 pub fn has_orphaned_trash_children(conn: &rusqlite::Connection) -> rusqlite::Result<bool> {
     conn.query_row(
         "SELECT EXISTS (
@@ -491,6 +507,10 @@ pub fn has_orphaned_trash_children(conn: &rusqlite::Connection) -> rusqlite::Res
 /// Older builds left history and attachments orphaned when foreign keys were
 /// disabled. Move those rows under the matching trash record before enabling
 /// strict enforcement. The migration is additive and transactional.
+///
+/// # Errors
+/// [`rusqlite::Error`] when the transaction or one of its statements fails; no
+/// row is moved then.
 pub fn migrate_orphaned_trash_children(conn: &rusqlite::Connection) -> rusqlite::Result<()> {
     let tx = conn.unchecked_transaction()?;
     tx.execute_batch(

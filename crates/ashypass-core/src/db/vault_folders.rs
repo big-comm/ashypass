@@ -31,6 +31,10 @@ impl NextcloudFolderOp {
 impl Vault {
     /// Rename `old` to `new` for every entry and the folder record. Merges
     /// into `new` if it already exists. Returns how many entries moved.
+    ///
+    /// # Errors
+    /// `InvalidInput` when `old` or `new` is blank, or when no folder or entry
+    /// is named `old`; `Sqlite` when the update fails.
     pub fn rename_folder(&self, old: &str, new: &str) -> Result<usize> {
         let old = normalize_folder_name(old)?;
         let new = normalize_folder_name(new)?;
@@ -67,6 +71,9 @@ impl Vault {
 
     /// Remove the folder and move its entries to "no folder". The entries
     /// themselves are kept. Returns how many entries moved.
+    ///
+    /// # Errors
+    /// `InvalidInput` when `name` is blank, `Sqlite` when the update fails.
     pub fn remove_folder_keep_entries(&self, name: &str) -> Result<usize> {
         let name = normalize_folder_name(name)?;
         let ts = chrono::Utc::now().timestamp();
@@ -101,6 +108,9 @@ impl Vault {
     // -----------------------------------------------------------------
 
     /// Folder changes waiting to be sent to Nextcloud Passwords.
+    ///
+    /// # Errors
+    /// `Sqlite` when the queue cannot be read.
     pub fn nc_folder_ops(&self) -> Result<Vec<NextcloudFolderOp>> {
         let mut stmt = self.conn.prepare(
             "SELECT nc_uuid, op, label FROM nextcloud_folder_ops ORDER BY created_at, nc_uuid",
@@ -125,6 +135,10 @@ impl Vault {
             .collect())
     }
 
+    /// Forget the queued folder change for `nc_uuid`.
+    ///
+    /// # Errors
+    /// `Sqlite` when the queue cannot be written.
     pub fn nc_clear_folder_op(&self, nc_uuid: &str) -> Result<()> {
         self.conn.execute(
             "DELETE FROM nextcloud_folder_ops WHERE nc_uuid = ?",
@@ -133,6 +147,10 @@ impl Vault {
         Ok(())
     }
 
+    /// Delete the mapping of the remote folder `nc_uuid`.
+    ///
+    /// # Errors
+    /// `Sqlite` when the mapping cannot be deleted.
     pub fn nc_folder_mapping_delete(&self, nc_uuid: &str) -> Result<()> {
         self.conn.execute(
             "DELETE FROM nextcloud_folder_mapping WHERE nc_uuid = ?",
@@ -146,6 +164,10 @@ impl Vault {
     /// renamed folder, so there is nothing to send back. Returns false (and
     /// changes nothing) when another remote folder is already mapped to the
     /// new name.
+    ///
+    /// # Errors
+    /// `InvalidInput` when the local name in `mapping` is blank, `Sqlite` when
+    /// the update fails.
     pub fn nc_apply_remote_folder_rename(&self, mapping: &NextcloudFolderMapping) -> Result<bool> {
         let new = normalize_folder_name(&mapping.local_name)?;
         let tx = self.conn.unchecked_transaction()?;
@@ -206,6 +228,9 @@ impl Vault {
     }
 
     /// Number of entries in each folder, for "Organize folders".
+    ///
+    /// # Errors
+    /// `Sqlite` when the vault cannot be read.
     pub fn folder_counts(&self) -> Result<Vec<(String, usize)>> {
         let mut stmt = self.conn.prepare(
             "SELECT f.name, (SELECT COUNT(*) FROM passwords p WHERE p.category = f.name)

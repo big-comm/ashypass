@@ -65,6 +65,13 @@ impl Report {
     }
 }
 
+/// Audit the password of every login in `vault`, and check them against the breach database when
+/// `opts.check_hibp` is set.
+///
+/// # Errors
+/// `Locked` when the vault is locked, `Crypto` when an entry does not decrypt,
+/// `Sqlite` when the vault cannot be read. A failed breach check is reported in
+/// [`Report::network_errors`], not as an error.
 pub fn run(vault: &Vault, opts: AuditOptions) -> Result<Report> {
     // Only logins have passwords to audit: cards, identities and secure
     // notes would all count as "weak" and "without two-factor".

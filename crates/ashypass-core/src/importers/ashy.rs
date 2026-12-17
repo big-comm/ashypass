@@ -130,6 +130,12 @@ fn entry_from(entry: PasswordEntry, tags: Vec<String>) -> ExportEntry {
 /// Export only `ids` (to share them): the same encrypted format, without
 /// the database snapshot, so the receiver imports exactly these entries.
 /// Returns how many were written.
+///
+/// # Errors
+/// `InvalidInput` when `export_password` is empty or none of `ids` exists;
+/// `Locked`, `Crypto` or `Sqlite` when an entry cannot be read; `Argon2` or
+/// `Crypto` when the encryption fails; `Json` when the document cannot be
+/// serialized; `Io` when `path` cannot be written.
 pub fn export_entries(
     vault: &Vault,
     ids: &[i64],
@@ -169,6 +175,14 @@ pub fn export_entries(
     Ok(entry_count)
 }
 
+/// Write every entry, the folders and a snapshot of the database to `path`, encrypted with
+/// `export_password`. Returns how many entries were written.
+///
+/// # Errors
+/// `InvalidInput` when `export_password` is empty; `Locked`, `Crypto` or
+/// `Sqlite` when the vault cannot be read or snapshotted; `Argon2` or `Crypto`
+/// when the encryption fails; `Json` when the document cannot be serialized;
+/// `Io` when the snapshot or `path` cannot be read or written.
 pub fn export_vault(vault: &Vault, path: impl AsRef<Path>, export_password: &str) -> Result<usize> {
     if export_password.is_empty() {
         return Err(Error::InvalidInput("export password is empty".into()));
@@ -240,6 +254,14 @@ fn encrypt_document(
     Ok(output)
 }
 
+/// Decrypt the `.ashy` file at `path` into its export document.
+///
+/// # Errors
+/// `Io` when `path` cannot be read; `InvalidInput` when the file is too large,
+/// truncated or not an `.ashy` file, or its Argon2 costs are unsafe; `Crypto`
+/// when `export_password` is wrong or the file is corrupt; `Json` when the
+/// content is malformed; `UnsupportedCryptoVersion` when the document version
+/// is unknown.
 pub fn read_export(path: impl AsRef<Path>, export_password: &str) -> Result<ExportDocument> {
     let metadata = fs::metadata(path.as_ref())?;
     if metadata.len() > MAX_EXPORT_BYTES {
@@ -289,6 +311,9 @@ fn decrypt_document(raw: &[u8], export_password: &str) -> Result<ExportDocument>
 
 /// Decrypt a `.ashy` file into an importable document (entries, folders,
 /// favourites and tags).
+///
+/// # Errors
+/// As [`read_export`].
 pub fn parse_file(path: impl AsRef<Path>, export_password: &str) -> Result<ParsedImport> {
     Ok(document_to_import(read_export(path, export_password)?))
 }
@@ -323,6 +348,11 @@ fn document_to_import(document: ExportDocument) -> ParsedImport {
     out
 }
 
+/// Preview importing the `.ashy` file at `path` into `vault`.
+///
+/// # Errors
+/// As [`parse_file`], then `Locked`, `Crypto` or `Sqlite` when `vault` cannot
+/// be read.
 pub fn preview_file(
     vault: &Vault,
     path: impl AsRef<Path>,
@@ -334,6 +364,9 @@ pub fn preview_file(
 /// Merge importable entries, folders, favourites, and tags atomically,
 /// skipping exact duplicates. For a lossless whole-vault recovery use
 /// [`restore_database`] or [`crate::backup::restore::restore_db_snapshot`].
+///
+/// # Errors
+/// As [`parse_file`], then as [`crate::importers::apply_with`].
 pub fn import_into_vault(
     vault: &Vault,
     path: impl AsRef<Path>,
@@ -358,6 +391,12 @@ pub(crate) fn has_magic(bytes: &[u8]) -> bool {
 
 /// Restore the complete SQLite snapshot to a new path. The destination must
 /// not exist and is validated before it becomes visible.
+///
+/// # Errors
+/// As [`read_export`]; also `InvalidInput` when the file has no database
+/// snapshot or the snapshot fails its integrity check or lacks the `master` or
+/// `passwords` table; `Base64` when the snapshot is not valid base64; `Io` when
+/// `destination` exists or cannot be written.
 pub fn restore_database(
     export_path: impl AsRef<Path>,
     export_password: &str,

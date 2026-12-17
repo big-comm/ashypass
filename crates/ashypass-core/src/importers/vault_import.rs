@@ -24,6 +24,9 @@ pub fn csv_entries_to_import(entries: Vec<CsvEntry>) -> ParsedImport {
 }
 
 /// Import already-parsed CSV rows in one transaction.
+///
+/// # Errors
+/// As [`report::apply`].
 pub fn import_csv_entries(vault: &Vault, entries: Vec<CsvEntry>) -> Result<ImportReport> {
     report::apply(vault, csv_entries_to_import(entries))
 }
@@ -37,6 +40,10 @@ fn opt_str(s: String) -> Option<String> {
 }
 
 /// Decrypt every entry and emit a Chrome-compatible CSV file.
+///
+/// # Errors
+/// `Locked`, `Crypto` or `Sqlite` when an entry cannot be read; otherwise as
+/// [`export_csv`].
 pub fn export_vault_to_csv(vault: &Vault, path: impl AsRef<Path>) -> Result<usize> {
     let list = vault.list(None)?;
     let mut rows = Vec::with_capacity(list.len());

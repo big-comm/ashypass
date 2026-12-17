@@ -174,6 +174,10 @@ impl NextcloudPasswordsClient {
     }
 
     /// Probe the server and persist the config on success.
+    ///
+    /// # Errors
+    /// As [`Self::probe`], and `Json` or `Io` when the configuration cannot be
+    /// saved.
     pub fn login(&mut self, cfg: NcConfig) -> Result<()> {
         let cfg = self.probe(cfg)?;
         Self::save_config(&cfg)?;
@@ -184,6 +188,12 @@ impl NextcloudPasswordsClient {
     /// Check the server and the credentials without saving anything, and
     /// return the config with its normalised URL. For apps that keep the
     /// app password in their own secret store (the mobile app).
+    ///
+    /// # Errors
+    /// `Other` when the URL, user name or app password is empty, the server
+    /// cannot be reached or it rejects the sign-in; `InvalidInput` when the
+    /// server URL is not HTTPS (a loopback host may use HTTP) or carries
+    /// credentials or a fragment.
     pub fn probe(&self, mut cfg: NcConfig) -> Result<NcConfig> {
         cfg.base_url = crate::server_url::normalize_nextcloud(&cfg.base_url);
         validate_server_url(&cfg.base_url)?;
@@ -211,6 +221,10 @@ impl NextcloudPasswordsClient {
         Ok(cfg)
     }
 
+    /// Sign out: delete the saved config file and keyring password.
+    ///
+    /// # Errors
+    /// `Io` when the config file cannot be removed.
     pub fn logout(&mut self) -> Result<()> {
         self.config = None;
         let path = Self::config_path();
@@ -227,6 +241,13 @@ impl NextcloudPasswordsClient {
             .ok_or_else(|| Error::Other("not signed in to Nextcloud Passwords".into()))
     }
 
+    /// List the passwords on the server.
+    ///
+    /// # Errors
+    /// `Other` when not signed in or the server answers with a non-2xx status,
+    /// or cannot be reached; `InvalidInput` when the server URL is invalid or
+    /// the response is above 64 MiB; `Io` when the response cannot be read.
+    /// `Other` also when the list cannot be parsed.
     pub fn list(&self) -> Result<Vec<NcPassword>> {
         let cfg = self.require()?;
         let body = serde_json::json!({ "details": "model+folder" }).to_string();
@@ -237,6 +258,10 @@ impl NextcloudPasswordsClient {
         Ok(parsed)
     }
 
+    /// Create a password on the server and return it.
+    ///
+    /// # Errors
+    /// As [`Self::list`], and `Json` when `payload` cannot be serialized.
     pub fn create(&self, payload: &NcCreateOrUpdate) -> Result<NcPassword> {
         let cfg = self.require()?;
         let body = serde_json::to_string(payload)?;
@@ -245,6 +270,10 @@ impl NextcloudPasswordsClient {
         parse_single(&r.body)
     }
 
+    /// Update a password on the server and return it.
+    ///
+    /// # Errors
+    /// As [`Self::create`].
     pub fn update(&self, payload: &NcCreateOrUpdate) -> Result<NcPassword> {
         let cfg = self.require()?;
         let body = serde_json::to_string(payload)?;
@@ -253,12 +282,19 @@ impl NextcloudPasswordsClient {
         parse_single(&r.body)
     }
 
+    /// Delete the password `id`; an item already gone counts as deleted.
+    ///
+    /// # Errors
+    /// As [`Self::delete_if_exists`].
     pub fn delete(&self, id: &str) -> Result<()> {
         self.delete_if_exists(id).map(|_| ())
     }
 
     /// Delete a password. `Ok(false)` means the server answered HTTP 404:
     /// the item is already gone. Every other failure is an error.
+    ///
+    /// # Errors
+    /// As [`Self::list`].
     pub fn delete_if_exists(&self, id: &str) -> Result<bool> {
         let cfg = self.require()?;
         let body = serde_json::json!({ "id": id }).to_string();
@@ -270,6 +306,10 @@ impl NextcloudPasswordsClient {
         Ok(true)
     }
 
+    /// List the folders on the server.
+    ///
+    /// # Errors
+    /// As [`Self::list`].
     pub fn list_folders(&self) -> Result<Vec<NcFolder>> {
         let cfg = self.require()?;
         let r = self.request_with_cfg(cfg, "GET", "/folder/list", None)?;
@@ -279,6 +319,10 @@ impl NextcloudPasswordsClient {
         Ok(parsed)
     }
 
+    /// Create a folder on the server and return it.
+    ///
+    /// # Errors
+    /// As [`Self::create`].
     pub fn create_folder(&self, payload: &NcFolderCreate) -> Result<NcFolder> {
         let cfg = self.require()?;
         let body = serde_json::to_string(payload)?;
@@ -287,6 +331,10 @@ impl NextcloudPasswordsClient {
         parse_single_folder(&r.body)
     }
 
+    /// Update a folder on the server and return it.
+    ///
+    /// # Errors
+    /// As [`Self::create`].
     pub fn update_folder(&self, payload: &NcFolderUpdate) -> Result<NcFolder> {
         let cfg = self.require()?;
         let body = serde_json::to_string(payload)?;
@@ -297,6 +345,9 @@ impl NextcloudPasswordsClient {
 
     /// Delete a folder (the server moves it to its trash first). `Ok(false)`
     /// means the server answered HTTP 404: the folder is already gone.
+    ///
+    /// # Errors
+    /// As [`Self::list`].
     pub fn delete_folder_if_exists(&self, id: &str) -> Result<bool> {
         let cfg = self.require()?;
         let body = serde_json::json!({ "id": id }).to_string();

@@ -71,6 +71,11 @@ pub struct EncryptOutcome {
 /// Validation that must pass before anything destructive happens. Returns
 /// the safety report (with the pinned device path) and the mapper name to
 /// use for the format-time mapping.
+///
+/// # Errors
+/// `Refused` when the passphrase is empty, the label does not fit the
+/// filesystem, the device fails the safety checks, no longer matches
+/// `request.expected`, or is already open; the errors of [`inspect`] otherwise.
 pub fn preflight(
     request: &EncryptRequest,
     passphrase: &Passphrase,
@@ -107,6 +112,12 @@ fn format_mapper_name(
     }
 }
 
+/// Wipe, format and create the filesystem of a new encrypted drive, running each step through
+/// `runner`.
+///
+/// # Errors
+/// As [`preflight`], or the error of the first failing step. A failed `mkfs` is
+/// reported over a failed close.
 pub fn encrypt_new_drive(
     runner: &dyn Runner,
     request: &EncryptRequest,
@@ -178,6 +189,11 @@ pub fn encrypt_new_drive(
 /// polkit **once** when the helper spawns; subsequent steps run inside that
 /// elevated process, which re-validates the device and its identity before
 /// every destructive request.
+///
+/// # Errors
+/// As [`preflight`]; `Refused` when the device has no stable `/dev/disk/by-id`
+/// path; then [`HelperClient::spawn`] and the first failing helper request. A
+/// failed `mkfs` is reported over a failed close.
 pub fn encrypt_via_helper(
     request: &EncryptRequest,
     passphrase: &Passphrase,
@@ -283,6 +299,9 @@ pub enum MapperChoice<'a> {
 /// Open an already-formatted drive, deriving the mapper name from `label`.
 ///
 /// See [`unlock_existing_with`].
+///
+/// # Errors
+/// As [`unlock_existing_with`].
 pub fn unlock_existing(
     runner: &dyn Runner,
     device: &Path,
@@ -310,6 +329,11 @@ pub fn unlock_existing(
 /// An existing mapping is only reused when it is backed by **this** device;
 /// a mapping with the same name that belongs to another drive is never
 /// returned (a device-tagged name is used instead).
+///
+/// # Errors
+/// `Refused` when `device` is not an existing block device, the mapper name is
+/// invalid or reserved for the wipe step, or no candidate name is free;
+/// otherwise as [`luks_open`], which fails on a wrong passphrase.
 pub fn unlock_existing_with(
     runner: &dyn Runner,
     device: &Path,
@@ -328,6 +352,10 @@ pub fn unlock_existing_with(
 /// the mapper name before opening it. The mapping outlives the helper
 /// session. The polkit prompt only appears once the cheap local checks
 /// (block device, mapper name, passphrase) have passed.
+///
+/// # Errors
+/// As [`unlock_existing_with`] for the local checks, then
+/// [`HelperClient::spawn`] and [`HelperClient::luks_unlock`].
 pub fn unlock_via_helper(
     device: &Path,
     label: &str,

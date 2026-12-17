@@ -174,6 +174,10 @@ pub enum DuplicatePolicy {
 }
 
 /// Preview `parsed` against the current vault contents.
+///
+/// # Errors
+/// `Locked` when the vault is locked, `Crypto` when an entry does not decrypt,
+/// `Sqlite` when the vault cannot be read.
 pub fn preview(vault: &Vault, parsed: &ParsedImport) -> Result<ImportPreview> {
     let mut index = DuplicateIndex::load(vault)?;
     let mut out = ImportPreview {
@@ -211,11 +215,19 @@ pub fn preview(vault: &Vault, parsed: &ParsedImport) -> Result<ImportPreview> {
 }
 
 /// Write `parsed` into the vault, skipping exact duplicates.
+///
+/// # Errors
+/// As [`apply_with`] with [`DuplicatePolicy::SkipExact`].
 pub fn apply(vault: &Vault, parsed: ParsedImport) -> Result<ImportReport> {
     apply_with(vault, parsed, DuplicatePolicy::SkipExact)
 }
 
 /// Write `parsed` into the vault in a single transaction.
+///
+/// # Errors
+/// `Locked`, `Crypto`, `Sqlite` or `Io` when the vault cannot be read or
+/// written; the whole import is then rolled back. A single item rejected with
+/// `InvalidInput` is listed in [`ImportReport`], not returned.
 pub fn apply_with(
     vault: &Vault,
     parsed: ParsedImport,

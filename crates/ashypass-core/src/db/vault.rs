@@ -223,6 +223,12 @@ pub struct PasswordEntry {
 }
 
 impl Vault {
+    /// Open the vault database at `path` (or `:memory:`), creating it private
+    /// to the user and bringing its schema up to date. The vault starts locked.
+    ///
+    /// # Errors
+    /// `Io` when the file cannot be created or made private; `Sqlite` when the
+    /// database cannot be opened or its schema cannot be prepared.
     pub fn open(path: impl AsRef<Path>) -> Result<Self> {
         let db_path = path.as_ref().to_path_buf();
         if db_path != Path::new(":memory:") {
@@ -259,6 +265,10 @@ impl Vault {
 
     /// Create a consistent online SQLite backup. Existing files are never
     /// overwritten, and a failed backup is removed before returning.
+    ///
+    /// # Errors
+    /// `Io` when `path` already exists or cannot be created; `Sqlite` when the
+    /// copy fails; `Other` when the copy fails its integrity check.
     pub fn backup_to(&self, path: impl AsRef<Path>) -> Result<()> {
         let path = path.as_ref();
         OpenOptions::new()
@@ -296,10 +306,19 @@ impl Vault {
 
     /// Overwrite and delete the pre-migration snapshot. `Ok(false)` when
     /// there was none. Never called automatically: offer it to the user.
+    ///
+    /// # Errors
+    /// `Io` when the snapshot cannot be overwritten or deleted.
     pub fn remove_legacy_backup(&self) -> Result<bool> {
         migration::remove_v1_backup(&self.db_path)
     }
 
+    /// Check that `path` is a sound Ashy Pass database, without changing it.
+    ///
+    /// # Errors
+    /// `Sqlite` when the file cannot be opened or read as a database;
+    /// `InvalidInput` when it fails the integrity check or lacks the `master`
+    /// or `passwords` table.
     pub fn validate_database(path: impl AsRef<Path>) -> Result<()> {
         let connection =
             Connection::open_with_flags(path, rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY)?;
@@ -325,6 +344,12 @@ impl Vault {
         Ok(())
     }
 
+    /// Open the vault at `path` already unlocked with `key`, for a worker that
+    /// shares the session of the vault that derived it.
+    ///
+    /// # Errors
+    /// As [`Vault::open`]; `KeyMismatch` when `key` does not open this vault;
+    /// `Sqlite` when the master row cannot be read.
     pub fn open_with_session_key(path: impl AsRef<Path>, key: DerivedKey) -> Result<Self> {
         let mut vault = Self::open(path)?;
         // A worker that opens the vault after a master password change must
@@ -336,6 +361,11 @@ impl Vault {
         Ok(vault)
     }
 
+    /// The path and key [`Vault::open_with_session_key`] needs to open this
+    /// session on another thread.
+    ///
+    /// # Errors
+    /// `Locked` while the vault is locked.
     pub fn session_reopen_parts(&self) -> Result<(PathBuf, DerivedKey)> {
         Ok((self.db_path.clone(), self.key()?.clone()))
     }
@@ -350,6 +380,10 @@ impl Vault {
     /// Run a group of vault operations atomically. Used by importers so a
     /// malformed or partially incompatible document cannot leave half an
     /// import behind.
+    ///
+    /// # Errors
+    /// The error of `operation`, after rolling back; `Sqlite` when the
+    /// transaction cannot begin, commit or roll back.
     pub fn transaction<T, F>(&self, operation: F) -> Result<T>
     where
         F: FnOnce() -> Result<T>,
@@ -386,6 +420,9 @@ impl Vault {
 
     /// Current local generation counter. Starts at 0 on a fresh vault and is
     /// incremented by `notify_change()` on every mutation.
+    ///
+    /// # Errors
+    /// None: a missing or unreadable counter reads as 0.
     pub fn current_generation(&self) -> Result<u64> {
         let g: i64 = self
             .conn
@@ -397,6 +434,9 @@ impl Vault {
     }
 
     /// Local generation that was last successfully uploaded to the remote.
+    ///
+    /// # Errors
+    /// None: a missing or unreadable counter reads as 0.
     pub fn last_synced_generation(&self) -> Result<u64> {
         let g: i64 = self
             .conn
@@ -410,6 +450,9 @@ impl Vault {
     }
 
     /// Highest remote generation observed at the last successful sync.
+    ///
+    /// # Errors
+    /// None: a missing or unreadable counter reads as 0.
     pub fn last_remote_generation(&self) -> Result<u64> {
         let g: i64 = self
             .conn
@@ -424,6 +467,9 @@ impl Vault {
 
     /// Record a successful sync: local generation just pushed and the highest
     /// remote generation we saw at that moment. `when` is a unix timestamp.
+    ///
+    /// # Errors
+    /// `Sqlite` when the sync record cannot be written.
     pub fn mark_synced(&self, local_gen: u64, remote_gen: u64, when: i64) -> Result<()> {
         self.conn.execute(
             "UPDATE sync_meta
@@ -440,6 +486,10 @@ impl Vault {
     // Nextcloud Passwords mapping
     // ---------------------------------------------------------------
 
+    /// The Nextcloud Passwords record of local entry `entry_id`, if it was synced.
+    ///
+    /// # Errors
+    /// `Sqlite` when the mapping cannot be read.
     pub fn nc_mapping_for_entry(&self, entry_id: i64) -> Result<Option<NextcloudMapping>> {
         let m = self
             .conn
@@ -464,6 +514,10 @@ impl Vault {
         Ok(m)
     }
 
+    /// The Nextcloud Passwords record of remote password `uuid`, if it was synced.
+    ///
+    /// # Errors
+    /// `Sqlite` when the mapping cannot be read.
     pub fn nc_mapping_for_uuid(&self, uuid: &str) -> Result<Option<NextcloudMapping>> {
         let m = self
             .conn
@@ -488,6 +542,11 @@ impl Vault {
         Ok(m)
     }
 
+    /// Record or replace the Nextcloud Passwords mapping of `m.entry_id`.
+    ///
+    /// # Errors
+    /// `Sqlite` when the mapping cannot be written, for instance when
+    /// `m.nc_uuid` is already mapped to another entry.
     pub fn nc_mapping_upsert(&self, m: &NextcloudMapping) -> Result<()> {
         self.conn.execute(
             "INSERT INTO nextcloud_mapping (
@@ -513,6 +572,10 @@ impl Vault {
         Ok(())
     }
 
+    /// Every Nextcloud Passwords entry mapping.
+    ///
+    /// # Errors
+    /// `Sqlite` when the mappings cannot be read.
     pub fn nc_all_mappings(&self) -> Result<Vec<NextcloudMapping>> {
         let mut stmt = self.conn.prepare(
             "SELECT entry_id, nc_uuid, last_synced_at,
@@ -535,6 +598,11 @@ impl Vault {
         Ok(rows)
     }
 
+    /// The Nextcloud Passwords folder mapped to local folder `local_name`,
+    /// compared without case.
+    ///
+    /// # Errors
+    /// `Sqlite` when the mapping cannot be read.
     pub fn nc_folder_mapping_for_name(
         &self,
         local_name: &str,
@@ -560,6 +628,10 @@ impl Vault {
         Ok(m)
     }
 
+    /// The local folder mapped to Nextcloud Passwords folder `uuid`.
+    ///
+    /// # Errors
+    /// `Sqlite` when the mapping cannot be read.
     pub fn nc_folder_mapping_for_uuid(&self, uuid: &str) -> Result<Option<NextcloudFolderMapping>> {
         let m = self
             .conn
@@ -582,6 +654,11 @@ impl Vault {
         Ok(m)
     }
 
+    /// Record `m`, replacing any mapping of the same remote folder or of the
+    /// same local name.
+    ///
+    /// # Errors
+    /// `Sqlite` when the mapping cannot be written.
     pub fn nc_folder_mapping_upsert(&self, m: &NextcloudFolderMapping) -> Result<()> {
         self.conn.execute(
             "DELETE FROM nextcloud_folder_mapping
@@ -604,6 +681,10 @@ impl Vault {
         Ok(())
     }
 
+    /// Remote passwords deleted locally whose deletion is not yet pushed.
+    ///
+    /// # Errors
+    /// `Sqlite` when the list cannot be read.
     pub fn nc_tombstones(&self) -> Result<Vec<String>> {
         let mut stmt = self
             .conn
@@ -618,6 +699,9 @@ impl Vault {
     /// mappings and pending remote deletes. Must run when the account is
     /// signed out — mappings left behind would make the next sync against a
     /// different account read every mapped entry as deleted remotely.
+    ///
+    /// # Errors
+    /// `Sqlite` when the records cannot be deleted; nothing is deleted then.
     pub fn nc_reset_sync_state(&mut self) -> Result<()> {
         let tx = self.conn.transaction()?;
         tx.execute("DELETE FROM nextcloud_mapping", [])?;
@@ -628,6 +712,10 @@ impl Vault {
         Ok(())
     }
 
+    /// Forget the pending remote delete of `uuid`, once it is pushed.
+    ///
+    /// # Errors
+    /// `Sqlite` when the record cannot be deleted.
     pub fn nc_clear_tombstone(&self, uuid: &str) -> Result<()> {
         self.conn.execute(
             "DELETE FROM nextcloud_tombstones WHERE nc_uuid = ?",
@@ -638,6 +726,9 @@ impl Vault {
 
     /// Fetch `updated_at` for an entry — needed by the sync engine to seed
     /// `local_updated_at_snapshot` without re-fetching the full row.
+    ///
+    /// # Errors
+    /// `Sqlite` when the entry cannot be read.
     pub fn entry_updated_at(&self, entry_id: i64) -> Result<Option<i64>> {
         let ts: Option<i64> = self
             .conn
@@ -650,6 +741,10 @@ impl Vault {
         Ok(ts)
     }
 
+    /// True once a master password was set on this vault.
+    ///
+    /// # Errors
+    /// `Sqlite` when the master table cannot be read.
     pub fn has_master_password(&self) -> Result<bool> {
         let n: i64 = self
             .conn
@@ -665,6 +760,12 @@ impl Vault {
         self.key = None;
     }
 
+    /// Set the first master password of a new vault and unlock it. Runs the
+    /// key derivation on this thread: see [`prepare_rekey`] to run it elsewhere.
+    ///
+    /// # Errors
+    /// `MasterAlreadySet` when the vault has one; as [`prepare_rekey`] and
+    /// [`Vault::install_master_password`].
     pub fn set_master_password(&mut self, password: &str) -> Result<()> {
         if self.has_master_password()? {
             return Err(Error::MasterAlreadySet);
@@ -674,6 +775,10 @@ impl Vault {
 
     /// Create the master row from a password prepared by `prepare_rekey`
     /// (on a worker thread) and unlock the new vault.
+    ///
+    /// # Errors
+    /// `MasterAlreadySet` when the vault has one; `Sqlite` or `Crypto` when the
+    /// master row or its key verifier cannot be written.
     pub fn install_master_password(&mut self, prepared: PreparedRekey) -> Result<()> {
         if self.has_master_password()? {
             return Err(Error::MasterAlreadySet);
@@ -702,6 +807,10 @@ impl Vault {
     /// Check whether `password` matches the on-disk master hash without
     /// changing the vault's lock state. Used by the system-keyring opt-in to
     /// confirm the user typed the right master before persisting it.
+    ///
+    /// # Errors
+    /// `Sqlite` when no master row exists or it cannot be read; `Argon2` when
+    /// the stored hash is malformed.
     pub fn verify_master_password(&self, password: &str) -> Result<bool> {
         let hash: String =
             self.conn
@@ -713,6 +822,11 @@ impl Vault {
 
     /// Unlock with the master password. Migrates a v1 vault first (after a
     /// consistent backup), and seals the key verifier if it is missing.
+    ///
+    /// # Errors
+    /// `InvalidMasterPassword` when `password` is wrong; `Sqlite`, `Io` or
+    /// `Crypto` when the master row cannot be read or the v1 migration or its
+    /// backup fails.
     pub fn unlock(&mut self, password: &str) -> Result<()> {
         let crypto_version = migration::detect_crypto_version(&self.conn)?.unwrap_or(2);
         if crypto_version == 1 {
@@ -748,6 +862,9 @@ impl Vault {
     /// thread that owns the vault. `Ok(None)` when that is not possible (no
     /// master password yet, or a v1 vault that must migrate first): use the
     /// synchronous `unlock()` instead.
+    ///
+    /// # Errors
+    /// `Sqlite` when the master row or its key verifier cannot be read.
     pub fn unlock_inputs(&self) -> Result<Option<UnlockInputs>> {
         match migration::detect_crypto_version(&self.conn)? {
             None | Some(1) => Ok(None),
@@ -761,6 +878,9 @@ impl Vault {
     /// `inputs` was read or the key does not open the vault; the caller should
     /// then retry with the synchronous `unlock()`, which also repairs a
     /// damaged verifier.
+    ///
+    /// # Errors
+    /// `KeyMismatch` as above; `Sqlite` when the master row cannot be read.
     pub fn unlock_with_key(&mut self, inputs: &UnlockInputs, key: DerivedKey) -> Result<()> {
         let current = self.read_unlock_inputs()?;
         if current.password_hash != inputs.password_hash || current.salt != inputs.salt {
@@ -779,6 +899,10 @@ impl Vault {
 
     /// Check that the active key (e.g. one handed to `open_with_session_key`)
     /// still opens this vault. `Error::KeyMismatch` if it does not.
+    ///
+    /// # Errors
+    /// `Locked` while the vault is locked; `Sqlite` when the master row cannot
+    /// be read.
     pub fn verify_session_key(&self) -> Result<()> {
         self.ensure_key_matches(self.key()?)
     }
@@ -825,6 +949,10 @@ impl Vault {
     /// Configure quick-unlock for the current session. Requires an unlocked
     /// vault. New PINs must contain at least `MIN_QUICK_UNLOCK_PIN_LENGTH` characters. The derived key is cached
     /// in memory; on session lock it can be restored with `quick_unlock(pin)`.
+    ///
+    /// # Errors
+    /// `InvalidInput` when `pin` is too short; `Locked` while the vault is
+    /// locked; `Argon2` when the PIN cannot be hashed.
     pub fn enable_quick_unlock(&mut self, pin: &str) -> Result<()> {
         if pin.chars().count() < MIN_QUICK_UNLOCK_PIN_LENGTH {
             return Err(Error::InvalidInput(format!(
@@ -843,6 +971,10 @@ impl Vault {
     /// The record holds no PIN hash: the AES-GCM tag of `encrypted_key`
     /// already authenticates the PIN, and a cheaper hash next to it would
     /// only give an attacker a faster brute-force target.
+    ///
+    /// # Errors
+    /// As [`Vault::enable_quick_unlock`]; `Crypto` or `Argon2` when the key
+    /// cannot be wrapped.
     pub fn enable_persistent_quick_unlock(&mut self, pin: &str) -> Result<QuickUnlockPrefs> {
         self.enable_quick_unlock(pin)?;
         let key = self.cached_key.as_ref().ok_or(Error::Locked)?;
@@ -856,6 +988,9 @@ impl Vault {
     /// `wrapped` is the key the record wraps: if the vault was re-keyed in
     /// the meantime the record is stale and this fails with `KeyMismatch`
     /// (the caller should remove the record).
+    ///
+    /// # Errors
+    /// `Locked` while the vault is locked; `KeyMismatch` as above.
     pub fn cache_key_for_quick_unlock(&mut self, wrapped: &DerivedKey) -> Result<()> {
         let current = self.key()?.clone();
         if !bool::from(subtle::ConstantTimeEq::ct_eq(
@@ -874,6 +1009,11 @@ impl Vault {
     /// is wrong. Wrong PIN does not clear the cache — caller decides whether
     /// to escalate to a full unlock after N failures. A cached key that no
     /// longer opens the vault yields `Error::KeyMismatch`.
+    ///
+    /// # Errors
+    /// `Other` when quick unlock is not set up this session;
+    /// `InvalidMasterPassword` when `pin` is wrong; `KeyMismatch` as above;
+    /// `Sqlite` when the vault cannot be read to check the key.
     pub fn quick_unlock(&mut self, pin: &str) -> Result<()> {
         let hash = self
             .quick_pin_hash
@@ -892,6 +1032,9 @@ impl Vault {
     }
 
     /// Re-acquire the encryption key from persisted quick-unlock state.
+    ///
+    /// # Errors
+    /// As [`Vault::quick_unlock_persistent_upgrading`].
     pub fn quick_unlock_persistent(&mut self, pin: &str, prefs: &QuickUnlockPrefs) -> Result<()> {
         self.quick_unlock_persistent_upgrading(pin, prefs)
             .map(|_| ())
@@ -901,6 +1044,11 @@ impl Vault {
     /// when `prefs` is in an older format (it carries a PIN hash, or uses the
     /// pre-hardening wrapping KDF). The caller should persist the returned
     /// record in place of `prefs`; it has `failed_attempts = 0`.
+    ///
+    /// # Errors
+    /// As [`derive_quick_unlock_key`] (a wrong `pin` included) and
+    /// [`Vault::install_quick_unlock_key`]; `Argon2` when the session PIN
+    /// cannot be hashed.
     pub fn quick_unlock_persistent_upgrading(
         &mut self,
         pin: &str,
@@ -923,6 +1071,10 @@ impl Vault {
     /// The key is cached for the session, but no session PIN verifier is set,
     /// so `is_quick_unlock_available()` stays false and later PIN unlocks go
     /// through the persisted record again.
+    ///
+    /// # Errors
+    /// `KeyMismatch` as above; `Sqlite` when the vault cannot be read to check
+    /// the key.
     pub fn install_quick_unlock_key(&mut self, key: DerivedKey) -> Result<()> {
         self.ensure_key_matches(&key)?;
         self.key = Some(key.clone());
@@ -975,6 +1127,14 @@ impl Vault {
         String::from_utf8(pt).map_err(|e| Error::Crypto(format!("utf8: {e}")))
     }
 
+    /// Add a new entry and return its id.
+    ///
+    /// # Errors
+    /// `InvalidInput` when the item type or the verification code settings are
+    /// invalid, or the code secret cannot generate a code; `Locked` while the
+    /// vault is locked; `KeyMismatch` on a worker handle after another
+    /// connection changed the master password; `Sqlite` when the row cannot be
+    /// written.
     pub fn add(&self, entry: NewEntry) -> Result<i64> {
         let totp_algorithm = entry
             .totp_algorithm
@@ -1042,6 +1202,9 @@ impl Vault {
 
     /// The entry's identity across devices (folder sync); kept through the
     /// trash.
+    ///
+    /// # Errors
+    /// `Sqlite` when the entry cannot be read.
     pub fn uid_of(&self, id: i64) -> Result<Option<String>> {
         Ok(self
             .conn
@@ -1052,6 +1215,10 @@ impl Vault {
             .flatten())
     }
 
+    /// The local id of the entry whose cross-device identity is `uid`.
+    ///
+    /// # Errors
+    /// `Sqlite` when the entries cannot be read.
     pub fn id_by_uid(&self, uid: &str) -> Result<Option<i64>> {
         Ok(self
             .conn
@@ -1063,10 +1230,20 @@ impl Vault {
             .optional()?)
     }
 
+    /// Entry summaries matching `search` (title, user name or address), by title.
+    /// Secrets stay encrypted: see [`Vault::get`].
+    ///
+    /// # Errors
+    /// As [`Vault::list_filtered`].
     pub fn list(&self, search: Option<&str>) -> Result<Vec<PasswordEntry>> {
         self.list_filtered(search, None)
     }
 
+    /// Entry summaries matching `search` and, when given, in folder `category`,
+    /// by title. Secrets stay encrypted: see [`Vault::get`].
+    ///
+    /// # Errors
+    /// `Sqlite` when the entries cannot be read.
     pub fn list_filtered(
         &self,
         search: Option<&str>,
@@ -1138,6 +1315,12 @@ impl Vault {
         Ok(rows)
     }
 
+    /// The decrypted verification code secret of entry `id`; `None` when the
+    /// entry is gone or has none.
+    ///
+    /// # Errors
+    /// `Locked` while the vault is locked; `Crypto` when a stored field does
+    /// not decrypt with the key; `Sqlite` when the entry cannot be read.
     pub fn totp_secret(&self, id: i64) -> Result<Option<String>> {
         let blob: Option<Option<Vec<u8>>> = self
             .conn
@@ -1153,10 +1336,21 @@ impl Vault {
         }
     }
 
+    /// The decrypted entry `id`, recording the access time; `None` when it is
+    /// gone. See [`Vault::get_without_touch`] to read without recording.
+    ///
+    /// # Errors
+    /// `Locked` while the vault is locked; `Crypto` when a stored field does
+    /// not decrypt with the key; `Sqlite` when the entry cannot be read.
     pub fn get(&self, id: i64) -> Result<Option<PasswordEntry>> {
         self.get_inner(id, true)
     }
 
+    /// The decrypted entry `id` without recording an access; `None` when it is gone.
+    ///
+    /// # Errors
+    /// `Locked` while the vault is locked; `Crypto` when a stored field does
+    /// not decrypt with the key; `Sqlite` when the entry cannot be read.
     pub fn get_without_touch(&self, id: i64) -> Result<Option<PasswordEntry>> {
         self.get_inner(id, false)
     }
@@ -1221,6 +1415,15 @@ impl Vault {
         Ok(Some(entry))
     }
 
+    /// Apply `change` to entry `id`, saving a replaced password in its history.
+    /// `Ok(false)` when the entry is gone or `change` sets nothing.
+    ///
+    /// # Errors
+    /// `InvalidInput` when the item type or the verification code settings are
+    /// invalid, or the code secret cannot generate a code; `Locked` while the
+    /// vault is locked; `KeyMismatch` on a worker handle after another
+    /// connection changed the master password; `Sqlite` when the entry cannot
+    /// be written. Nothing is written then.
     pub fn update(&self, id: i64, change: UpdateEntry) -> Result<bool> {
         self.update_inner(id, change, None)
             .map(|written| written.is_some())
@@ -1234,6 +1437,9 @@ impl Vault {
     ///
     /// Returns the `updated_at` it wrote, so a sync can record exactly that
     /// value (a later local edit then always compares newer).
+    ///
+    /// # Errors
+    /// As [`Vault::update`].
     pub fn update_if_unchanged(
         &self,
         id: i64,
@@ -1401,6 +1607,10 @@ impl Vault {
 
     /// Past passwords for an entry, newest first. Each row was the active
     /// password before being replaced by a later update.
+    ///
+    /// # Errors
+    /// `Locked` while the vault is locked; `Crypto` when a stored field does
+    /// not decrypt with the key; `Sqlite` when the history cannot be read.
     pub fn password_history(&self, entry_id: i64) -> Result<Vec<PasswordHistoryEntry>> {
         let mut stmt = self.conn.prepare(
             "SELECT id, password_encrypted, changed_at
@@ -1428,6 +1638,9 @@ impl Vault {
 
     /// Drop all history rows for an entry. Used when the user wants to purge
     /// prior credentials (e.g. after a confirmed leak).
+    ///
+    /// # Errors
+    /// `Sqlite` when the history cannot be deleted.
     pub fn clear_password_history(&self, entry_id: i64) -> Result<usize> {
         let n = self.conn.execute(
             "DELETE FROM passwords_history WHERE entry_id = ?",
@@ -1442,6 +1655,9 @@ impl Vault {
     /// Soft-delete: moves the entry row to `passwords_trash` and removes it
     /// from `passwords`. Recovered with `restore_from_trash(trash_id)`.
     /// Permanent deletion happens via `purge_trash()` or `empty_trash()`.
+    ///
+    /// # Errors
+    /// `Sqlite` when the entry cannot be moved; nothing changes then.
     pub fn delete(&self, id: i64) -> Result<bool> {
         if crate::settings::Settings::load().trash_retention_days == 0 {
             return self.delete_permanent(id);
@@ -1505,6 +1721,9 @@ impl Vault {
     }
 
     /// Hard delete with no trash copy. Used when trash retention is disabled.
+    ///
+    /// # Errors
+    /// `Sqlite` when the entry cannot be deleted; nothing changes then.
     pub fn delete_permanent(&self, id: i64) -> Result<bool> {
         let now = chrono::Utc::now().timestamp();
         let uuid = self.nextcloud_uuid_for_entry(id)?;
@@ -1539,6 +1758,9 @@ impl Vault {
 
     /// Summary of trashed entries, newest-deleted first. Passwords stay
     /// encrypted on disk; this listing only returns metadata.
+    ///
+    /// # Errors
+    /// `Sqlite` when the trash cannot be read.
     pub fn list_trash(&self) -> Result<Vec<TrashedEntry>> {
         let mut stmt = self.conn.prepare(
             "SELECT id, original_id, title, username, url, category, deleted_at
@@ -1561,6 +1783,11 @@ impl Vault {
     }
 
     /// Restore a trashed entry to the active table. Generates a new id.
+    ///
+    /// `Ok(None)` when no trashed entry has `trash_id`.
+    ///
+    /// # Errors
+    /// `Sqlite` when the entry cannot be restored; nothing changes then.
     pub fn restore_from_trash(&self, trash_id: i64) -> Result<Option<i64>> {
         let row: Option<TrashRow> = self
             .conn
@@ -1647,6 +1874,9 @@ impl Vault {
     }
 
     /// Drop a single trash row. Skips the active table.
+    ///
+    /// # Errors
+    /// `Sqlite` when the row cannot be deleted.
     pub fn delete_from_trash(&self, trash_id: i64) -> Result<bool> {
         let n = self.conn.execute(
             "DELETE FROM passwords_trash WHERE id = ?",
@@ -1661,6 +1891,9 @@ impl Vault {
     /// Drop all trash rows older than `retention_secs` seconds. Returns the
     /// number of rows removed. Call on app startup or before a backup so the
     /// trash doesn't grow unbounded.
+    ///
+    /// # Errors
+    /// `Sqlite` when the rows cannot be deleted.
     pub fn purge_trash(&self, retention_secs: i64) -> Result<usize> {
         let cutoff = chrono::Utc::now().timestamp() - retention_secs;
         let n = self.conn.execute(
@@ -1674,6 +1907,9 @@ impl Vault {
     }
 
     /// Drop every row in trash.
+    ///
+    /// # Errors
+    /// `Sqlite` when the rows cannot be deleted.
     pub fn empty_trash(&self) -> Result<usize> {
         let n = self.conn.execute("DELETE FROM passwords_trash", [])?;
         if n > 0 {
@@ -1685,6 +1921,9 @@ impl Vault {
     /// Flip the favorite flag in one statement. Returns the new state, or
     /// `None` when the entry does not exist. (No `RETURNING`: the system
     /// SQLite may predate 3.35.)
+    ///
+    /// # Errors
+    /// `Sqlite` when the entry cannot be written.
     pub fn toggle_favorite(&self, id: i64) -> Result<Option<bool>> {
         let tx = self.conn.unchecked_transaction()?;
         let changed = tx.execute(
@@ -1704,6 +1943,10 @@ impl Vault {
         Ok(Some(now != 0))
     }
 
+    /// Set the favorite flag of entry `id`; `Ok(false)` when it is gone.
+    ///
+    /// # Errors
+    /// `Sqlite` when the entry cannot be written.
     pub fn set_favorite(&self, id: i64, favorite: bool) -> Result<bool> {
         let n = self.conn.execute(
             "UPDATE passwords SET favorite = ? WHERE id = ?",
@@ -1721,6 +1964,12 @@ impl Vault {
 
     /// Create a local folder. Entries still reference folders through their
     /// `category` text so this can represent empty folders too.
+    ///
+    /// `Ok(false)` when a folder of that name exists already.
+    ///
+    /// # Errors
+    /// `InvalidInput` when `name` is blank; `Sqlite` when the folder cannot be
+    /// written.
     pub fn create_folder(&self, name: &str) -> Result<bool> {
         let name = normalize_folder_name(name)?;
         let ts = chrono::Utc::now().timestamp();
@@ -1744,6 +1993,10 @@ impl Vault {
     /// stay in the catalog (call `prune_tags` to drop orphans). A change
     /// counts as an edit of the entry (its `updated_at` moves), so syncs send
     /// it.
+    ///
+    /// # Errors
+    /// `Sqlite` when the tags cannot be written; the entry keeps its old tags
+    /// then.
     pub fn set_tags(&self, entry_id: i64, names: &[String]) -> Result<()> {
         self.set_tags_inner(entry_id, names, true)
     }
@@ -1844,6 +2097,10 @@ impl Vault {
         }
     }
 
+    /// The tag names of entry `entry_id`, sorted without case.
+    ///
+    /// # Errors
+    /// `Sqlite` when the tags cannot be read.
     pub fn tags_of(&self, entry_id: i64) -> Result<Vec<String>> {
         let mut stmt = self.conn.prepare_cached(
             "SELECT t.name FROM tags t
@@ -1858,6 +2115,9 @@ impl Vault {
     }
 
     /// Every tag in the catalog with the number of entries using it.
+    ///
+    /// # Errors
+    /// `Sqlite` when the tags cannot be read.
     pub fn all_tags(&self) -> Result<Vec<(String, i64)>> {
         let mut stmt = self.conn.prepare_cached(
             "SELECT t.name, COUNT(et.entry_id) AS cnt
@@ -1873,6 +2133,9 @@ impl Vault {
     }
 
     /// Delete tag rows that no entry references. Useful after bulk untagging.
+    ///
+    /// # Errors
+    /// `Sqlite` when the tags cannot be deleted.
     pub fn prune_tags(&self) -> Result<usize> {
         let n = self.conn.execute(
             "DELETE FROM tags WHERE id NOT IN (SELECT tag_id FROM entry_tags)",
@@ -1885,6 +2148,9 @@ impl Vault {
     }
 
     /// Entry summaries that carry the given tag (case-insensitive).
+    ///
+    /// # Errors
+    /// `Sqlite` when the entries cannot be read.
     pub fn entries_with_tag(&self, tag_name: &str) -> Result<Vec<PasswordEntry>> {
         let id: Option<i64> = self
             .conn
@@ -1914,6 +2180,11 @@ impl Vault {
 
     /// Encrypt `data` with the current key and persist it as an attachment on
     /// `entry_id`. Returns the new attachment's id.
+    ///
+    /// # Errors
+    /// `Locked` while the vault is locked; `KeyMismatch` on a worker handle
+    /// after another connection changed the master password; `Crypto` when
+    /// `data` cannot be encrypted; `Sqlite` when the row cannot be written.
     pub fn add_attachment(
         &self,
         entry_id: i64,
@@ -1937,6 +2208,9 @@ impl Vault {
     }
 
     /// List the attachments on `entry_id` without decrypting the blobs.
+    ///
+    /// # Errors
+    /// `Sqlite` when the attachments cannot be read.
     pub fn list_attachments(&self, entry_id: i64) -> Result<Vec<AttachmentInfo>> {
         let mut stmt = self.conn.prepare(
             "SELECT id, filename, mime_type, size_bytes, created_at
@@ -1961,6 +2235,10 @@ impl Vault {
 
     /// Fetch a single attachment by id, decrypting its contents. Returns
     /// `None` if no such attachment exists.
+    ///
+    /// # Errors
+    /// `Locked` while the vault is locked; `Crypto` when the contents do not
+    /// decrypt with the key.
     pub fn get_attachment(&self, att_id: i64) -> Result<Option<(AttachmentInfo, Vec<u8>)>> {
         let row: Option<AttachmentRow> = self
             .conn
@@ -2000,6 +2278,9 @@ impl Vault {
     }
 
     /// Delete an attachment. Returns true if a row was removed.
+    ///
+    /// # Errors
+    /// `Sqlite` when the row cannot be deleted.
     pub fn delete_attachment(&self, att_id: i64) -> Result<bool> {
         let n = self
             .conn
@@ -2010,6 +2291,10 @@ impl Vault {
         Ok(n > 0)
     }
 
+    /// Every folder name, empty folders included, sorted without case.
+    ///
+    /// # Errors
+    /// `Sqlite` when the folders cannot be read.
     pub fn categories(&self) -> Result<Vec<String>> {
         let mut stmt = self.conn.prepare(
             "SELECT name FROM folders
@@ -2029,6 +2314,10 @@ impl Vault {
     /// Runs every KDF on the calling thread. The UI uses `master_hash`,
     /// `argon2_kdf::verify_master` and `prepare_rekey` on a worker and then
     /// `apply_rekey` here instead.
+    ///
+    /// # Errors
+    /// `InvalidMasterPassword` when `current` is wrong; as [`prepare_rekey`]
+    /// and [`Vault::apply_rekey`].
     pub fn change_master_password(&mut self, current: &str, new: &str) -> Result<()> {
         if !argon2_kdf::verify_master(current, &self.master_hash()?)? {
             return Err(Error::InvalidMasterPassword);
@@ -2039,6 +2328,9 @@ impl Vault {
 
     /// How the vault key is derived from the master password today. A new
     /// master password keeps the same format unless the user changes it.
+    ///
+    /// # Errors
+    /// `Sqlite` when the master row cannot be read.
     pub fn key_format(&self) -> Result<KeyFormat> {
         Ok(if argon2_kdf::is_strong_salt(&self.master_salt()?) {
             KeyFormat::Strong
@@ -2049,6 +2341,9 @@ impl Vault {
 
     /// The stored PHC hash of the master password, for verifying a typed
     /// password off the thread that owns the vault.
+    ///
+    /// # Errors
+    /// `Sqlite` when the master row cannot be read.
     pub fn master_hash(&self) -> Result<String> {
         Ok(self
             .conn
@@ -2068,6 +2363,10 @@ impl Vault {
     /// keeps working. It is the PIN just proven, so the minimum length for
     /// *new* PINs does not apply: a short PIN accepted by an older version
     /// must not be lost here.
+    ///
+    /// # Errors
+    /// `Locked` while the vault is locked; as [`prepare_pin_reset`] (a wrong
+    /// `pin` included) and [`Vault::apply_pin_reset`].
     pub fn reset_master_password_with_pin(
         &mut self,
         pin: &str,
@@ -2082,6 +2381,10 @@ impl Vault {
     /// Commit a reset prepared by `prepare_pin_reset`. Everything that can
     /// fail for reasons other than the database already ran, so a success
     /// here means the new master password and the re-wrapped PIN both work.
+    ///
+    /// # Errors
+    /// `Locked` while the vault is locked; `KeyMismatch` when the vault key
+    /// changed since the reset was prepared; as [`Vault::apply_rekey`].
     pub fn apply_pin_reset(&mut self, reset: PinReset) -> Result<QuickUnlockPrefs> {
         let current = self.key()?.clone();
         if !bool::from(subtle::ConstantTimeEq::ct_eq(
@@ -2100,6 +2403,11 @@ impl Vault {
 
     /// Re-encrypt every protected value under the key in `prepared`, in one
     /// transaction, and store the new master hash and verifier.
+    ///
+    /// # Errors
+    /// `Locked` while the vault is locked; `Crypto` or `Base64` when a stored
+    /// value does not decrypt with the current key; `Sqlite` when the vault
+    /// cannot be written. Nothing changes then.
     pub fn apply_rekey(&mut self, prepared: PreparedRekey) -> Result<()> {
         let PreparedRekey {
             salt_text: new_salt_text,
@@ -2259,6 +2567,10 @@ pub struct PreparedRekey {
 /// Run the expensive part of a master password change (both KDFs) without
 /// the vault, so it can happen on a worker thread. Apply the result with
 /// `Vault::apply_rekey` (or `install_master_password` for a new vault).
+///
+/// # Errors
+/// `InvalidInput` when `new` is too weak to be a master password; `Argon2` when
+/// the key or the hash cannot be derived.
 pub fn prepare_rekey(new: &str, format: KeyFormat) -> Result<PreparedRekey> {
     let costs = match format {
         KeyFormat::Compatible => None,
@@ -2298,6 +2610,10 @@ fn prepare_rekey_with(
 
 /// Wrap `key` with a new PIN, off the vault's thread (expensive). Persist the
 /// record, then call `Vault::cache_key_for_quick_unlock`.
+///
+/// # Errors
+/// `InvalidInput` when `pin` is too short; `Argon2` or `Crypto` when the key
+/// cannot be wrapped.
 pub fn prepare_quick_unlock(pin: &str, key: &DerivedKey) -> Result<QuickUnlockPrefs> {
     if pin.chars().count() < MIN_QUICK_UNLOCK_PIN_LENGTH {
         return Err(Error::InvalidInput(format!(
@@ -2317,6 +2633,10 @@ pub struct PinReset {
 /// Prove `pin` against the persisted record `prefs` (it must unwrap exactly
 /// `current_key`), and prepare the new master password and the PIN record
 /// re-wrapped around the new key. Expensive; does not touch the vault.
+///
+/// # Errors
+/// As [`derive_quick_unlock_key`] (a wrong `pin` included); `KeyMismatch` when
+/// the record does not wrap `current_key`; as [`prepare_rekey`].
 pub fn prepare_pin_reset(
     pin: &str,
     prefs: &QuickUnlockPrefs,
@@ -2365,6 +2685,10 @@ impl std::fmt::Debug for UnlockInputs {
 /// When the vault has a current key verifier, one Argon2 run suffices (the
 /// derived key either opens the verifier or the password is checked against
 /// the PHC hash as a fallback); otherwise the PHC hash is verified as before.
+///
+/// # Errors
+/// `InvalidMasterPassword` as above; `Argon2` when the key cannot be derived or
+/// the stored hash is malformed.
 pub fn derive_unlock_key(password: &str, inputs: &UnlockInputs) -> Result<DerivedKey> {
     let key = argon2_kdf::derive_vault_key(password, &inputs.salt)?;
     if inputs
@@ -2387,6 +2711,11 @@ pub fn derive_unlock_key(password: &str, inputs: &UnlockInputs) -> Result<Derive
 /// Returns `Error::InvalidMasterPassword` for a wrong PIN (the AES-GCM tag of
 /// the wrapped key authenticates it). The second value is a replacement
 /// record when `prefs` is in an older format; persist it instead of `prefs`.
+///
+/// # Errors
+/// `InvalidMasterPassword` as above; `Other` when `prefs` holds no record or
+/// too many wrong PINs disabled it; `Base64` or `Crypto` when the record is
+/// damaged; `Argon2` when the wrapping key cannot be derived.
 pub fn derive_quick_unlock_key(
     pin: &str,
     prefs: &QuickUnlockPrefs,
@@ -2628,6 +2957,11 @@ impl Vault {
     /// changing the current one. Used by importers (password history from
     /// other managers) and by sync before a conflict overwrites a password.
     /// Empty passwords are ignored.
+    ///
+    /// # Errors
+    /// `Locked` while the vault is locked; `KeyMismatch` on a worker handle
+    /// after another connection changed the master password; `Sqlite` when the
+    /// row cannot be written.
     pub fn append_password_history(
         &self,
         entry_id: i64,

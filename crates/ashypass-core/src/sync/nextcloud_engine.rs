@@ -152,6 +152,9 @@ impl NextcloudSyncProgress {
 /// Run a full reconcile against the Nextcloud server. The vault must be
 /// unlocked; this function decrypts passwords to push them, and writes new
 /// encrypted entries when pulling.
+///
+/// # Errors
+/// As [`sync_with_progress`].
 pub fn sync(
     vault: &Vault,
     client: &NextcloudPasswordsClient,
@@ -160,6 +163,17 @@ pub fn sync(
     sync_with_progress(vault, client, policy, |_| {})
 }
 
+/// Like [`sync`], reporting each phase to `progress`.
+///
+/// # Errors
+/// `Other` when a Nextcloud sync is already running or none of the entries
+/// synced before exist on the server; `MassDelete` when more entries would be
+/// deleted locally than [`approve_mass_delete`] allows; `Locked`, `KeyMismatch`
+/// or `Crypto` when the vault cannot encrypt or decrypt an entry; `Sqlite` when
+/// it cannot be read or written; and the client's request errors.
+///
+/// # Panics
+/// Never: the uuid it removes from the remote map was just found in it.
 pub fn sync_with_progress<F>(
     vault: &Vault,
     client: &NextcloudPasswordsClient,

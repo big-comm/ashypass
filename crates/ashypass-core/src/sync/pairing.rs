@@ -60,6 +60,10 @@ pub fn is_pairing_text(text: &str) -> bool {
 }
 
 /// Seal `account` for another device, good until `now + PAIRING_TTL_SECS`.
+///
+/// # Errors
+/// `InvalidInput` when `account` is a folder on this computer, `Json` or
+/// `Argon2` when the pairing cannot be built.
 pub fn seal(account: &FolderSyncAccount, now: i64) -> Result<Pairing> {
     if !can_pair(account) {
         return Err(Error::InvalidInput(
@@ -89,6 +93,11 @@ pub fn seal(account: &FolderSyncAccount, now: i64) -> Result<Pairing> {
 
 /// The account in a pairing QR, with the code shown next to it (spaces
 /// and dashes in it are ignored).
+///
+/// # Errors
+/// `InvalidInput` when `qr` is not a pairing QR, `code` is not the six digits
+/// it was sealed with or the pairing expired before `now`; `Json` when the
+/// payload is not an account.
 pub fn open(qr: &str, code: &str, now: i64) -> Result<FolderSyncAccount> {
     let blob = qr
         .trim()

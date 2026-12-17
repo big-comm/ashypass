@@ -12,7 +12,7 @@
 //! notes, attachments and tags are kept, and earlier passwords from the entry
 //! history become password history. The file is capped at
 //! [`MAX_IMPORT_BINARY_BYTES`](super::MAX_IMPORT_BINARY_BYTES) and attachments
-//! above [`MAX_ATTACHMENT_BYTES`] are skipped with a warning.
+//! above `MAX_ATTACHMENT_BYTES` are skipped with a warning.
 //!
 //! On export: we emit KDBX4; a category "A/B" becomes nested groups A → B.
 //! Tags, attachments (as KDBX binaries) and password history (as entry
@@ -54,6 +54,11 @@ const OTP_FIELDS: &[&str] = &[
     "TOTP Settings",
 ];
 
+/// Parse the KDBX file at `path`, opened with `password`.
+///
+/// # Errors
+/// `Io` when `path` cannot be read, `InvalidInput` when the file exceeds the
+/// import size limit, otherwise as [`parse_reader`].
 pub fn parse_file(path: impl AsRef<Path>, password: &str) -> Result<ParsedImport> {
     let mut file = File::open(&path)?;
     if file.metadata()?.len() > super::MAX_IMPORT_BINARY_BYTES {
@@ -62,6 +67,12 @@ pub fn parse_file(path: impl AsRef<Path>, password: &str) -> Result<ParsedImport
     parse_reader(&mut file, password)
 }
 
+/// Parse a KDBX database read from `reader`, opened with `password`.
+///
+/// # Errors
+/// `Io` when `reader` fails, `InvalidInput` when it yields more than the import
+/// size limit, `Other` when the database cannot be opened (wrong password or
+/// not a KDBX file).
 pub fn parse_reader(reader: &mut dyn Read, password: &str) -> Result<ParsedImport> {
     parse_reader_limited(reader, password, super::MAX_IMPORT_BINARY_BYTES)
 }
@@ -325,6 +336,11 @@ fn decode_hex(text: &str) -> std::result::Result<Vec<u8>, ()> {
         .collect())
 }
 
+/// Preview importing the KDBX file at `path` into `vault`.
+///
+/// # Errors
+/// As [`parse_file`], then `Locked`, `Crypto` or `Sqlite` when `vault` cannot
+/// be read.
 pub fn preview_file(
     vault: &Vault,
     path: impl AsRef<Path>,
@@ -333,6 +349,10 @@ pub fn preview_file(
     report::preview(vault, &parse_file(path, password)?)
 }
 
+/// Import the KDBX file at `path` into `vault`, skipping exact duplicates.
+///
+/// # Errors
+/// As [`parse_file`], then as [`crate::importers::apply_with`].
 pub fn import_into_vault(
     vault: &Vault,
     path: impl AsRef<Path>,
@@ -345,6 +365,11 @@ pub fn import_into_vault(
 /// A category "A/B" becomes nested groups; entries without a category live
 /// directly under root. An existing file at `path` is replaced atomically
 /// (the save dialog has already asked) and a failed export leaves no file.
+///
+/// # Errors
+/// `InvalidInput` when `password` is empty; `Locked`, `Crypto` or `Sqlite` when
+/// an entry, its history or its attachments cannot be read; `Other` when the
+/// KDBX database cannot be built or saved; `Io` when `path` cannot be written.
 pub fn export_vault(vault: &Vault, path: impl AsRef<Path>, password: &str) -> Result<usize> {
     if password.is_empty() {
         return Err(Error::InvalidInput("export password is empty".into()));

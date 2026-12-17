@@ -54,6 +54,10 @@ impl BackupService {
         self.token.is_some()
     }
 
+    /// Sign in to Google through the browser and keep the token.
+    ///
+    /// # Errors
+    /// As [`oauth::login`].
     pub fn login(&mut self, creds: &ClientCredentials) -> Result<()> {
         let tok = oauth::login(creds)?;
         self.token = Some(tok);
@@ -61,6 +65,10 @@ impl BackupService {
         Ok(())
     }
 
+    /// Sign out and forget the saved token.
+    ///
+    /// # Errors
+    /// `Io` when the saved token file cannot be removed.
     pub fn logout(&mut self) -> Result<()> {
         self.token = None;
         self.folder_id = None;
@@ -95,6 +103,10 @@ impl BackupService {
     }
 
     /// Look up the configured folder by name. Creates it if missing.
+    ///
+    /// # Errors
+    /// `Other` when not signed in, the token cannot be refreshed, a request
+    /// fails or Drive answers with an error.
     pub fn ensure_folder(&mut self) -> Result<String> {
         if let Some(id) = &self.folder_id {
             return Ok(id.clone());
@@ -155,6 +167,9 @@ impl BackupService {
     }
 
     /// Resumable, streaming upload of `path` into the backup folder.
+    ///
+    /// # Errors
+    /// `Io` when `path` cannot be read, otherwise as [`Self::ensure_folder`].
     pub fn upload(&mut self, path: impl AsRef<Path>, name: &str) -> Result<String> {
         let folder_id = self.ensure_folder()?;
         let access = self.refreshed_access_token()?;
@@ -206,6 +221,9 @@ impl BackupService {
     }
 
     /// List the snapshots in the backup folder, newest first.
+    ///
+    /// # Errors
+    /// As [`Self::ensure_folder`].
     pub fn list_backups(&mut self) -> Result<Vec<DriveFile>> {
         let folder_id = self.ensure_folder()?;
         let access = self.refreshed_access_token()?;
@@ -252,6 +270,10 @@ impl BackupService {
 
     /// Download `file_id` to a new file at `dest` (never replacing an
     /// existing file). Files above [`MAX_DOWNLOAD_BYTES`] are refused.
+    ///
+    /// # Errors
+    /// `InvalidInput` when the file is above the size limit, `Io` when `dest`
+    /// exists or cannot be written, otherwise as [`Self::ensure_folder`].
     pub fn download(&mut self, file_id: &str, dest: impl AsRef<Path>) -> Result<()> {
         let access = self.refreshed_access_token()?;
         let client = self.client()?;
@@ -272,6 +294,10 @@ impl BackupService {
         write_stream_new(&mut resp, dest.as_ref(), MAX_DOWNLOAD_BYTES)
     }
 
+    /// Delete the Drive file `file_id`.
+    ///
+    /// # Errors
+    /// As [`Self::ensure_folder`].
     pub fn delete(&mut self, file_id: &str) -> Result<()> {
         let access = self.refreshed_access_token()?;
         let client = self.client()?;
