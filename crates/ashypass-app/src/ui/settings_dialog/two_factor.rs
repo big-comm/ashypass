@@ -6,7 +6,6 @@ use super::*;
 // Two-Factor (FIDO2 / YubiKey + backup phrase) — task #12
 // ---------------------------------------------------------------------------
 
-#[allow(dead_code)]
 pub(super) fn populate_two_factor(page: &adw::PreferencesPage, toast: Toaster) {
     use ashypass_core::fido2::{
         generate_backup_phrase, hash_backup_phrase, register, slot_short, Fido2Config, MAX_SLOTS,
@@ -241,7 +240,6 @@ pub(super) fn populate_two_factor(page: &adw::PreferencesPage, toast: Toaster) {
     page.add(&bp_group);
 }
 
-#[allow(dead_code)]
 pub(super) fn present_backup_phrase_dialog(anchor: &impl IsA<gtk::Widget>, phrase: &str) {
     let dialog = big_gtk_kit::alert::Alert::builder(Some(anchor))
         .heading(tr!("Backup Phrase"))

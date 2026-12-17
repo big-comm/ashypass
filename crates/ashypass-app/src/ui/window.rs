@@ -607,12 +607,6 @@ fn wire(inner: &Rc<MainWindowInner>, app: &adw::Application) {
         let cb: Rc<dyn Fn(u64)> = Rc::new(move |remaining| {
             if let Some(inner) = weak.upgrade() {
                 inner.show_lock_warning(remaining);
-                inner
-                    .state
-                    .events
-                    .emit(crate::events::AppEvent::SessionWarning {
-                        seconds_left: remaining,
-                    });
             }
         });
         inner.state.session.borrow_mut().set_warning_callback(cb);
@@ -1000,9 +994,6 @@ impl MainWindowInner {
             self.gate.set_visible_child_name("unlock");
             self.unlock_view.focus();
         }
-        self.state
-            .events
-            .emit(crate::events::AppEvent::SessionLocked);
         if closed > 0 {
             self.toast(
                 tr!("Vault locked. Open windows were closed; unsaved changes were discarded."),

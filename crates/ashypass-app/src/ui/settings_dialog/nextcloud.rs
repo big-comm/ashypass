@@ -443,10 +443,12 @@ pub(super) fn run_nextcloud_sync(
                     }
                     progress_ui.spinner.stop();
                     progress_ui.dialog.close();
-                    let msg = tr!("Sync failed").to_string();
-                    show_toast(&toast, &msg);
-                    show_message_dialog(parent_window.as_ref(), tr!("Sync failed"), &msg);
-                    state.events.emit(crate::events::AppEvent::SyncFailed(msg));
+                    show_toast(&toast, tr!("Sync failed"));
+                    show_message_dialog(
+                        parent_window.as_ref(),
+                        tr!("Sync failed"),
+                        tr!("Sync failed"),
+                    );
                     return glib::ControlFlow::Break;
                 }
             }
@@ -501,9 +503,7 @@ pub(super) fn finish_nextcloud_sync(
             } else {
                 crate::state::SyncStatus::Failed { at }
             });
-            state.events.emit(crate::events::AppEvent::SyncCompleted {
-                filename: "nextcloud".into(),
-            });
+            state.events.emit(crate::events::AppEvent::SyncCompleted);
         }
         Err(ashypass_core::Error::MassDelete { count, .. }) => {
             // Not a failure to report: a question for the user, asked by the
@@ -521,9 +521,6 @@ pub(super) fn finish_nextcloud_sync(
                 at: chrono::Utc::now().timestamp(),
             });
             present_sync_failure_dialog(parent, &e);
-            state
-                .events
-                .emit(crate::events::AppEvent::SyncFailed(e.to_string()));
         }
     }
 }

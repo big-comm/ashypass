@@ -879,7 +879,7 @@ pub(super) fn do_webdav_push(state: SharedState, toast: Toaster, master: String,
                     );
                     state_done
                         .events
-                        .emit(crate::events::AppEvent::SyncCompleted { filename });
+                        .emit(crate::events::AppEvent::SyncCompleted);
                 }
                 Ok(sync_mod::PushOutcome::Skipped(_)) => {
                     show_toast(&toast_done, tr!("Vault already in sync"));
@@ -891,19 +891,10 @@ pub(super) fn do_webdav_push(state: SharedState, toast: Toaster, master: String,
                         &tr!("Sync conflict: the server has a newer copy (generation {})")
                             .replace("{}", &plan.remote_max_generation.to_string()),
                     );
-                    state_done
-                        .events
-                        .emit(crate::events::AppEvent::SyncConflict {
-                            local_generation: plan.local_generation,
-                            remote_generation: plan.remote_max_generation,
-                        });
                 }
                 Err(e) => {
                     let msg = crate::ui::errors::describe(&e);
                     show_toast(&toast_done, &format!("{}: {msg}", tr!("Sync failed")));
-                    state_done
-                        .events
-                        .emit(crate::events::AppEvent::SyncFailed(msg));
                 }
             }
         },

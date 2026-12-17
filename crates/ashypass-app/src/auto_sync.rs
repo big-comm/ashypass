@@ -84,13 +84,6 @@ pub struct Handle {
 }
 
 impl Handle {
-    /// Trigger one sync right now, cancelling any pending debounce.
-    #[allow(dead_code)] // Public API: the settings dialog will call this
-    pub fn sync_now(&self) {
-        self.inner.cancel_debounce();
-        self.inner.run_sync();
-    }
-
     /// Called by the vault unlock flow. Honours
     /// `settings.nextcloud_sync_on_unlock`.
     pub fn on_vault_unlocked(&self) {

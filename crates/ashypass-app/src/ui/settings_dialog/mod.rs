@@ -26,7 +26,10 @@ mod nextcloud;
 mod public_api;
 mod security;
 mod trash;
-#[allow(dead_code)]
+#[expect(
+    dead_code,
+    reason = "FIDO2 settings page, not yet offered in the dialog"
+)]
 mod two_factor;
 
 pub(crate) use appearance::apply_color_scheme;

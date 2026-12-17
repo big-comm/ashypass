@@ -98,8 +98,6 @@ enum HelperResponse {
 #[derive(Debug, Deserialize)]
 struct ProgressPayload {
     copied: u64,
-    #[allow(dead_code)]
-    total: u64,
 }
 
 pub struct HelperClient {

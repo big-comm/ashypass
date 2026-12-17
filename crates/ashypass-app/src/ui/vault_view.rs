@@ -948,7 +948,7 @@ fn wire(inner: &Rc<Inner>, list_view: &gtk::ListView, add_button: &gtk::Button) 
             crate::events::AppEvent::VaultChanged
             | crate::events::AppEvent::DisplayChanged
             | crate::events::AppEvent::VaultChangedBySync
-            | crate::events::AppEvent::SyncCompleted { .. }
+            | crate::events::AppEvent::SyncCompleted
                 if inner.can_show_vault_data() =>
             {
                 inner.invalidate_caches();
