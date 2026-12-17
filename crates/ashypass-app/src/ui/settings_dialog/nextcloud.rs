@@ -434,6 +434,9 @@ pub(super) fn run_nextcloud_sync(
                     }
                     progress_ui.spinner.stop();
                     progress_ui.dialog.close();
+                    state.set_sync_status(crate::state::SyncStatus::Failed {
+                        at: chrono::Utc::now().timestamp(),
+                    });
                     show_toast(&toast, tr!("Sync failed"));
                     show_message_dialog(
                         parent_window.as_ref(),
