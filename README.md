@@ -83,10 +83,12 @@ Nothing leaves your machine unless you turn on a sync or backup service. The vau
 - Source and build instructions: [`browser-extension/`](browser-extension/README.md); protocol: [`PROTOCOL.md`](browser-extension/PROTOCOL.md).
 
 ### Protected folders
-- **Encrypt a folder in place** (*Protected folders → Protect a folder…*, or right-click it in Files, Dolphin or Nemo). Its names and contents are encrypted with [gocryptfs](https://nuetzlich.net/gocryptfs/) into the hidden folder `.NAME.ashypass` next to it, which can go to a backup or a cloud as it is.
-- **Opens and locks with the vault.** Folders marked *Open when Ashy Pass unlocks* open when you unlock and every folder locks when the vault locks, the screen locks or Ashy Pass quits. A folder whose files are still open in a program stays open, names that program, and is tried again until it locks.
+- **Encrypt a folder in place** (*Protected folders → Protect a folder…*, or right-click it in Files, Dolphin or Nemo). Its names and contents are encrypted with [gocryptfs](https://nuetzlich.net/gocryptfs/) into the hidden folder `.NAME.ashypass` next to it, which can go to a backup or a cloud as it is. Files and Nemo offer *Protect*, *Open* or *Lock* only where it applies; Dolphin cannot check a folder's state, so it offers all three and Ashy Pass says when one does not apply.
+- **Opens and locks with the vault.** Folders marked *Open when Ashy Pass unlocks* open when you unlock and every folder locks when the vault locks, the screen locks or Ashy Pass quits. A folder whose files are still open in a program stays open, names that program, and is tried again until it locks; quitting with one still open asks first.
 - **No extra password.** Each folder has its own random key, kept in the vault (and in its backups). *Recovery key…* shows the gocryptfs master key, which opens the files without Ashy Pass: `gocryptfs -masterkey=stdin .NAME.ashypass NAME`.
 - **Remove protection** decrypts the files back into the folder and deletes the hidden one.
+- Folders on FAT, exFAT or NTFS drives cannot be protected: those file systems cannot keep a locked folder read-only.
+- While a folder is open, its files are unencrypted to every program: a cloud client or backup that copies the folder around it copies them unencrypted too. Keep open folders outside synced folders, or sync only the hidden `.NAME.ashypass`.
 - Files moved into a folder being protected are copied, synced to the disk and only then deleted. On an SSD, traces of the original files can remain until they are overwritten: for real secrets, protect an empty folder and put the files in afterwards.
 
 ### More

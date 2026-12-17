@@ -247,7 +247,7 @@ fn update_nextcloud_progress(
     ui.title.set_text(nextcloud_phase_label(progress.phase));
     if progress.total == 0 {
         ui.detail.set_text(tr!("Waiting for Nextcloud..."));
-        ui.progress.set_text(Some(tr!("Working...")));
+        ui.progress.set_text(Some(tr!("Working…")));
         ui.progress.pulse();
         return;
     }

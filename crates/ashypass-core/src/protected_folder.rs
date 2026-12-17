@@ -294,7 +294,40 @@ fn refuse_unprotectable(mount: &Path) -> Result<()> {
     if gocryptfs_mount_points(&table).any(|point| mount.starts_with(point)) {
         return refuse("a folder inside a protected folder cannot be protected");
     }
+    if let Some(kind) = file_system_of(&table, mount) {
+        if WITHOUT_PERMISSIONS.contains(&kind) {
+            return refuse(&format!(
+                "a {kind} drive cannot keep a locked folder read-only"
+            ));
+        }
+    }
     Ok(())
+}
+
+/// File systems that ignore permissions: a locked folder on them stays
+/// writable. `fuseblk` is how NTFS-3G mounts.
+const WITHOUT_PERMISSIONS: [&str; 6] = ["vfat", "msdos", "exfat", "ntfs", "ntfs3", "fuseblk"];
+
+/// Type of the file system `path` is on, from a `/proc/self/mountinfo`
+/// text: the deepest mount point holding it.
+fn file_system_of<'a>(table: &'a str, path: &Path) -> Option<&'a str> {
+    let mut found: Option<(PathBuf, &str)> = None;
+    for line in table.lines() {
+        let Some((fields, rest)) = line.split_once(" - ") else {
+            continue;
+        };
+        let (Some(point), Some(kind)) = (fields.split(' ').nth(4), rest.split(' ').next()) else {
+            continue;
+        };
+        let point = unescape_mount_field(point);
+        let deeper = found
+            .as_ref()
+            .is_none_or(|(best, _)| point.as_os_str().len() >= best.as_os_str().len());
+        if path.starts_with(&point) && deeper {
+            found = Some((point, kind));
+        }
+    }
+    found.map(|(_, kind)| kind)
 }
 
 /// Move the files of `prepared.mount` into its encrypted sibling, leave
@@ -464,10 +497,20 @@ fn set_writable(dir: &Path, writable: bool) -> Result<()> {
 /// `Io`.
 pub fn lock(mount: &Path) -> Result<()> {
     let _held = exclusive(mount);
-    lock_held(mount)
+    lock_held(mount, true)
 }
 
-fn lock_held(mount: &Path) -> Result<()> {
+/// [`lock`] for repeated tries while nobody looks: a folder still in use
+/// gives `FolderInUse` without the scan of every process naming who.
+///
+/// # Errors
+/// As [`lock`], with `programs` empty.
+pub fn retry_lock(mount: &Path) -> Result<()> {
+    let _held = exclusive(mount);
+    lock_held(mount, false)
+}
+
+fn lock_held(mount: &Path, name_programs: bool) -> Result<()> {
     if !is_open(mount)? {
         // A restart or a power cut unmounts without making it read-only.
         if mount.try_exists()? {
@@ -477,7 +520,11 @@ fn lock_held(mount: &Path) -> Result<()> {
     }
     match unmount(mount) {
         Err(Error::ToolFailed { .. }) if is_open(mount)? => Err(Error::FolderInUse {
-            programs: programs_using(mount),
+            programs: if name_programs {
+                programs_using(mount)
+            } else {
+                Vec::new()
+            },
         }),
         Err(error) => Err(error),
         Ok(()) => set_writable(mount, false),
@@ -556,7 +603,7 @@ pub fn remove_protection(
     progress: &mut dyn FnMut(Progress),
 ) -> Result<()> {
     let _held = exclusive(mount);
-    lock_held(mount)?;
+    lock_held(mount, true)?;
     set_writable(mount, true)?;
     let result = decrypt_back(cipher, mount, secrets, placeholder, progress);
     if result.is_err() && cipher.exists() {
@@ -587,7 +634,7 @@ pub fn release_lost(cipher: &Path, mount: &Path, placeholder: &Placeholder<'_>) 
     if !mount.try_exists()? {
         return Ok(());
     }
-    lock_held(mount)?;
+    lock_held(mount, true)?;
     set_writable(mount, true)?;
     match std::fs::remove_file(mount.join(placeholder.file_name)) {
         Err(error) if error.kind() != std::io::ErrorKind::NotFound => Err(error.into()),
@@ -679,8 +726,35 @@ impl Drop for Staging {
 pub fn measure(folder: &Path) -> Result<(usize, u64)> {
     let mut entries = Vec::new();
     collect_entries(folder, &[], &mut entries)?;
+    refuse_unmovable(folder, &entries)?;
     let files = entries.iter().filter(|e| !e.is_dir);
     Ok((files.clone().count(), files.map(|e| e.meta.len()).sum()))
+}
+
+/// Moving needs every file readable and every folder the person's own, to
+/// empty it: found halfway through, either would stop the move with the
+/// folder half encrypted.
+fn refuse_unmovable(folder: &Path, entries: &[TreeEntry]) -> Result<()> {
+    let uid = std::fs::metadata("/proc/self")?.uid();
+    let mut paths = Vec::new();
+    if std::fs::metadata(folder)?.uid() != uid {
+        paths.push(folder.to_path_buf());
+    }
+    for entry in entries {
+        let movable = if entry.is_dir {
+            entry.meta.uid() == uid
+        } else {
+            entry.meta.file_type().is_symlink() || std::fs::File::open(&entry.path).is_ok()
+        };
+        if !movable {
+            paths.push(entry.path.clone());
+        }
+    }
+    if paths.is_empty() {
+        Ok(())
+    } else {
+        Err(Error::NoAccess { paths })
+    }
 }
 
 /// Move everything under `from` into `to`, except `skip`. Each file is
@@ -1077,6 +1151,37 @@ mod tests {
         std::fs::write(dir.path().join("a"), "12345").unwrap();
         std::fs::write(dir.path().join("sub/b"), "123").unwrap();
         assert_eq!(measure(dir.path()).unwrap(), (2, 8));
+    }
+
+    #[test]
+    fn measure_names_unreadable_files() {
+        use std::os::unix::fs::PermissionsExt as _;
+        let dir = tempfile::tempdir().unwrap();
+        std::fs::write(dir.path().join("readable"), "1").unwrap();
+        let secret = dir.path().join("secret");
+        std::fs::write(&secret, "2").unwrap();
+        std::fs::set_permissions(&secret, std::fs::Permissions::from_mode(0o000)).unwrap();
+        std::os::unix::fs::symlink("/nonexistent", dir.path().join("dangling")).unwrap();
+        let result = measure(dir.path());
+        std::fs::set_permissions(&secret, std::fs::Permissions::from_mode(0o600)).unwrap();
+        match result {
+            Err(Error::NoAccess { paths }) => assert_eq!(paths, vec![secret]),
+            other => panic!("expected NoAccess, got {other:?}"),
+        }
+    }
+
+    #[test]
+    fn file_system_is_the_deepest_mount() {
+        let table = "\
+22 1 0:21 / / rw - btrfs /dev/sda2 rw
+50 22 8:17 / /run/media/a/USB\\040Key rw - vfat /dev/sdb1 rw
+51 50 0:40 / /run/media/a/USB\\040Key/inner rw - ext4 /dev/sdc1 rw
+";
+        let kind = |path: &str| file_system_of(table, Path::new(path));
+        assert_eq!(kind("/home/a/Docs"), Some("btrfs"));
+        assert_eq!(kind("/run/media/a/USB Key/Docs"), Some("vfat"));
+        assert_eq!(kind("/run/media/a/USB Key/inner/x"), Some("ext4"));
+        assert_eq!(kind("/run/media/a/USB Keyring"), Some("btrfs"));
     }
 
     #[test]
@@ -1477,8 +1582,8 @@ mod tests {
             &mut |_| {},
         )
         .unwrap();
-        // What a logout does: the mount goes, Ashy Pass never locks it.
-        run(Command::new("fusermount3").arg("-u").arg(&mount)).unwrap();
+        // What a logout does: the mount goes at once, Ashy Pass never locks it.
+        run(Command::new("fusermount3").args(["-u", "-z"]).arg(&mount)).unwrap();
         assert!(!is_open(&mount).unwrap());
         assert!(std::fs::write(mount.join("plain.txt"), "x").is_err());
         open(

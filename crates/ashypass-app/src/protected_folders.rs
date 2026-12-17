@@ -61,6 +61,8 @@ pub struct FolderView {
     pub state: FolderState,
 }
 
+type ProgressNotify = Box<dyn Fn(i64, Progress)>;
+
 pub struct ProtectedFolders {
     state: SharedState,
     /// States that a probe of the mount table cannot tell: work in
@@ -68,6 +70,8 @@ pub struct ProtectedFolders {
     overrides: RefCell<HashMap<i64, FolderState>>,
     retry: RefCell<Option<glib::SourceId>>,
     on_change: RefCell<Option<Box<dyn Fn()>>>,
+    /// Files moved so far by work already shown: the list keeps its rows.
+    on_progress: RefCell<Option<ProgressNotify>>,
     vault_open: Cell<bool>,
 }
 
@@ -94,6 +98,7 @@ impl ProtectedFolders {
             overrides: RefCell::default(),
             retry: RefCell::new(None),
             on_change: RefCell::new(None),
+            on_progress: RefCell::new(None),
             vault_open: Cell::new(false),
         })
     }
@@ -101,6 +106,10 @@ impl ProtectedFolders {
     /// Called whenever a folder's state may have changed.
     pub fn set_on_change(&self, notify: Box<dyn Fn()>) {
         *self.on_change.borrow_mut() = Some(notify);
+    }
+
+    pub fn set_on_progress(&self, notify: ProgressNotify) {
+        *self.on_progress.borrow_mut() = Some(notify);
     }
 
     fn changed(&self) {
@@ -369,7 +378,12 @@ impl ProtectedFolders {
             std::time::Duration::from_millis(PROGRESS_POLL_MS),
             move || {
                 if let Some(progress) = progress_rx.try_iter().last() {
-                    this.set_state(id, Some(FolderState::Working(progress)));
+                    this.overrides
+                        .borrow_mut()
+                        .insert(id, FolderState::Working(progress));
+                    if let Some(notify) = this.on_progress.borrow().as_ref() {
+                        notify(id, progress);
+                    }
                 }
                 let result = match done_rx.try_recv() {
                     Ok(result) => result,
@@ -453,9 +467,19 @@ impl ProtectedFolders {
             };
             this.retry.borrow_mut().take();
             for folder in this.folders() {
-                if matches!(folder.state, FolderState::InUse(_)) {
-                    this.lock(&folder.record);
-                }
+                let FolderState::InUse(named) = folder.state else {
+                    continue;
+                };
+                let mount = folder.record.mount.clone();
+                this.run(
+                    folder.record.id,
+                    move |_| match protected_folder::retry_lock(&mount) {
+                        Err(ashypass_core::Error::FolderInUse { .. }) => {
+                            Err(ashypass_core::Error::FolderInUse { programs: named })
+                        }
+                        other => other,
+                    },
+                );
             }
             glib::ControlFlow::Break
         });
@@ -469,8 +493,46 @@ impl ProtectedFolders {
     }
 
     /// Ashy Pass is quitting: lock what can be locked, here and now.
+    /// Before quitting: lock every open folder off the main loop, then call
+    /// `done` with those that stay open, in use or still moving files.
+    pub fn lock_for_quit(self: &Rc<Self>, done: impl FnOnce(Vec<FolderView>) + 'static) {
+        let mounts: Vec<(i64, PathBuf)> = self
+            .folders()
+            .into_iter()
+            .filter(|f| matches!(f.state, FolderState::Open | FolderState::InUse(_)))
+            .map(|f| (f.record.id, f.record.mount))
+            .collect();
+        let this = self.clone();
+        crate::ui::settings_dialog::run_background(
+            move || {
+                mounts
+                    .into_iter()
+                    .map(|(id, mount)| (id, protected_folder::lock(&mount)))
+                    .collect::<Vec<_>>()
+            },
+            move |results| {
+                for (id, result) in results {
+                    let state = this.state_after(result);
+                    this.set_state(id, state);
+                }
+                let still_open = this
+                    .folders()
+                    .into_iter()
+                    .filter(|f| f.state != FolderState::Locked)
+                    .filter(|f| !matches!(f.state, FolderState::Failed(_)))
+                    .collect();
+                done(still_open);
+            },
+        );
+    }
+
+    /// Lock what can be locked as Ashy Pass quits. Work still moving files is
+    /// left to stop with the process: a move survives an interruption.
     pub fn lock_all_now(&self) {
         for folder in self.folders() {
+            if matches!(folder.state, FolderState::Working(_)) {
+                continue;
+            }
             if let Err(error) = protected_folder::lock(&folder.record.mount) {
                 log::warn!("{} stays open: {error}", folder.record.mount.display());
             }

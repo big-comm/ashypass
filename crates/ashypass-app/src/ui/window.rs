@@ -110,6 +110,9 @@ struct MainWindowInner {
     backup_banner: adw::Banner,
     auto_sync: crate::auto_sync::Handle,
     folder_sync: crate::folder_sync::Handle,
+    /// Quitting was checked: the protected folders locked, or the person
+    /// chose to leave some open.
+    quit_checked: Cell<bool>,
 }
 
 impl MainWindow {
@@ -375,6 +378,7 @@ impl MainWindow {
             backup_banner,
             auto_sync,
             folder_sync,
+            quit_checked: Cell::new(false),
         });
 
         wire(&inner, app);
@@ -421,6 +425,12 @@ impl MainWindow {
         inner.folders_view.request(request, path);
     }
 
+    /// Quit once the protected folders are locked, or the person chose to
+    /// leave the ones still in use open.
+    pub fn request_quit(&self) {
+        self.inner.request_quit();
+    }
+
     /// Ashy Pass is quitting: lock every protected folder that can be.
     pub fn lock_folders_now(&self) {
         self.inner.protected_folders.lock_all_now();
@@ -445,6 +455,19 @@ impl MainWindow {
 }
 
 fn wire(inner: &Rc<MainWindowInner>, app: &adw::Application) {
+    {
+        let weak = Rc::downgrade(inner);
+        inner.window.connect_close_request(move |_| {
+            let Some(inner) = weak.upgrade() else {
+                return glib::Propagation::Proceed;
+            };
+            if inner.quit_checked.get() {
+                return glib::Propagation::Proceed;
+            }
+            inner.request_quit();
+            glib::Propagation::Stop
+        });
+    }
     // Sidebar selection.
     {
         let weak = Rc::downgrade(inner);
@@ -875,6 +898,78 @@ impl MainWindowInner {
             self.show_page("folders");
             self.folders_view.request(request, path);
         }
+    }
+
+    /// Quit once no protected folder is left open, or the person chose to.
+    fn request_quit(self: &Rc<Self>) {
+        if self.quit_checked.get() {
+            self.quit();
+            return;
+        }
+        let weak = Rc::downgrade(self);
+        self.protected_folders.lock_for_quit(move |still_open| {
+            let Some(inner) = weak.upgrade() else { return };
+            if still_open.is_empty() {
+                inner.quit();
+            } else {
+                inner.confirm_quit(&still_open);
+            }
+        });
+    }
+
+    fn quit(&self) {
+        self.quit_checked.set(true);
+        if let Some(app) = self.window.application() {
+            app.quit();
+        }
+    }
+
+    fn confirm_quit(self: &Rc<Self>, still_open: &[crate::protected_folders::FolderView]) {
+        let lines: Vec<String> = still_open
+            .iter()
+            .map(|folder| {
+                format!(
+                    "{}: {}",
+                    crate::ui::protected_folders_view::folder_name(&folder.record.mount),
+                    crate::ui::protected_folders_view::state_line(
+                        &folder.state,
+                        folder.record.open_with_vault
+                    )
+                )
+            })
+            .collect();
+        let dialog = big_gtk_kit::alert::Alert::builder(Some(&self.window))
+            .heading(
+                trn!(
+                    "A protected folder is still open",
+                    "{count} protected folders are still open",
+                    still_open.len()
+                )
+                .replace("{count}", &still_open.len().to_string()),
+            )
+            .body(format!(
+                "{}\n\n{}",
+                lines.join("\n"),
+                tr!("Close the programs using them, then try again. Quitting now leaves them readable by any program until Ashy Pass locks them.")
+            ))
+            .default_response("retry")
+            .close_response("cancel")
+            .build();
+        dialog.add_response("cancel", tr!("Cancel"));
+        dialog.add_response("quit", tr!("Quit Anyway"));
+        dialog.add_response("retry", tr!("Try again"));
+        dialog.set_response_appearance("quit", adw::ResponseAppearance::Destructive);
+        dialog.set_response_appearance("retry", adw::ResponseAppearance::Suggested);
+        let weak = Rc::downgrade(self);
+        dialog.connect_response(None, move |_, response| {
+            let Some(inner) = weak.upgrade() else { return };
+            match response {
+                "quit" => inner.quit(),
+                "retry" => inner.request_quit(),
+                _ => {}
+            }
+        });
+        dialog.present();
     }
 
     /// The single lock path for every trigger: sidebar button, Ctrl+L and
@@ -1412,6 +1507,9 @@ impl DevHandle {
                 .folders_view
                 .request(FolderRequest::Protect, arg.into()),
             "lock-folder" => inner.folders_view.request(FolderRequest::Lock, arg.into()),
+            // The window's close button, which asks before quitting with a
+            // protected folder still open; `quit` skips that.
+            "close-window" => inner.window.close(),
             // folder-menu:<action>: an item of the first protected folder's menu.
             "folder-menu" => {
                 let menu = find_widget(&inner.folders_view.root.clone().upcast(), &|w| {
@@ -1476,9 +1574,13 @@ impl DevHandle {
                 }
             }
             "click" => {
-                // click:<button label> — anywhere in the window, dialogs
-                // included. A check button is toggled.
-                match find_widget(&inner.window.clone().upcast(), &|w| {
+                // click:<button label> — in the open dialog, else anywhere
+                // in the window. A check button is toggled.
+                let root: gtk::Widget = match inner.window.visible_dialog() {
+                    Some(dialog) => dialog.upcast(),
+                    None => inner.window.clone().upcast(),
+                };
+                match find_widget(&root, &|w| {
                     button_label(w).as_deref() == Some(arg)
                         || w.downcast_ref::<gtk::MenuButton>()
                             .is_some_and(|m| m.tooltip_text().as_deref() == Some(arg))

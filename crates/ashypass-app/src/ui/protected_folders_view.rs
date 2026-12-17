@@ -22,7 +22,7 @@ struct Inner {
     state: SharedState,
     folders: Rc<ProtectedFolders>,
     list_group: adw::PreferencesGroup,
-    rows: RefCell<Vec<adw::ActionRow>>,
+    rows: RefCell<Vec<(ProtectedFolderRecord, adw::ActionRow)>>,
     lock_all: gtk::Button,
     stack: gtk::Stack,
 }
@@ -37,7 +37,7 @@ fn display_path(path: &Path) -> String {
     }
 }
 
-fn folder_name(path: &Path) -> String {
+pub(crate) fn folder_name(path: &Path) -> String {
     path.file_name()
         .map(|name| name.to_string_lossy().into_owned())
         .unwrap_or_default()
@@ -127,10 +127,16 @@ impl Inner {
                 inner.refresh();
             }
         }));
+        let weak = Rc::downgrade(self);
+        self.folders.set_on_progress(Box::new(move |id, progress| {
+            if let Some(inner) = weak.upgrade() {
+                inner.show_progress(id, progress);
+            }
+        }));
     }
 
     fn refresh(self: &Rc<Self>) {
-        for row in self.rows.take() {
+        for (_, row) in self.rows.take() {
             self.list_group.remove(&row);
         }
         let folders = self.folders.folders();
@@ -148,7 +154,16 @@ impl Inner {
         for folder in &folders {
             let row = self.folder_row(folder);
             self.list_group.add(&row);
-            rows.push(row);
+            rows.push((folder.record.clone(), row));
+        }
+    }
+
+    /// Only the moving folder's subtitle changes: rebuilding the list would
+    /// close an open menu and drop the keyboard focus at every step.
+    fn show_progress(&self, id: i64, progress: ashypass_core::protected_folder::Progress) {
+        let rows = self.rows.borrow();
+        if let Some((record, row)) = rows.iter().find(|(record, _)| record.id == id) {
+            row.set_subtitle(&row_subtitle(record, &FolderState::Working(progress)));
         }
     }
 
@@ -156,11 +171,7 @@ impl Inner {
         let record = &folder.record;
         let row = adw::ActionRow::builder()
             .title(folder_name(&record.mount))
-            .subtitle(format!(
-                "{}\n{}",
-                display_path(&record.mount),
-                state_line(&folder.state, record.open_with_vault)
-            ))
+            .subtitle(row_subtitle(record, &folder.state))
             .subtitle_lines(3)
             .use_markup(false)
             .build();
@@ -308,6 +319,15 @@ impl Inner {
                     Err(ashypass_core::Error::SpecialFiles { paths }) => {
                         inner.check_special_files(path, paths);
                     }
+                    Err(ashypass_core::Error::NoAccess { paths }) => inner.show_message(
+                        &tr!("“{name}” cannot be protected yet")
+                            .replace("{name}", &folder_name(&path)),
+                        &format!(
+                            "{}\n\n{}",
+                            tr!("Ashy Pass cannot read these files, or cannot empty these folders because they belong to another user. Change their owner, or move them out of the folder, then try again."),
+                            special_file_list(&path, &paths)
+                        ),
+                    ),
                     Err(error) => inner.show_message(
                         tr!("The folder was not protected"),
                         &crate::ui::errors::describe(&error),
@@ -578,11 +598,9 @@ fn special_file_list(folder: &Path, special: &[PathBuf]) -> String {
     let mut lines: Vec<String> = special
         .iter()
         .take(SPECIAL_FILES_SHOWN)
-        .map(|file| {
-            file.strip_prefix(folder)
-                .unwrap_or(file)
-                .display()
-                .to_string()
+        .map(|file| match file.strip_prefix(folder) {
+            Ok(inside) if !inside.as_os_str().is_empty() => inside.display().to_string(),
+            _ => file.display().to_string(),
         })
         .collect();
     let rest = special.len().saturating_sub(SPECIAL_FILES_SHOWN);
@@ -626,7 +644,15 @@ fn grouped_key(key: &str) -> String {
         .join("\n")
 }
 
-fn state_line(state: &FolderState, open_with_vault: bool) -> String {
+fn row_subtitle(record: &ProtectedFolderRecord, state: &FolderState) -> String {
+    format!(
+        "{}\n{}",
+        display_path(&record.mount),
+        state_line(state, record.open_with_vault)
+    )
+}
+
+pub(crate) fn state_line(state: &FolderState, open_with_vault: bool) -> String {
     match state {
         FolderState::Open => tr!("Unlocked").to_string(),
         FolderState::Locked if open_with_vault => tr!("Locked · opens with Ashy Pass").to_string(),
@@ -638,7 +664,7 @@ fn state_line(state: &FolderState, open_with_vault: bool) -> String {
         )
         .replace("{done}", &progress.done.to_string())
         .replace("{total}", &progress.total.to_string()),
-        FolderState::Working(_) => tr!("Working...").to_string(),
+        FolderState::Working(_) => tr!("Working…").to_string(),
         FolderState::InUse(programs) if programs.is_empty() => {
             tr!("Still open: files in it are in use").to_string()
         }
@@ -684,7 +710,7 @@ fn list_page(protect: &gtk::Button, list_group: &adw::PreferencesGroup) -> gtk::
         (
             "changes-prevent-symbolic",
             tr!("Locked, nobody can read them"),
-            tr!("Names and contents are encrypted, in a hidden folder next to the protected one. Copying it to a backup or a cloud keeps it encrypted."),
+            tr!("Names and contents are encrypted, in a hidden folder next to the protected one that stays encrypted when copied to a backup or a cloud. While the folder is open, a program that copies the folder around it, such as a cloud client, copies its files unencrypted."),
         ),
         (
             "dialog-password-symbolic",

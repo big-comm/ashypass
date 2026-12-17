@@ -70,6 +70,14 @@ pub enum Error {
     )]
     SpecialFiles { paths: Vec<std::path::PathBuf> },
 
+    /// A folder to protect holds files the person cannot read, or folders
+    /// of another user they cannot empty. `paths` lists every one of them.
+    #[error(
+        "no permission to move: {}",
+        paths.iter().map(|p| p.display().to_string()).collect::<Vec<_>>().join(", ")
+    )]
+    NoAccess { paths: Vec<std::path::PathBuf> },
+
     /// An external program exited with an error.
     #[error("{program} failed: {message}")]
     ToolFailed {

@@ -55,6 +55,15 @@ fn describe_core(error: &ashypass_core::Error) -> String {
                 .collect::<Vec<_>>()
                 .join(", ")
         ),
+        Error::NoAccess { paths } => format!(
+            "{}: {}",
+            tr!("no permission to read or write there"),
+            paths
+                .iter()
+                .map(|path| path.display().to_string())
+                .collect::<Vec<_>>()
+                .join(", ")
+        ),
         other => other.to_string(),
     }
 }

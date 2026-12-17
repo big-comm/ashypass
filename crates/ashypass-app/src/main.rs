@@ -53,7 +53,7 @@ fn main() -> glib::ExitCode {
     app.connect_startup(|_| big_gtk_kit::install());
 
     // app actions
-    setup_app_actions(&app);
+    setup_app_actions(&app, window_holder.clone());
     let pending_folder: PendingFolderRequest = Rc::default();
     setup_folder_options(&app, window_holder.clone(), pending_folder.clone());
 
@@ -557,10 +557,13 @@ fn dev_screenshot(window: &impl IsA<gtk::Widget>, path: &str) {
     }
 }
 
-fn setup_app_actions(app: &adw::Application) {
+fn setup_app_actions(app: &adw::Application, window_holder: Rc<RefCell<Option<ui::MainWindow>>>) {
     let quit = gio::SimpleAction::new("quit", None);
     let app_cl = app.clone();
-    quit.connect_activate(move |_, _| app_cl.quit());
+    quit.connect_activate(move |_, _| match window_holder.borrow().as_ref() {
+        Some(win) => win.request_quit(),
+        None => app_cl.quit(),
+    });
     app.add_action(&quit);
     app.set_accels_for_action("app.quit", &["<Primary>q"]);
 
