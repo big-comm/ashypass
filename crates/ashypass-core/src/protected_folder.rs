@@ -296,9 +296,9 @@ fn refuse_unprotectable(mount: &Path) -> Result<()> {
     }
     if let Some(kind) = file_system_of(&table, mount) {
         if WITHOUT_PERMISSIONS.contains(&kind) {
-            return refuse(&format!(
-                "a {kind} drive cannot keep a locked folder read-only"
-            ));
+            return Err(Error::PermissionsIgnored {
+                file_system: kind.to_owned(),
+            });
         }
     }
     Ok(())
@@ -724,9 +724,15 @@ impl Drop for Staging {
 /// `Io`; `SpecialFiles` naming every socket, pipe or device file in it,
 /// which cannot be encrypted.
 pub fn measure(folder: &Path) -> Result<(usize, u64)> {
+    refuse_unprotectable(folder)?;
     let mut entries = Vec::new();
-    collect_entries(folder, &[], &mut entries)?;
-    refuse_unmovable(folder, &entries)?;
+    // Unreadable folders still leave the rest listed, so one refusal names
+    // the unreadable files too.
+    let unreadable = match collect_entries(folder, &[], &mut entries) {
+        Err(Error::NoAccess { paths }) => paths,
+        other => other.map(|()| Vec::new())?,
+    };
+    refuse_unmovable(folder, &entries, unreadable)?;
     let files = entries.iter().filter(|e| !e.is_dir);
     Ok((files.clone().count(), files.map(|e| e.meta.len()).sum()))
 }
@@ -734,9 +740,8 @@ pub fn measure(folder: &Path) -> Result<(usize, u64)> {
 /// Moving needs every file readable and every folder the person's own, to
 /// empty it: found halfway through, either would stop the move with the
 /// folder half encrypted.
-fn refuse_unmovable(folder: &Path, entries: &[TreeEntry]) -> Result<()> {
+fn refuse_unmovable(folder: &Path, entries: &[TreeEntry], mut paths: Vec<PathBuf>) -> Result<()> {
     let uid = std::fs::metadata("/proc/self")?.uid();
-    let mut paths = Vec::new();
     if std::fs::metadata(folder)?.uid() != uid {
         paths.push(folder.to_path_buf());
     }
@@ -753,6 +758,7 @@ fn refuse_unmovable(folder: &Path, entries: &[TreeEntry]) -> Result<()> {
     if paths.is_empty() {
         Ok(())
     } else {
+        paths.sort();
         Err(Error::NoAccess { paths })
     }
 }
@@ -828,8 +834,13 @@ struct TreeEntry {
 /// `SpecialFiles`: they cannot be stored encrypted.
 fn collect_entries(dir: &Path, skip: &[&Path], out: &mut Vec<TreeEntry>) -> Result<()> {
     let mut special = Vec::new();
+    let mut unreadable = Vec::new();
     let device = std::fs::metadata(dir)?.dev();
-    walk(dir, device, skip, out, &mut special)?;
+    walk(dir, device, skip, out, &mut special, &mut unreadable)?;
+    if !unreadable.is_empty() {
+        unreadable.sort();
+        return Err(Error::NoAccess { paths: unreadable });
+    }
     if special.is_empty() {
         Ok(())
     } else {
@@ -846,12 +857,12 @@ fn walk(
     skip: &[&Path],
     out: &mut Vec<TreeEntry>,
     special: &mut Vec<PathBuf>,
+    unreadable: &mut Vec<PathBuf>,
 ) -> Result<()> {
     let entries = match std::fs::read_dir(dir) {
         Err(error) if error.kind() == std::io::ErrorKind::PermissionDenied => {
-            return Err(Error::NoAccess {
-                paths: vec![dir.to_path_buf()],
-            });
+            unreadable.push(dir.to_path_buf());
+            return Ok(());
         }
         entries => entries?,
     };
@@ -880,7 +891,7 @@ fn walk(
                 meta,
                 is_dir: true,
             });
-            walk(&path, device, &[], out, special)?;
+            walk(&path, device, &[], out, special, unreadable)?;
         } else if kind.is_file() || kind.is_symlink() {
             out.push(TreeEntry {
                 path,
@@ -1179,17 +1190,26 @@ mod tests {
     }
 
     #[test]
-    fn measure_names_an_unreadable_folder() {
+    fn measure_names_unreadable_folders_and_files() {
         use std::os::unix::fs::PermissionsExt as _;
         let dir = tempfile::tempdir().unwrap();
-        let closed = dir.path().join("closed");
-        std::fs::create_dir(&closed).unwrap();
-        std::fs::write(closed.join("a"), "1").unwrap();
-        std::fs::set_permissions(&closed, std::fs::Permissions::from_mode(0o000)).unwrap();
+        let closed: Vec<_> = ["a", "b"].map(|name| dir.path().join(name)).into();
+        for folder in &closed {
+            std::fs::create_dir(folder).unwrap();
+            std::fs::write(folder.join("f"), "1").unwrap();
+            std::fs::set_permissions(folder, std::fs::Permissions::from_mode(0o000)).unwrap();
+        }
+        let file = dir.path().join("c");
+        std::fs::write(&file, "2").unwrap();
+        std::fs::set_permissions(&file, std::fs::Permissions::from_mode(0o000)).unwrap();
         let result = measure(dir.path());
-        std::fs::set_permissions(&closed, std::fs::Permissions::from_mode(0o700)).unwrap();
+        for folder in &closed {
+            std::fs::set_permissions(folder, std::fs::Permissions::from_mode(0o700)).unwrap();
+        }
         match result {
-            Err(Error::NoAccess { paths }) => assert_eq!(paths, vec![closed]),
+            Err(Error::NoAccess { paths }) => {
+                assert_eq!(paths, [closed[0].clone(), closed[1].clone(), file]);
+            }
             other => panic!("expected NoAccess, got {other:?}"),
         }
     }

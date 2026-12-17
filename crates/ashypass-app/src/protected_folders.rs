@@ -482,19 +482,13 @@ impl ProtectedFolders {
             };
             this.retry.borrow_mut().take();
             for folder in this.folders() {
-                let FolderState::InUse(named) = folder.state else {
+                if !matches!(folder.state, FolderState::InUse(_)) {
                     continue;
-                };
+                }
                 let mount = folder.record.mount.clone();
-                this.run(
-                    folder.record.id,
-                    move |_| match protected_folder::retry_lock(&mount) {
-                        Err(ashypass_core::Error::FolderInUse { .. }) => {
-                            Err(ashypass_core::Error::FolderInUse { programs: named })
-                        }
-                        other => other,
-                    },
-                );
+                this.run(folder.record.id, move |_| {
+                    protected_folder::retry_lock(&mount)
+                });
             }
             glib::ControlFlow::Break
         });
@@ -508,13 +502,13 @@ impl ProtectedFolders {
     }
 
     /// Before quitting: lock every open folder off the main loop, then call
-    /// `done` with those still open. A failed state does not count: a folder
-    /// whose lock failed for another reason is still open too. Work moving
-    /// files is left to stop with the process.
+    /// `done` with those still open or busy. A failed state does not count:
+    /// a folder whose lock failed for another reason is still open too.
     pub fn lock_for_quit(self: &Rc<Self>, done: impl FnOnce(Vec<FolderView>) + 'static) {
         let mounts: Vec<(i64, PathBuf)> = self
             .still_open()
             .into_iter()
+            .filter(|f| !matches!(f.state, FolderState::Working(_)))
             .map(|f| (f.record.id, f.record.mount))
             .collect();
         let this = self.clone();
@@ -535,12 +529,16 @@ impl ProtectedFolders {
         );
     }
 
+    /// Folders open, or busy opening, locking or moving files: an open
+    /// that finishes after Ashy Pass quits leaves its folder open.
     fn still_open(&self) -> Vec<FolderView> {
         self.folders()
             .into_iter()
-            .filter(|f| !matches!(f.state, FolderState::Working(_)))
-            // An unreadable mount table counts as open, so quitting asks.
-            .filter(|f| protected_folder::is_open(&f.record.mount).unwrap_or(true))
+            .filter(|f| {
+                matches!(f.state, FolderState::Working(_))
+                    // An unreadable mount table counts as open, so quitting asks.
+                    || protected_folder::is_open(&f.record.mount).unwrap_or(true)
+            })
             .collect()
     }
 
@@ -551,7 +549,7 @@ impl ProtectedFolders {
             if matches!(folder.state, FolderState::Working(_)) {
                 continue;
             }
-            if let Err(error) = protected_folder::lock(&folder.record.mount) {
+            if let Err(error) = protected_folder::retry_lock(&folder.record.mount) {
                 log::warn!("{} stays open: {error}", folder.record.mount.display());
             }
         }

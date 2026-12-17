@@ -70,13 +70,19 @@ pub enum Error {
     )]
     SpecialFiles { paths: Vec<std::path::PathBuf> },
 
-    /// A folder to protect holds files the person cannot read, or folders
-    /// of another user they cannot empty. `paths` lists every one of them.
+    /// A folder to protect holds files or folders the person cannot read,
+    /// or folders of another user they cannot empty. `paths` lists every
+    /// one of them.
     #[error(
         "no permission to move: {}",
         paths.iter().map(|p| p.display().to_string()).collect::<Vec<_>>().join(", ")
     )]
     NoAccess { paths: Vec<std::path::PathBuf> },
+
+    /// The folder is on a drive whose file system ignores permissions, so a
+    /// locked folder there would stay writable.
+    #[error("a {file_system} drive cannot keep a locked folder read-only")]
+    PermissionsIgnored { file_system: String },
 
     /// An external program exited with an error.
     #[error("{program} failed: {message}")]

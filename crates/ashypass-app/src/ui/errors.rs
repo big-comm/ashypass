@@ -55,6 +55,7 @@ fn describe_core(error: &ashypass_core::Error) -> String {
                 .collect::<Vec<_>>()
                 .join(", ")
         ),
+        Error::PermissionsIgnored { .. } => tr!("This drive uses FAT, exFAT or NTFS, which cannot keep a locked folder read-only. Choose a folder on another drive.").to_string(),
         Error::NoAccess { paths } => format!(
             "{}: {}",
             tr!("no permission to read or write there"),

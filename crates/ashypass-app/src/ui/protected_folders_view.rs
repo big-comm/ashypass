@@ -324,7 +324,7 @@ impl Inner {
                             .replace("{name}", &folder_name(&path)),
                         &format!(
                             "{}\n\n{}",
-                            tr!("Ashy Pass cannot read these files, or cannot empty these folders because they belong to another user. Change their owner, or move them out of the folder, then try again."),
+                            tr!("Ashy Pass cannot read these files or folders, or cannot empty them because they belong to another user. Change their permissions or owner, or move them out of the folder, then try again."),
                             special_file_list(&path, &paths)
                         ),
                     ),
