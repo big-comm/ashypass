@@ -113,6 +113,8 @@ struct MainWindowInner {
     /// Quitting was checked: the protected folders locked, or the person
     /// chose to leave some open.
     quit_checked: Cell<bool>,
+    /// A quit is locking folders or asking: a second request waits for it.
+    quit_pending: Cell<bool>,
 }
 
 impl MainWindow {
@@ -379,6 +381,7 @@ impl MainWindow {
             auto_sync,
             folder_sync,
             quit_checked: Cell::new(false),
+            quit_pending: Cell::new(false),
         });
 
         wire(&inner, app);
@@ -906,6 +909,9 @@ impl MainWindowInner {
             self.quit();
             return;
         }
+        if self.quit_pending.replace(true) {
+            return;
+        }
         let weak = Rc::downgrade(self);
         self.protected_folders.lock_for_quit(move |still_open| {
             let Some(inner) = weak.upgrade() else { return };
@@ -963,6 +969,7 @@ impl MainWindowInner {
         let weak = Rc::downgrade(self);
         dialog.connect_response(None, move |_, response| {
             let Some(inner) = weak.upgrade() else { return };
+            inner.quit_pending.set(false);
             match response {
                 "quit" => inner.quit(),
                 "retry" => inner.request_quit(),

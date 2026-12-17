@@ -847,7 +847,15 @@ fn walk(
     out: &mut Vec<TreeEntry>,
     special: &mut Vec<PathBuf>,
 ) -> Result<()> {
-    for entry in std::fs::read_dir(dir)? {
+    let entries = match std::fs::read_dir(dir) {
+        Err(error) if error.kind() == std::io::ErrorKind::PermissionDenied => {
+            return Err(Error::NoAccess {
+                paths: vec![dir.to_path_buf()],
+            });
+        }
+        entries => entries?,
+    };
+    for entry in entries {
         let path = entry?.path();
         if skip.contains(&path.as_path()) {
             continue;
@@ -1166,6 +1174,22 @@ mod tests {
         std::fs::set_permissions(&secret, std::fs::Permissions::from_mode(0o600)).unwrap();
         match result {
             Err(Error::NoAccess { paths }) => assert_eq!(paths, vec![secret]),
+            other => panic!("expected NoAccess, got {other:?}"),
+        }
+    }
+
+    #[test]
+    fn measure_names_an_unreadable_folder() {
+        use std::os::unix::fs::PermissionsExt as _;
+        let dir = tempfile::tempdir().unwrap();
+        let closed = dir.path().join("closed");
+        std::fs::create_dir(&closed).unwrap();
+        std::fs::write(closed.join("a"), "1").unwrap();
+        std::fs::set_permissions(&closed, std::fs::Permissions::from_mode(0o000)).unwrap();
+        let result = measure(dir.path());
+        std::fs::set_permissions(&closed, std::fs::Permissions::from_mode(0o700)).unwrap();
+        match result {
+            Err(Error::NoAccess { paths }) => assert_eq!(paths, vec![closed]),
             other => panic!("expected NoAccess, got {other:?}"),
         }
     }
