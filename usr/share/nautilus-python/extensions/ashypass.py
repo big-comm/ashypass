@@ -64,6 +64,8 @@ class AshyPassExtension(GObject.GObject, Nautilus.MenuProvider):
         path = Gio.File.new_for_uri(files[0].get_uri()).get_path()
         if not path:
             return []
+        # The mount table names the real path, not one through a symlink.
+        path = os.path.realpath(path)
         parent, name = os.path.split(path)
         if name.startswith(".") and name.endswith(CIPHER_SUFFIX):
             return []

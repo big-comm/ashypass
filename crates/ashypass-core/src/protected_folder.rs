@@ -118,6 +118,17 @@ pub fn cipher_dir_for(mount: &Path) -> Result<PathBuf> {
     Ok(parent.join(hidden))
 }
 
+/// `path` is named like the encrypted sibling of a protected folder.
+fn is_cipher_dir_name(path: &Path) -> bool {
+    use std::os::unix::ffi::OsStrExt as _;
+    path.file_name().is_some_and(|name| {
+        let name = name.as_bytes();
+        name.len() > CIPHER_SUFFIX.len() + 1
+            && name.starts_with(b".")
+            && name.ends_with(CIPHER_SUFFIX.as_bytes())
+    })
+}
+
 /// gocryptfs, its master key reader and the FUSE unmount tool are installed.
 pub fn tools_available() -> bool {
     ["gocryptfs", "gocryptfs-xray", "fusermount3"]
@@ -275,6 +286,13 @@ fn refuse_unprotectable(mount: &Path) -> Result<()> {
     }
     if is_open(mount)? {
         return refuse("already protected");
+    }
+    if is_cipher_dir_name(mount) {
+        return refuse("the encrypted files of a protected folder cannot be protected");
+    }
+    let table = std::fs::read_to_string("/proc/self/mountinfo")?;
+    if gocryptfs_mount_points(&table).any(|point| mount.starts_with(point)) {
+        return refuse("a folder inside a protected folder cannot be protected");
     }
     Ok(())
 }
@@ -445,6 +463,10 @@ pub fn lock(mount: &Path) -> Result<()> {
 
 fn lock_held(mount: &Path) -> Result<()> {
     if !is_open(mount)? {
+        // A restart or a power cut unmounts without making it read-only.
+        if mount.try_exists()? {
+            set_writable(mount, false)?;
+        }
         return Ok(());
     }
     match unmount(mount) {
@@ -668,6 +690,7 @@ fn move_tree(
     collect_entries(from, skip, &mut entries)?;
     let total = entries.iter().filter(|e| !e.is_dir).count();
     let mut done = 0;
+    let mut made = Vec::new();
     progress(Progress { done, total });
     for entry in &entries {
         let relative = entry
@@ -682,7 +705,10 @@ fn move_tree(
                 }
                 _ => {}
             }
-            std::fs::set_permissions(&target, entry.meta.permissions())?;
+            // Its own mode comes last: a read-only folder takes no files.
+            ensure_owner_access(&target)?;
+            ensure_owner_access(&entry.path)?;
+            made.push((target, entry.meta.permissions()));
             continue;
         }
         if entry.meta.file_type().is_symlink() {
@@ -705,6 +731,9 @@ fn move_tree(
     for entry in entries.iter().rev().filter(|e| e.is_dir) {
         std::fs::remove_dir(&entry.path)?;
     }
+    for (target, permissions) in made.into_iter().rev() {
+        std::fs::set_permissions(target, permissions)?;
+    }
     Ok(())
 }
 
@@ -719,7 +748,8 @@ struct TreeEntry {
 /// `SpecialFiles`: they cannot be stored encrypted.
 fn collect_entries(dir: &Path, skip: &[&Path], out: &mut Vec<TreeEntry>) -> Result<()> {
     let mut special = Vec::new();
-    walk(dir, skip, out, &mut special)?;
+    let device = std::fs::metadata(dir)?.dev();
+    walk(dir, device, skip, out, &mut special)?;
     if special.is_empty() {
         Ok(())
     } else {
@@ -728,8 +758,11 @@ fn collect_entries(dir: &Path, skip: &[&Path], out: &mut Vec<TreeEntry>) -> Resu
     }
 }
 
+/// Mounted drives and other protected folders under `dir` are refused: their
+/// files belong to another file system or to another folder's key.
 fn walk(
     dir: &Path,
+    device: u64,
     skip: &[&Path],
     out: &mut Vec<TreeEntry>,
     special: &mut Vec<PathBuf>,
@@ -742,12 +775,24 @@ fn walk(
         let meta = std::fs::symlink_metadata(&path)?;
         let kind = meta.file_type();
         if kind.is_dir() {
+            if meta.dev() != device {
+                return Err(Error::InvalidInput(format!(
+                    "a mounted drive or an open protected folder is inside: {}",
+                    path.display()
+                )));
+            }
+            if is_cipher_dir_name(&path) {
+                return Err(Error::InvalidInput(format!(
+                    "another protected folder is inside: {}",
+                    path.display()
+                )));
+            }
             out.push(TreeEntry {
                 path: path.clone(),
                 meta,
                 is_dir: true,
             });
-            walk(&path, &[], out, special)?;
+            walk(&path, device, &[], out, special)?;
         } else if kind.is_file() || kind.is_symlink() {
             out.push(TreeEntry {
                 path,
@@ -812,7 +857,12 @@ pub fn remove_leftovers(folder: &Path, paths: &[PathBuf]) -> Result<()> {
 
 fn copy_durably(from: &Path, to: &Path, meta: &std::fs::Metadata) -> Result<()> {
     let mut source = std::fs::File::open(from)?;
-    let mut target = std::fs::File::create(to)?;
+    // A read-only copy an interrupted move left cannot be opened for writing.
+    match std::fs::remove_file(to) {
+        Err(error) if error.kind() != std::io::ErrorKind::NotFound => return Err(error.into()),
+        _ => {}
+    }
+    let mut target = std::fs::File::create_new(to)?;
     std::io::copy(&mut source, &mut target)?;
     target.set_permissions(meta.permissions())?;
     target.set_times(
@@ -944,6 +994,74 @@ mod tests {
             .collect();
         assert_eq!(left, vec![keep]);
         assert_eq!(seen.last(), Some(&Progress { done: 3, total: 3 }));
+    }
+
+    #[test]
+    fn move_keeps_read_only_folders() {
+        let dir = tempfile::tempdir().unwrap();
+        let from = dir.path().join("from");
+        let to = dir.path().join("to");
+        std::fs::create_dir_all(from.join("ro/inner")).unwrap();
+        std::fs::create_dir(&to).unwrap();
+        std::fs::write(from.join("ro/inner/a.txt"), "alpha").unwrap();
+        let read_only = std::fs::Permissions::from_mode(0o555);
+        std::fs::set_permissions(from.join("ro/inner"), read_only.clone()).unwrap();
+        std::fs::set_permissions(from.join("ro"), read_only).unwrap();
+
+        move_tree(&from, &to, &[], &mut |_| {}).unwrap();
+
+        assert_eq!(
+            std::fs::read_to_string(to.join("ro/inner/a.txt")).unwrap(),
+            "alpha"
+        );
+        for folder in ["ro", "ro/inner"] {
+            let mode = std::fs::metadata(to.join(folder))
+                .unwrap()
+                .permissions()
+                .mode();
+            assert_eq!(mode & 0o777, 0o555, "{folder}");
+        }
+        assert!(!from.join("ro").exists());
+        std::fs::set_permissions(to.join("ro/inner"), std::fs::Permissions::from_mode(0o755))
+            .unwrap();
+        std::fs::set_permissions(to.join("ro"), std::fs::Permissions::from_mode(0o755)).unwrap();
+    }
+
+    #[test]
+    fn copy_replaces_read_only_leftover() {
+        let dir = tempfile::tempdir().unwrap();
+        let from = dir.path().join("a");
+        let to = dir.path().join("b");
+        std::fs::write(&from, "new").unwrap();
+        std::fs::write(&to, "half").unwrap();
+        std::fs::set_permissions(&to, std::fs::Permissions::from_mode(0o444)).unwrap();
+        let meta = std::fs::metadata(&from).unwrap();
+        copy_durably(&from, &to, &meta).unwrap();
+        assert_eq!(std::fs::read_to_string(&to).unwrap(), "new");
+    }
+
+    #[test]
+    fn nested_protected_folder_refused() {
+        let dir = tempfile::tempdir().unwrap();
+        std::fs::create_dir_all(dir.path().join("sub/.Secret.ashypass")).unwrap();
+        std::fs::write(dir.path().join("sub/a"), "1").unwrap();
+        assert!(matches!(measure(dir.path()), Err(Error::InvalidInput(_))));
+        assert!(matches!(
+            refuse_unprotectable(&dir.path().join("sub/.Secret.ashypass")),
+            Err(Error::InvalidInput(_))
+        ));
+    }
+
+    #[test]
+    fn unmounted_folder_locks_read_only() {
+        let dir = tempfile::tempdir().unwrap();
+        let mount = dir.path().join("Docs");
+        std::fs::create_dir(&mount).unwrap();
+        lock(&mount).unwrap();
+        let mode = std::fs::metadata(&mount).unwrap().permissions().mode();
+        assert_eq!(mode & 0o222, 0);
+        lock(&dir.path().join("Gone")).unwrap();
+        std::fs::set_permissions(&mount, std::fs::Permissions::from_mode(0o755)).unwrap();
     }
 
     #[test]

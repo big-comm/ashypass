@@ -176,14 +176,31 @@ impl ProtectedFolders {
     }
 
     pub fn lock(self: &Rc<Self>, record: &ProtectedFolderRecord) {
+        self.lock_then(record, |_| {});
+    }
+
+    /// Lock the folder, then call `after` with whether it worked.
+    pub fn lock_then(
+        self: &Rc<Self>,
+        record: &ProtectedFolderRecord,
+        after: impl FnOnce(bool) + 'static,
+    ) {
         let mount = record.mount.clone();
-        self.run(record.id, move |_| protected_folder::lock(&mount));
+        self.run_then(record.id, move |_| protected_folder::lock(&mount), after);
     }
 
     pub fn lock_all(self: &Rc<Self>) {
         for folder in self.folders() {
-            if matches!(folder.state, FolderState::Open | FolderState::InUse(_)) {
-                self.lock(&folder.record);
+            match folder.state {
+                FolderState::Open | FolderState::InUse(_) => self.lock(&folder.record),
+                // Unmounted by a restart, it may still be writable: no worker,
+                // a chmod is all it takes.
+                FolderState::Locked => {
+                    if let Err(error) = protected_folder::lock(&folder.record.mount) {
+                        log::warn!("{} stays writable: {error}", folder.record.mount.display());
+                    }
+                }
+                FolderState::Working(_) | FolderState::Failed(_) => {}
             }
         }
     }
@@ -328,6 +345,12 @@ impl ProtectedFolders {
         F: FnOnce(&mut dyn FnMut(Progress)) -> ashypass_core::Result<()> + Send + 'static,
         A: FnOnce(bool) + 'static,
     {
+        if matches!(
+            self.overrides.borrow().get(&id),
+            Some(FolderState::Working(_))
+        ) {
+            return;
+        }
         self.set_state(
             id,
             Some(FolderState::Working(Progress { done: 0, total: 0 })),
@@ -397,7 +420,7 @@ impl ProtectedFolders {
     pub fn on_vault_unlocked(self: &Rc<Self>) {
         self.vault_open.set(true);
         self.cancel_retry();
-        self.overrides.borrow_mut().clear();
+        self.forget_finished_states();
         for folder in self.folders() {
             if folder.record.open_with_vault && folder.state == FolderState::Locked {
                 self.open(&folder.record);
@@ -408,8 +431,15 @@ impl ProtectedFolders {
 
     pub fn on_vault_locked(self: &Rc<Self>) {
         self.vault_open.set(false);
-        self.overrides.borrow_mut().clear();
+        self.forget_finished_states();
         self.lock_all();
+    }
+
+    /// Drop every state but work still running, which reports when it ends.
+    fn forget_finished_states(&self) {
+        self.overrides
+            .borrow_mut()
+            .retain(|_, state| matches!(state, FolderState::Working(_)));
     }
 
     fn schedule_retry(self: &Rc<Self>) {

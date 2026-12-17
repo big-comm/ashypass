@@ -1411,6 +1411,9 @@ impl DevHandle {
             "protect-folder" => inner
                 .folders_view
                 .request(FolderRequest::Protect, arg.into()),
+            "lock-folder" => inner
+                .folders_view
+                .request(FolderRequest::Lock, arg.into()),
             // folder-menu:<action>: an item of the first protected folder's menu.
             "folder-menu" => {
                 let menu = find_widget(&inner.folders_view.root.clone().upcast(), &|w| {

@@ -93,6 +93,9 @@ impl ProtectedFoldersView {
                 tr!("Open or lock it from this page or from the file manager."),
             ),
             (FolderRequest::Open, Some(record)) => inner.folders.open(&record),
+            (FolderRequest::Lock, Some(record)) if !inner.state.vault.borrow().is_unlocked() => {
+                inner.lock_reporting_failure(&record);
+            }
             (FolderRequest::Lock, Some(record)) => inner.folders.lock(&record),
             (FolderRequest::Open | FolderRequest::Lock, None) => inner.show_message(
                 &tr!("“{name}” is not protected").replace("{name}", &name),
@@ -497,6 +500,28 @@ impl Inner {
             }
         });
         dialog.present();
+    }
+
+    /// With the vault locked the folders page is out of sight, so a folder
+    /// that stays open says why in a dialog.
+    fn lock_reporting_failure(self: &Rc<Self>, record: &ProtectedFolderRecord) {
+        let (id, weak) = (record.id, Rc::downgrade(self));
+        self.folders.lock_then(record, move |ok| {
+            let Some(inner) = weak.upgrade().filter(|_| !ok) else {
+                return;
+            };
+            let folder = inner
+                .folders
+                .folders()
+                .into_iter()
+                .find(|f| f.record.id == id);
+            if let Some(folder) = folder {
+                inner.show_message(
+                    &folder_name(&folder.record.mount),
+                    &state_line(&folder.state, folder.record.open_with_vault),
+                );
+            }
+        });
     }
 
     fn confirm_forget_lost(self: &Rc<Self>, record: &ProtectedFolderRecord) {
