@@ -370,7 +370,8 @@ impl DriveFolder {
                 walked.push_str(part);
             }
             let key = walked.clone();
-            if let Some(id) = self.ids.lock().expect("lock").get(&key).cloned() {
+            let known = self.ids.lock().expect("lock").get(&key).cloned();
+            if let Some(id) = known {
                 parent = id;
                 continue;
             }
@@ -630,7 +631,8 @@ pub fn dropbox_token_source(app_key: String, refresh_token: String) -> TokenSour
     let cache: Mutex<Option<(String, i64)>> = Mutex::new(None);
     Box::new(move || {
         let now = chrono::Utc::now().timestamp();
-        if let Some((token, expires)) = cache.lock().expect("lock").clone() {
+        let cached = cache.lock().expect("lock").clone();
+        if let Some((token, expires)) = cached {
             if expires > now + 120 {
                 return Ok(token);
             }

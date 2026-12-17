@@ -13,34 +13,31 @@ use ashypass_core::settings::Settings;
 
 const MASTER: &str = "correct horse battery";
 
-fn main() {
+fn main() -> Result<(), Box<dyn std::error::Error>> {
     let site = std::env::args()
         .nth(1)
         .expect("usage: e2e_vault <site url>");
-    ashypass_core::config::ensure_directories().unwrap();
-    let mut vault = Vault::open(ashypass_core::config::database_path()).unwrap();
-    vault.set_master_password(MASTER).unwrap();
-    vault
-        .add(NewEntry {
-            title: "Test login".into(),
-            username: Some("ana".into()),
-            password: "s3cret-P4ss!".into(),
-            url: Some(format!("{site}/login")),
-            totp_secret: Some("JBSWY3DPEHPK3PXP".into()),
-            ..Default::default()
-        })
-        .unwrap();
-    vault
-        .add(NewEntry {
-            title: "Other site".into(),
-            username: Some("bob".into()),
-            password: "other-site-password".into(),
-            url: Some("https://example.org/login".into()),
-            ..Default::default()
-        })
-        .unwrap();
+    ashypass_core::config::ensure_directories()?;
+    let mut vault = Vault::open(ashypass_core::config::database_path())?;
+    vault.set_master_password(MASTER)?;
+    vault.add(NewEntry {
+        title: "Test login".into(),
+        username: Some("ana".into()),
+        password: "s3cret-P4ss!".into(),
+        url: Some(format!("{site}/login")),
+        totp_secret: Some("JBSWY3DPEHPK3PXP".into()),
+        ..Default::default()
+    })?;
+    vault.add(NewEntry {
+        title: "Other site".into(),
+        username: Some("bob".into()),
+        password: "other-site-password".into(),
+        url: Some("https://example.org/login".into()),
+        ..Default::default()
+    })?;
     let mut settings = Settings::load();
     settings.browser_extension = true;
-    settings.save().unwrap();
+    settings.save()?;
     println!("e2e vault ready");
+    Ok(())
 }

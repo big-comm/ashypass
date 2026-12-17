@@ -302,7 +302,7 @@ pub fn unlock_existing(
 /// Open an already-formatted drive.
 ///
 /// Unlock is a non-destructive operation, so we don't run the full
-/// [`crate::safety::inspect`] pre-flight (which only accepts whole-disk
+/// [`inspect`] pre-flight (which only accepts whole-disk
 /// devices). We require that the path resolves to an existing block device;
 /// cryptsetup itself returns a clear error for non-LUKS data or a wrong
 /// passphrase.

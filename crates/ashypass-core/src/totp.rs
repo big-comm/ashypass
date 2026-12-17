@@ -200,11 +200,9 @@ mod percent_encoding {
                 out.push(b);
                 i += 1;
             }
-            // Use into_owned-style return
-            std::str::from_utf8(&out)?;
-            Ok(std::borrow::Cow::Owned(unsafe {
-                String::from_utf8_unchecked(out)
-            }))
+            String::from_utf8(out)
+                .map(std::borrow::Cow::Owned)
+                .map_err(|e| e.utf8_error())
         }
     }
 }

@@ -114,7 +114,7 @@ pub fn build_close_spec(mapper_name: &str) -> CommandSpec {
 
 /// Format `device` as a fresh LUKS2 volume. **Destructive.**
 ///
-/// `device` must already have passed [`crate::safety::inspect`]. This
+/// `device` must already have passed `inspect` in [`crate::safety`]. This
 /// function does not re-check — the caller is responsible for not racing
 /// hotplug events between safety check and format.
 pub fn luks_format(

@@ -61,8 +61,8 @@ fn main() -> glib::ExitCode {
         let state_holder = state_holder.clone();
         let window_holder = window_holder.clone();
         app.connect_activate(move |app| {
-            if window_holder.borrow().is_some() {
-                window_holder.borrow().as_ref().unwrap().present();
+            if let Some(window) = window_holder.borrow().as_ref() {
+                window.present();
                 return;
             }
 

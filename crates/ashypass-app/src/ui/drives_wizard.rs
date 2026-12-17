@@ -164,7 +164,7 @@ fn build_confirm_page(
     }
     content.append(&info);
 
-    // Safety pre-flight check — same `safety::inspect` the CLI uses — plus a
+    // Pre-flight drive check (the `inspect` the CLI uses) plus a
     // check that the device behind the path is still the one listed above.
     // It runs `lsblk` and walks sysfs, so it runs off the main loop; the
     // confirmation entry stays disabled until it passes.

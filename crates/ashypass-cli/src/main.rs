@@ -749,12 +749,18 @@ fn find_entry(vault: &Vault, sel: &str) -> Result<PasswordEntry> {
         }
     }
     let entries = vault.list(None).map_err(|e| anyhow!("{e}"))?;
-    let matches: Vec<PasswordEntry> = entries.into_iter().filter(|e| e.title == sel).collect();
-    match matches.len() {
-        0 => bail!("no entry matches {sel:?}"),
-        1 => Ok(matches.into_iter().next().unwrap()),
-        n => bail!("{n} entries match {sel:?} — pass the numeric id instead"),
+    let mut matches = entries.into_iter().filter(|e| e.title == sel);
+    let Some(entry) = matches.next() else {
+        bail!("no entry matches {sel:?}");
+    };
+    let others = matches.count();
+    if others > 0 {
+        bail!(
+            "{} entries match {sel:?} — pass the numeric id instead",
+            others + 1
+        );
     }
+    Ok(entry)
 }
 
 /// Query the controlling terminal's column count via `TIOCGWINSZ` on
