@@ -175,6 +175,8 @@ CREATE TABLE IF NOT EXISTS folders (
 /// Folders whose files gocryptfs encrypts (`crate::protected_folder`).
 /// Paths are stored as their bytes; `secrets_encrypted` is the
 /// `aes_gcm_v2` envelope of the folder's `FolderSecrets` as JSON.
+/// `placeholder_name` is the file left in the folder while it is locked,
+/// kept so a later change of language still finds it.
 pub const CREATE_PROTECTED_FOLDERS: &str = r#"
 CREATE TABLE IF NOT EXISTS protected_folders (
     id                 INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -182,7 +184,8 @@ CREATE TABLE IF NOT EXISTS protected_folders (
     cipher             BLOB    NOT NULL,
     secrets_encrypted  BLOB    NOT NULL,
     open_with_vault    INTEGER NOT NULL DEFAULT 1,
-    created_at         INTEGER NOT NULL
+    created_at         INTEGER NOT NULL,
+    placeholder_name   TEXT
 )
 "#;
 
@@ -317,6 +320,7 @@ pub const LEGACY_COLUMN_ALTERS: &[&str] = &[
     // A stable identity for each entry across devices (folder sync).
     "ALTER TABLE passwords ADD COLUMN uid TEXT",
     "ALTER TABLE passwords_trash ADD COLUMN uid TEXT",
+    "ALTER TABLE protected_folders ADD COLUMN placeholder_name TEXT",
 ];
 
 /// Give every entry a `uid` (32 hex chars): the existing ones now, new ones

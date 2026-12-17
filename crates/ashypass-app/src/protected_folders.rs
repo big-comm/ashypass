@@ -75,18 +75,28 @@ pub struct ProtectedFolders {
     vault_open: Cell<bool>,
 }
 
-/// The file left in a locked folder.
+/// The file left in a locked folder, named once when it is protected.
 fn placeholder_name() -> &'static str {
     tr!("Locked folder - open it with Ashy Pass.txt")
+}
+
+/// The name `record` was protected with. A folder protected before the name
+/// was kept takes the current translation, the one it was given then unless
+/// the language changed since.
+fn placeholder_name_of(record: &ProtectedFolderRecord) -> String {
+    match &record.placeholder_name {
+        Some(name) => name.clone(),
+        None => placeholder_name().to_owned(),
+    }
 }
 
 fn placeholder_text() -> &'static str {
     tr!("This folder is protected by Ashy Pass. Its files are encrypted in the hidden folder next to it. Unlock Ashy Pass, or right-click the folder and choose Open with Ashy Pass, to see them.")
 }
 
-fn with_placeholder<T>(work: impl FnOnce(&Placeholder<'_>) -> T) -> T {
+fn with_placeholder<T>(file_name: &str, work: impl FnOnce(&Placeholder<'_>) -> T) -> T {
     work(&Placeholder {
-        file_name: placeholder_name(),
+        file_name,
         text: placeholder_text(),
     })
 }
@@ -177,8 +187,9 @@ impl ProtectedFolders {
             return;
         };
         let (id, cipher, mount) = (record.id, record.cipher.clone(), record.mount.clone());
+        let name = placeholder_name_of(record);
         self.run(id, move |progress| {
-            with_placeholder(|placeholder| {
+            with_placeholder(&name, |placeholder| {
                 protected_folder::open(&cipher, &mount, &secrets, placeholder, progress)
             })
         });
@@ -249,11 +260,13 @@ impl ProtectedFolders {
         crate::ui::settings_dialog::run_background(
             move || protected_folder::prepare(&mount),
             move |prepared| {
+                let name = placeholder_name();
                 let saved = prepared.and_then(|prepared| {
                     let added = this.state.vault.borrow().add_protected_folder(
                         &prepared.mount,
                         &prepared.cipher,
                         &prepared.secrets,
+                        name,
                         open_with_vault,
                     );
                     match added {
@@ -270,7 +283,7 @@ impl ProtectedFolders {
                 match saved {
                     Ok((id, prepared)) => {
                         this.run(id, move |progress| {
-                            with_placeholder(|placeholder| {
+                            with_placeholder(name, |placeholder| {
                                 protected_folder::finish_protecting(
                                     &prepared,
                                     placeholder,
@@ -291,11 +304,12 @@ impl ProtectedFolders {
             return;
         };
         let (id, cipher, mount) = (record.id, record.cipher.clone(), record.mount.clone());
+        let name = placeholder_name_of(record);
         let this = self.clone();
         self.run_then(
             id,
             move |progress| {
-                with_placeholder(|placeholder| {
+                with_placeholder(&name, |placeholder| {
                     protected_folder::remove_protection(
                         &cipher,
                         &mount,
@@ -317,11 +331,12 @@ impl ProtectedFolders {
     /// as an ordinary folder.
     pub fn forget_lost(self: &Rc<Self>, record: &ProtectedFolderRecord) {
         let (id, cipher, mount) = (record.id, record.cipher.clone(), record.mount.clone());
+        let name = placeholder_name_of(record);
         let this = self.clone();
         self.run_then(
             id,
             move |_| {
-                with_placeholder(|placeholder| {
+                with_placeholder(&name, |placeholder| {
                     protected_folder::release_lost(&cipher, &mount, placeholder)
                 })
             },

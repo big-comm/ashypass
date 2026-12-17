@@ -17,10 +17,14 @@ pub struct ProtectedFolderRecord {
     pub mount: PathBuf,
     pub cipher: PathBuf,
     pub open_with_vault: bool,
+    /// The file left in the folder while it is locked; `None` for a folder
+    /// recorded before the name was kept.
+    pub placeholder_name: Option<String>,
 }
 
 impl Vault {
-    /// Remember a folder whose files `secrets` encrypt.
+    /// Remember a folder whose files `secrets` encrypt and which holds
+    /// `placeholder_name` while it is locked.
     ///
     /// # Errors
     /// `Locked`; `Sqlite` when `mount` is recorded already.
@@ -29,19 +33,22 @@ impl Vault {
         mount: &Path,
         cipher: &Path,
         secrets: &FolderSecrets,
+        placeholder_name: &str,
         open_with_vault: bool,
     ) -> Result<i64> {
         let json = Zeroizing::new(serde_json::to_string(secrets)?);
         let sealed = self.encrypt(&json)?;
         self.conn.execute(
-            "INSERT INTO protected_folders (mount, cipher, secrets_encrypted, open_with_vault, created_at)
-             VALUES (?, ?, ?, ?, ?)",
+            "INSERT INTO protected_folders
+                 (mount, cipher, secrets_encrypted, open_with_vault, created_at, placeholder_name)
+             VALUES (?, ?, ?, ?, ?, ?)",
             params![
                 mount.as_os_str().as_bytes(),
                 cipher.as_os_str().as_bytes(),
                 sealed,
                 open_with_vault,
-                chrono::Utc::now().timestamp()
+                chrono::Utc::now().timestamp(),
+                placeholder_name
             ],
         )?;
         let id = self.conn.last_insert_rowid();
@@ -55,7 +62,8 @@ impl Vault {
     /// `Sqlite`.
     pub fn protected_folders(&self) -> Result<Vec<ProtectedFolderRecord>> {
         let mut stmt = self.conn.prepare(
-            "SELECT id, mount, cipher, open_with_vault FROM protected_folders ORDER BY mount",
+            "SELECT id, mount, cipher, open_with_vault, placeholder_name
+             FROM protected_folders ORDER BY mount",
         )?;
         let rows = stmt
             .query_map([], |r| {
@@ -64,6 +72,7 @@ impl Vault {
                     mount: PathBuf::from(std::ffi::OsString::from_vec(r.get(1)?)),
                     cipher: PathBuf::from(std::ffi::OsString::from_vec(r.get(2)?)),
                     open_with_vault: r.get(3)?,
+                    placeholder_name: r.get(4)?,
                 })
             })?
             .collect::<rusqlite::Result<Vec<_>>>()?;
@@ -137,10 +146,10 @@ mod tests {
         let mount = Path::new("/home/a/My Docs");
         let cipher = Path::new("/home/a/.My Docs.ashypass");
         let id = vault
-            .add_protected_folder(mount, cipher, &secrets(), true)
+            .add_protected_folder(mount, cipher, &secrets(), "Locked.txt", true)
             .unwrap();
         assert!(vault
-            .add_protected_folder(mount, cipher, &secrets(), true)
+            .add_protected_folder(mount, cipher, &secrets(), "Locked.txt", true)
             .is_err());
 
         vault
@@ -160,6 +169,7 @@ mod tests {
                 mount: mount.into(),
                 cipher: cipher.into(),
                 open_with_vault: false,
+                placeholder_name: Some("Locked.txt".into()),
             }]
         );
 
@@ -171,5 +181,30 @@ mod tests {
         vault.unlock("another master password").unwrap();
         vault.remove_protected_folder(id).unwrap();
         assert!(vault.protected_folders().unwrap().is_empty());
+    }
+
+    /// A vault from before the placeholder name was kept gains the column,
+    /// and its folders read back without a name.
+    #[test]
+    fn folders_recorded_before_the_name_was_kept() {
+        let tmp = tempfile::NamedTempFile::new().unwrap();
+        {
+            let vault = Vault::open(tmp.path()).unwrap();
+            vault
+                .conn
+                .execute_batch(
+                    "ALTER TABLE protected_folders DROP COLUMN placeholder_name;
+                     INSERT INTO protected_folders
+                         (mount, cipher, secrets_encrypted, open_with_vault, created_at)
+                     VALUES (x'2f61', x'2f2e61', x'00', 1, 0);
+                     PRAGMA user_version = 0;",
+                )
+                .unwrap();
+        }
+        let vault = Vault::open(tmp.path()).unwrap();
+        let folders = vault.protected_folders().unwrap();
+        assert_eq!(folders.len(), 1);
+        assert_eq!(folders[0].mount, Path::new("/a"));
+        assert_eq!(folders[0].placeholder_name, None);
     }
 }
