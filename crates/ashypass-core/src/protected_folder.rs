@@ -351,17 +351,23 @@ pub fn open(
     std::fs::create_dir_all(mount)?;
     // fusermount3 mounts only on a folder the user can write to.
     set_writable(mount, true)?;
+    // Held across the mount, it still reaches the folder underneath, which
+    // stays read-only while open: when a logout or a crash unmounts it, nothing
+    // lands there unencrypted.
+    let underneath = std::fs::File::open(mount)?;
     let result = encrypt_leftovers(cipher, mount, secrets, placeholder, progress)
         .and_then(|()| mount_with_password(cipher, mount, &secrets.password));
     if result.is_err() {
         set_writable(mount, false)?;
+        return result;
     }
-    result
+    let mode = underneath.metadata()?.permissions().mode();
+    underneath.set_permissions(std::fs::Permissions::from_mode(mode & !0o222))?;
+    Ok(())
 }
 
-/// Give the owner back full access to `dir`, the encrypted folder. Its
-/// permissions are those the decrypted view shows on its root, and an older
-/// Ashy Pass could leave it read-only.
+/// Give the owner back full access to `dir`. The encrypted folder's mode is
+/// the one the decrypted view shows on its root, which may be read-only.
 fn ensure_owner_access(dir: &Path) -> Result<()> {
     let mode = std::fs::metadata(dir)?.permissions().mode();
     if mode & 0o700 != 0o700 {
@@ -1396,9 +1402,8 @@ mod tests {
         assert!(std::fs::write(mount.join("plain.txt"), "x").is_err());
     }
 
-    /// The state an earlier race left on disk: the encrypted folder read
-    /// only and a file put into the locked folder unencrypted. Opening
-    /// repairs the permissions and encrypts the file.
+    /// The encrypted folder read-only and a file put into the locked folder
+    /// unencrypted: opening repairs the permissions and encrypts the file.
     #[test]
     #[ignore = "needs gocryptfs and /dev/fuse"]
     fn open_repairs_a_read_only_encrypted_folder() {
@@ -1458,6 +1463,36 @@ mod tests {
 
     /// A removal that fails leaves the folder protected and locked: read
     /// only, with its placeholder, its files still encrypted.
+    #[test]
+    #[ignore = "needs gocryptfs and /dev/fuse"]
+    fn lost_mount_leaves_folder_read_only() {
+        let dir = tempfile::tempdir().unwrap();
+        let prepared = protected(dir.path());
+        let mount = prepared.mount.clone();
+        open(
+            &prepared.cipher,
+            &mount,
+            &prepared.secrets,
+            &LOCKED,
+            &mut |_| {},
+        )
+        .unwrap();
+        // What a logout does: the mount goes, Ashy Pass never locks it.
+        run(Command::new("fusermount3").arg("-u").arg(&mount)).unwrap();
+        assert!(!is_open(&mount).unwrap());
+        assert!(std::fs::write(mount.join("plain.txt"), "x").is_err());
+        open(
+            &prepared.cipher,
+            &mount,
+            &prepared.secrets,
+            &LOCKED,
+            &mut |_| {},
+        )
+        .unwrap();
+        assert!(mount.join("secret.txt").is_file());
+        lock(&mount).unwrap();
+    }
+
     #[test]
     #[ignore = "needs gocryptfs and /dev/fuse"]
     fn failed_removal_leaves_the_folder_locked() {

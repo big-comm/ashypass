@@ -538,10 +538,18 @@ impl Inner {
             .close_response("cancel")
             .build();
         dialog.add_response("cancel", tr!("Cancel"));
+        // Forgetting drops the folder's key: a hidden folder that was only
+        // moved, or sits on an unplugged drive, then opens with this alone.
+        dialog.add_response("recovery", tr!("Recovery key…"));
         dialog.add_response("forget", tr!("Remove from list"));
         dialog.set_response_appearance("forget", adw::ResponseAppearance::Destructive);
-        let record = record.clone();
-        let weak = Rc::downgrade(self);
+        let (shown, weak) = (record.clone(), Rc::downgrade(self));
+        dialog.connect_response(Some("recovery"), move |_, _| {
+            if let Some(inner) = weak.upgrade() {
+                inner.show_recovery_key(&shown);
+            }
+        });
+        let (record, weak) = (record.clone(), Rc::downgrade(self));
         dialog.connect_response(Some("forget"), move |_, _| {
             if let Some(inner) = weak.upgrade() {
                 inner.folders.forget_lost(&record);
