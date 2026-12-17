@@ -422,13 +422,15 @@ impl Vault {
     /// incremented by `notify_change()` on every mutation.
     ///
     /// # Errors
-    /// None: a missing or unreadable counter reads as 0.
+    /// `Sqlite` when the counter cannot be read. A vault without one reads as
+    /// 0.
     pub fn current_generation(&self) -> Result<u64> {
         let g: i64 = self
             .conn
             .query_row("SELECT generation FROM sync_meta WHERE id = 1", [], |r| {
                 r.get(0)
             })
+            .optional()?
             .unwrap_or(0);
         Ok(g.max(0) as u64)
     }
@@ -436,7 +438,8 @@ impl Vault {
     /// Local generation that was last successfully uploaded to the remote.
     ///
     /// # Errors
-    /// None: a missing or unreadable counter reads as 0.
+    /// `Sqlite` when the counter cannot be read. A vault without one reads as
+    /// 0.
     pub fn last_synced_generation(&self) -> Result<u64> {
         let g: i64 = self
             .conn
@@ -445,6 +448,7 @@ impl Vault {
                 [],
                 |r| r.get(0),
             )
+            .optional()?
             .unwrap_or(0);
         Ok(g.max(0) as u64)
     }
@@ -452,7 +456,8 @@ impl Vault {
     /// Highest remote generation observed at the last successful sync.
     ///
     /// # Errors
-    /// None: a missing or unreadable counter reads as 0.
+    /// `Sqlite` when the counter cannot be read. A vault without one reads as
+    /// 0.
     pub fn last_remote_generation(&self) -> Result<u64> {
         let g: i64 = self
             .conn
@@ -461,6 +466,7 @@ impl Vault {
                 [],
                 |r| r.get(0),
             )
+            .optional()?
             .unwrap_or(0);
         Ok(g.max(0) as u64)
     }
@@ -3025,6 +3031,27 @@ mod tests {
         let mut vault = Vault::open(path).unwrap();
         vault.set_master_password("master password here").unwrap();
         vault
+    }
+
+    /// Sync conflict detection compares these counters, so an unreadable
+    /// table must fail the sync instead of reading as generation 0.
+    #[test]
+    fn generation_counters_report_an_unreadable_table() {
+        let tmp = tempfile::tempdir().unwrap();
+        let vault = unlocked_vault(&tmp.path().join("v.db"));
+        vault.conn.execute("DELETE FROM sync_meta", []).unwrap();
+        assert_eq!(vault.current_generation().unwrap(), 0);
+
+        vault.conn.execute_batch("DROP TABLE sync_meta").unwrap();
+        assert!(matches!(vault.current_generation(), Err(Error::Sqlite(_))));
+        assert!(matches!(
+            vault.last_synced_generation(),
+            Err(Error::Sqlite(_))
+        ));
+        assert!(matches!(
+            vault.last_remote_generation(),
+            Err(Error::Sqlite(_))
+        ));
     }
 
     #[test]

@@ -58,8 +58,8 @@ pub enum SyncAction {
 /// Inspect remote state and decide what to do next, without uploading.
 ///
 /// # Errors
-/// As [`WebdavService::list_backups`]. Unreadable generation counters read as 0, never as an
-/// error.
+/// As [`WebdavService::list_backups`]; `Sqlite` when the vault's generation
+/// counters cannot be read.
 pub fn plan_push(vault: &Vault, webdav: &WebdavService) -> Result<SyncPlan> {
     let local = vault.current_generation()?;
     let last_synced = vault.last_synced_generation()?;
