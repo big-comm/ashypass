@@ -56,6 +56,10 @@ pub enum SyncAction {
 }
 
 /// Inspect remote state and decide what to do next, without uploading.
+///
+/// # Errors
+/// As [`WebdavService::list_backups`]; `Sqlite` when the vault's generation
+/// counters cannot be read.
 pub fn plan_push(vault: &Vault, webdav: &WebdavService) -> Result<SyncPlan> {
     let local = vault.current_generation()?;
     let last_synced = vault.last_synced_generation()?;
@@ -90,6 +94,11 @@ pub fn plan_push(vault: &Vault, webdav: &WebdavService) -> Result<SyncPlan> {
 ///
 /// `master_password` is the export password — for `.ashy` snapshots we reuse
 /// the user's master so a single secret restores the whole chain.
+///
+/// # Errors
+/// As [`plan_push`] and [`WebdavService::ensure_folder`], then the errors of
+/// exporting the snapshot, of [`WebdavService::upload`] and of recording the
+/// sync in the vault (`Sqlite`).
 pub fn push(
     vault: &Vault,
     webdav: &WebdavService,
@@ -194,6 +203,9 @@ fn tempfile_path(filename: &str) -> Result<std::path::PathBuf> {
 
 /// Convenience: download the latest snapshot's bytes into `dest` so the caller
 /// can offer the user a "Pull" action when a conflict is detected.
+///
+/// # Errors
+/// As [`WebdavService::list_backups`] and [`WebdavService::download`].
 pub fn download_latest(
     webdav: &WebdavService,
     dest: impl AsRef<Path>,
@@ -211,6 +223,11 @@ pub fn download_latest(
 /// Remove all but the `keep` most recent snapshots. Useful to bound storage
 /// growth on the remote; callers typically expose this as "Keep last N
 /// snapshots" in the UI.
+///
+/// # Errors
+/// `Other` when `keep` is zero, otherwise as [`WebdavService::list_backups`]. A
+/// snapshot that cannot be deleted is skipped; the returned count includes only
+/// the deleted ones.
 pub fn prune(webdav: &WebdavService, keep: usize) -> Result<usize> {
     if keep == 0 {
         return Err(Error::Other("refusing to prune to zero snapshots".into()));

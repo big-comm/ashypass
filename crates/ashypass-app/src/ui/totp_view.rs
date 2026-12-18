@@ -151,7 +151,7 @@ impl TotpView {
             empty,
             rows: RefCell::new(Vec::new()),
             timer_id: RefCell::new(None),
-            scrolled: scrolled.clone(),
+            scrolled,
             last_tick: Cell::new(None),
             groups_bar,
             group: RefCell::new(None),
@@ -211,7 +211,7 @@ impl TotpView {
                     crate::events::AppEvent::VaultChanged
                         | crate::events::AppEvent::DisplayChanged
                         | crate::events::AppEvent::VaultChangedBySync
-                        | crate::events::AppEvent::SyncCompleted { .. }
+                        | crate::events::AppEvent::SyncCompleted
                 ) && inner.root.is_mapped()
                 {
                     inner.reload();
@@ -423,7 +423,6 @@ impl Inner {
                     if *inner.group.borrow() != group {
                         *inner.group.borrow_mut() = group.clone();
                         // After the toggle signal: reload rebuilds this bar.
-                        let inner = inner.clone();
                         glib::idle_add_local_once(move || inner.reload());
                     }
                 }
@@ -727,7 +726,7 @@ impl Inner {
             return;
         }
         for rd in self.rows.borrow().iter() {
-            let period = rd.period as u64;
+            let period = u64::from(rd.period);
             let remaining = period - (now % period);
             let step = now / period;
             if rd.shown_step.replace(Some(step)) != Some(step) {
@@ -1087,11 +1086,11 @@ impl Inner {
                         if let Ok(parsed) = ashypass_core::totp::parse_otpauth(&uri) {
                             if title_row.text().is_empty() {
                                 let name = if parsed.issuer.is_empty() {
-                                    parsed.label.clone()
+                                    &parsed.label
                                 } else {
-                                    parsed.issuer.clone()
+                                    &parsed.issuer
                                 };
-                                title_row.set_text(&name);
+                                title_row.set_text(name);
                             }
                             if user_row.text().is_empty() && !parsed.issuer.is_empty() {
                                 user_row.set_text(&parsed.label);

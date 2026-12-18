@@ -60,6 +60,12 @@ impl WebdavService {
     }
 
     /// Persist new config to disk after a successful PROPFIND check.
+    ///
+    /// # Errors
+    /// `InvalidInput` when the server URL is not HTTPS (a loopback host may use
+    /// HTTP) or carries credentials or a fragment, `Other` when the server
+    /// cannot be reached or rejects the sign-in, `Json` or `Io` when the
+    /// configuration cannot be saved.
     pub fn login(&mut self, mut cfg: WebdavConfig) -> Result<()> {
         cfg.base_url = crate::server_url::normalize(&cfg.base_url);
         validate_server_url(&cfg.base_url)?;
@@ -85,6 +91,10 @@ impl WebdavService {
         Ok(())
     }
 
+    /// Forget the saved account: delete its config file and keyring password.
+    ///
+    /// # Errors
+    /// `Io` when the config file cannot be removed.
     pub fn logout(&mut self) -> Result<()> {
         self.config = None;
         let path = Self::config_path();
@@ -114,6 +124,14 @@ impl WebdavService {
     /// nested names like `Backups/AshyPass`) if it doesn't already exist.
     /// Servers return 405 for an existing collection, which we ignore; a
     /// 409 means a parent is missing, so parents are created first.
+    ///
+    /// # Errors
+    /// `Other` when not signed in, or as [`WebdavService::upload`] for a
+    /// request that fails, or when a folder cannot be created (any status
+    /// except 201 and 405).
+    ///
+    /// # Panics
+    /// Never: `MKCOL` is a valid HTTP method name.
     pub fn ensure_folder(&self) -> Result<()> {
         let cfg = self.require()?;
         let client = http_client()?;
@@ -135,6 +153,12 @@ impl WebdavService {
         Ok(())
     }
 
+    /// Upload the file `local` as `remote_name` into the configured folder.
+    ///
+    /// # Errors
+    /// `Other` when not signed in, the HTTP client cannot be built, the server
+    /// cannot be reached or it answers with a non-2xx status, `Io` when `local`
+    /// cannot be opened.
     pub fn upload(&self, local: impl AsRef<Path>, remote_name: &str) -> Result<()> {
         let cfg = self.require()?;
         let folder = self.folder_url()?;
@@ -159,6 +183,11 @@ impl WebdavService {
         Ok(())
     }
 
+    /// List the files of the configured folder; a folder that does not exist lists as empty.
+    ///
+    /// # Errors
+    /// `Other` as [`WebdavService::upload`], `InvalidInput` when the listing is
+    /// larger than 16 MiB, `Io` when the response cannot be read.
     pub fn list_backups(&self) -> Result<Vec<WebdavFile>> {
         let cfg = self.require()?;
         let url = self.folder_url()?;
@@ -198,6 +227,11 @@ impl WebdavService {
 
     /// Download `href` to a new file at `dest` (never replacing an existing
     /// file). Files above [`MAX_DOWNLOAD_BYTES`] are refused.
+    ///
+    /// # Errors
+    /// `InvalidInput` when `href` is invalid, points to another origin or
+    /// announces a file above the limit, `Other` as [`WebdavService::upload`],
+    /// `Io` when `dest` exists or cannot be written.
     pub fn download(&self, href: &str, dest: impl AsRef<Path>) -> Result<()> {
         let cfg = self.require()?;
         let url = href_to_url(&cfg.base_url, href)?;
@@ -216,6 +250,11 @@ impl WebdavService {
         write_stream_new(&mut resp, dest.as_ref(), MAX_DOWNLOAD_BYTES)
     }
 
+    /// Delete the remote file at `href`.
+    ///
+    /// # Errors
+    /// `InvalidInput` when `href` is invalid or points to another origin,
+    /// otherwise `Other` as [`WebdavService::upload`].
     pub fn delete(&self, href: &str) -> Result<()> {
         let cfg = self.require()?;
         let url = href_to_url(&cfg.base_url, href)?;
@@ -571,6 +610,11 @@ pub struct WebdavFolder {
 }
 
 impl WebdavFolder {
+    /// Create a folder client for `config`, with its URL normalized and the folder name defaulted.
+    ///
+    /// # Errors
+    /// `InvalidInput` when the server URL is not valid, not HTTPS (a loopback
+    /// host may use HTTP) or carries credentials or a fragment.
     pub fn new(mut config: WebdavConfig) -> Result<Self> {
         config.base_url = crate::server_url::normalize(&config.base_url);
         validate_server_url(&config.base_url)?;
@@ -585,6 +629,10 @@ impl WebdavFolder {
     }
 
     /// Check the address and credentials (PROPFIND on the base URL).
+    ///
+    /// # Errors
+    /// `Other` when the server cannot be reached, refuses the user name or
+    /// password, or answers with an error status.
     pub fn probe(&self) -> Result<()> {
         let resp = self
             .request(propfind(), &self.config.base_url)?

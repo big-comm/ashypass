@@ -124,6 +124,10 @@ pub fn mapper_backing_devices(name: &str) -> Vec<PathBuf> {
 /// idempotent instead of opening the device twice); otherwise the first free
 /// one. Names held by other devices are skipped; if nothing is usable the
 /// call fails. Every candidate is validated first.
+///
+/// # Errors
+/// `Refused` when a candidate is not a valid mapper name or every candidate is
+/// held by another device.
 pub fn pick_mapper(
     candidates: &[String],
     mut state_of: impl FnMut(&str) -> MapperState,

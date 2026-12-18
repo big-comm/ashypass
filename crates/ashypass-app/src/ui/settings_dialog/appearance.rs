@@ -233,8 +233,6 @@ pub(super) fn populate_appearance(
         .active(settings.borrow().totp_icons)
         .build();
     {
-        let settings = settings.clone();
-        let state = state.clone();
         totp_icons_row.connect_active_notify(move |row| {
             let value = row.is_active();
             settings.borrow_mut().totp_icons = value;
@@ -375,7 +373,7 @@ fn password_colors_page(
         });
     }
     {
-        let (sample, refresh, refresh_row) = (sample.clone(), refresh.clone(), refresh_row.clone());
+        let (sample, refresh, refresh_row) = (sample, refresh.clone(), refresh_row.clone());
         another.connect_clicked(move |_| {
             *sample.borrow_mut() = color_sample();
             refresh();

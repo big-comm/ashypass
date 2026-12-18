@@ -58,6 +58,9 @@ const ENCRYPTED_TABLES: &[(&str, &str, &[&str])] = &[
 ];
 
 /// Add columns introduced after the initial Python release (idempotent).
+///
+/// # Errors
+/// `Sqlite` when a table, column or index statement fails.
 pub fn add_missing_columns(conn: &Connection) -> Result<()> {
     crate::db::schema::add_legacy_columns(conn);
     conn.execute(crate::db::schema::CREATE_FOLDERS, [])?;
@@ -86,6 +89,10 @@ pub fn v1_backup(db_path: &Path) -> Option<PathBuf> {
 ///
 /// Best effort against recovery only: copy-on-write filesystems and SSD
 /// wear-levelling may keep old blocks around regardless.
+///
+/// # Errors
+/// `Io` when the snapshot or one of its sidecar files cannot be overwritten or
+/// removed.
 pub fn remove_v1_backup(db_path: &Path) -> Result<bool> {
     let bak = v1_backup_path(db_path);
     if !bak.is_file() {
@@ -124,6 +131,9 @@ fn overwrite_and_unlink(path: &Path) -> Result<()> {
 ///
 /// Opens its own connection; prefer `backup_db_from` when a connection to the
 /// database is already open.
+///
+/// # Errors
+/// `Sqlite` when the database cannot be opened, otherwise as [`backup_db_from`].
 pub fn backup_db_file(db_path: &Path) -> Result<()> {
     if !db_path.exists() {
         return Ok(());
@@ -137,6 +147,10 @@ pub fn backup_db_file(db_path: &Path) -> Result<()> {
 /// SQLite online-backup API, so pages still sitting in the WAL are included
 /// (a raw file copy of the main database would miss them). An existing
 /// backup is never overwritten; a failed one is removed.
+///
+/// # Errors
+/// `Io` when the backup file cannot be created or made private, `Sqlite` when the
+/// online backup fails, `Other` when the copy fails its integrity check.
 pub fn backup_db_from(conn: &Connection, db_path: &Path) -> Result<()> {
     if !db_path.exists() {
         return Ok(());
@@ -174,6 +188,9 @@ pub fn backup_db_from(conn: &Connection, db_path: &Path) -> Result<()> {
 }
 
 /// Detect crypto version stored in `master`. Returns `None` if no master row exists.
+///
+/// # Errors
+/// `Sqlite` when `master` cannot be queried.
 pub fn detect_crypto_version(conn: &Connection) -> Result<Option<i64>> {
     let mut stmt = conn.prepare("SELECT crypto_version FROM master WHERE id = 1")?;
     let mut rows = stmt.query([])?;
@@ -181,6 +198,9 @@ pub fn detect_crypto_version(conn: &Connection) -> Result<Option<i64>> {
 }
 
 /// Read master.salt and master.password_hash for v1 unlock.
+///
+/// # Errors
+/// `Sqlite` when there is no `master` row or it cannot be read.
 pub fn read_master_v1(conn: &Connection) -> Result<(String, String)> {
     let (hash, salt) = conn.query_row(
         "SELECT password_hash, salt FROM master WHERE id = 1",
@@ -264,6 +284,12 @@ fn convert_table(
 /// Re-encrypt every BLOB column from Fernet (v1) to AES-GCM (v2). Atomic transaction.
 ///
 /// Verifies the master password against the stored Argon2id hash first.
+///
+/// # Errors
+/// `InvalidMasterPassword` when `master_password` does not match the stored hash,
+/// `Argon2` when a key derivation fails, `Crypto` when a stored field does not
+/// decrypt with the legacy keys, `Sqlite` when the transaction fails. The vault is
+/// unchanged on error.
 pub fn migrate_v1_to_v2(conn: &mut Connection, master_password: &str) -> Result<()> {
     use base64::{engine::general_purpose::URL_SAFE_NO_PAD, Engine as _};
 
@@ -273,7 +299,7 @@ pub fn migrate_v1_to_v2(conn: &mut Connection, master_password: &str) -> Result<
     }
 
     // Legacy keys
-    let fernet = fernet_legacy::derive_fernet_keys(master_password, &old_salt_text)?;
+    let fernet = fernet_legacy::derive_fernet_keys(master_password, &old_salt_text);
 
     // New AES-GCM key derivation: fresh random salt, Argon2id.
     let mut new_salt = [0u8; 32];
@@ -315,7 +341,7 @@ pub(crate) mod tests {
 
     /// Produce a Fernet token exactly like Python's `cryptography` package.
     pub(crate) fn fernet_encrypt(password: &str, salt: &str, plaintext: &[u8]) -> Vec<u8> {
-        let (signing, encryption) = fernet_legacy::derive_fernet_keys(password, salt).unwrap();
+        let (signing, encryption) = fernet_legacy::derive_fernet_keys(password, salt);
         let mut iv = [0u8; 16];
         rand::thread_rng().fill_bytes(&mut iv);
         let ct = cbc::Encryptor::<aes::Aes128>::new(&encryption.into(), &iv.into())
@@ -498,7 +524,7 @@ pub(crate) mod tests {
             )
             .unwrap();
         assert_eq!(count, 2);
-        let (signing, encryption) = fernet_legacy::derive_fernet_keys(MASTER, SALT).unwrap();
+        let (signing, encryption) = fernet_legacy::derive_fernet_keys(MASTER, SALT);
         assert_eq!(
             fernet_legacy::decrypt_token(&signing, &encryption, &first).unwrap(),
             b"mail-secret"

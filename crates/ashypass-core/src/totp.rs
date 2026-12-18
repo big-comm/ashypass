@@ -13,6 +13,10 @@ pub enum Algorithm {
 }
 
 impl Algorithm {
+    /// Parse an algorithm name.
+    ///
+    /// # Errors
+    /// `InvalidInput` when `s` is not `SHA1`, `SHA256` or `SHA512` (any case).
     pub fn parse(s: &str) -> Result<Self> {
         match s.to_ascii_uppercase().as_str() {
             "SHA1" => Ok(Self::Sha1),
@@ -32,6 +36,11 @@ impl Algorithm {
     }
 }
 
+/// The TOTP code (RFC 6238) of `base32_secret` at `timestamp`, in seconds since the Unix epoch.
+///
+/// # Errors
+/// `InvalidInput` when `digits` or `period` fail [`validate_parameters`], or
+/// `base32_secret` is not valid base32 or is empty.
 pub fn generate_totp(
     base32_secret: &str,
     algo: Algorithm,
@@ -52,7 +61,7 @@ pub fn generate_totp(
     if key.is_empty() {
         return Err(Error::InvalidInput("TOTP secret is empty".into()));
     }
-    let counter = timestamp / period as u64;
+    let counter = timestamp / u64::from(period);
     let counter_bytes = counter.to_be_bytes();
 
     let mac_bytes = match algo {
@@ -77,11 +86,11 @@ pub fn generate_totp(
     };
 
     let offset = (mac_bytes[mac_bytes.len() - 1] & 0x0F) as usize;
-    let code = (((mac_bytes[offset] as u32 & 0x7F) << 24)
-        | ((mac_bytes[offset + 1] as u32) << 16)
-        | ((mac_bytes[offset + 2] as u32) << 8)
-        | (mac_bytes[offset + 3] as u32))
-        % 10u32.pow(digits as u32);
+    let code = (((u32::from(mac_bytes[offset]) & 0x7F) << 24)
+        | (u32::from(mac_bytes[offset + 1]) << 16)
+        | (u32::from(mac_bytes[offset + 2]) << 8)
+        | u32::from(mac_bytes[offset + 3]))
+        % 10u32.pow(u32::from(digits));
 
     Ok(format!("{:0width$}", code, width = digits as usize))
 }
@@ -90,9 +99,14 @@ pub fn remaining_seconds(period: u32, now: u64) -> u32 {
     if period == 0 {
         return 0;
     }
-    period - (now % period as u64) as u32
+    period - (now % u64::from(period)) as u32
 }
 
+/// Check the digit count and period a vault accepts for a code.
+///
+/// # Errors
+/// `InvalidInput` when `digits` is not 6 or 8, or `period` is not between 1 and
+/// 300 seconds.
 pub fn validate_parameters(digits: u8, period: u32) -> Result<()> {
     if !matches!(digits, 6 | 8) {
         return Err(Error::InvalidInput("TOTP digits must be 6 or 8".into()));
@@ -115,6 +129,12 @@ pub struct OtpAuth {
     pub period: u32,
 }
 
+/// Parse an `otpauth://totp` URI.
+///
+/// # Errors
+/// `InvalidInput` when `uri` is not an `otpauth://totp` URI, has an undecodable
+/// label, an unsupported algorithm, invalid digits or period, no secret, or a
+/// secret that [`generate_totp`] rejects.
 pub fn parse_otpauth(uri: &str) -> Result<OtpAuth> {
     let parsed = url::Url::parse(uri).map_err(|e| Error::InvalidInput(format!("url: {e}")))?;
     if parsed.scheme() != "otpauth" {
@@ -200,11 +220,9 @@ mod percent_encoding {
                 out.push(b);
                 i += 1;
             }
-            // Use into_owned-style return
-            std::str::from_utf8(&out)?;
-            Ok(std::borrow::Cow::Owned(unsafe {
-                String::from_utf8_unchecked(out)
-            }))
+            String::from_utf8(out)
+                .map(std::borrow::Cow::Owned)
+                .map_err(|e| e.utf8_error())
         }
     }
 }
@@ -220,6 +238,10 @@ pub struct Migration {
 
 /// Read a Google Authenticator export QR code. Its payload is a small
 /// protobuf message (MigrationPayload), decoded by hand here.
+///
+/// # Errors
+/// `InvalidInput` when `uri` is not an `otpauth-migration` URI, has no `data`
+/// parameter, or its data is not valid base64 or protobuf.
 pub fn parse_migration(uri: &str) -> Result<Migration> {
     let parsed =
         url::Url::parse(uri.trim()).map_err(|e| Error::InvalidInput(format!("url: {e}")))?;

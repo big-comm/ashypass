@@ -60,6 +60,9 @@ pub struct RestoreOutcome {
 
 /// Restore `candidate` over `live_db`. `.ashy` backups are decrypted with
 /// `master_password` (WebDAV sync snapshots use the vault master).
+///
+/// # Errors
+/// As [`restore_db_snapshot_with`].
 pub fn restore_db_snapshot(
     live_db: &Path,
     candidate: &Path,
@@ -70,6 +73,14 @@ pub fn restore_db_snapshot(
 
 /// Like [`restore_db_snapshot`], with a separate password for a `.ashy`
 /// export that was not protected with the master password.
+///
+/// # Errors
+/// `InvalidInput` when `candidate` is too large, is neither an Ashy Pass
+/// database nor a `.ashy` backup, or has no usable master password record;
+/// `InvalidMasterPassword` when the password does not open it; `Sqlite` when
+/// the database is damaged; `Other` when `live_db` has unwritten changes
+/// because another connection is open; `Io` when a file cannot be read, copied
+/// or replaced.
 pub fn restore_db_snapshot_with(
     live_db: &Path,
     candidate: &Path,
@@ -97,6 +108,9 @@ pub fn restore_db_snapshot_with(
 }
 
 /// Validate a downloaded backup without restoring it.
+///
+/// # Errors
+/// As [`restore_db_snapshot_with`], except that nothing is replaced.
 pub fn validate_backup(
     candidate: &Path,
     master_password: &str,

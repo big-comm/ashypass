@@ -135,6 +135,10 @@ impl DropboxFolder {
     }
 
     /// Check the token works (the account's name, for the settings).
+    ///
+    /// # Errors
+    /// `Other` when the token cannot be obtained, the server cannot be reached
+    /// or it answers with an error.
     pub fn probe(&self) -> Result<String> {
         let response = send(
             "dropbox account",
@@ -284,6 +288,10 @@ impl DriveFolder {
     }
 
     /// Check the token works (the account's e-mail, for the settings).
+    ///
+    /// # Errors
+    /// `Other` when the token cannot be obtained, the server cannot be reached
+    /// or it answers with an error.
     pub fn probe(&self) -> Result<String> {
         let about = self.api.replace("/files", "/about");
         let response = send(
@@ -370,7 +378,8 @@ impl DriveFolder {
                 walked.push_str(part);
             }
             let key = walked.clone();
-            if let Some(id) = self.ids.lock().expect("lock").get(&key).cloned() {
+            let known = self.ids.lock().expect("lock").get(&key).cloned();
+            if let Some(id) = known {
                 parent = id;
                 continue;
             }
@@ -565,6 +574,10 @@ impl DropboxAuth {
         }
     }
 
+    /// The Dropbox page where the user grants access.
+    ///
+    /// # Panics
+    /// Never: the base URL is a valid constant.
     pub fn authorize_url(&self) -> String {
         let mut url =
             url::Url::parse("https://www.dropbox.com/oauth2/authorize").expect("valid url");
@@ -578,6 +591,9 @@ impl DropboxAuth {
     }
 
     /// Trade the pasted code for tokens.
+    ///
+    /// # Errors
+    /// `Other` when Dropbox cannot be reached or rejects `code`.
     pub fn finish(&self, code: &str) -> Result<DropboxTokens> {
         dropbox_token(&[
             ("grant_type", "authorization_code"),
@@ -589,6 +605,9 @@ impl DropboxAuth {
 }
 
 /// A fresh access token from the refresh token.
+///
+/// # Errors
+/// `Other` when Dropbox cannot be reached or rejects the refresh token.
 pub fn dropbox_refresh(app_key: &str, refresh_token: &str) -> Result<DropboxTokens> {
     dropbox_token(&[
         ("grant_type", "refresh_token"),
@@ -626,11 +645,15 @@ fn dropbox_token(form: &[(&str, &str)]) -> Result<DropboxTokens> {
 
 /// A [`TokenSource`] that refreshes a Dropbox access token when it is
 /// about to expire.
+///
+/// # Panics
+/// When the token cache lock is poisoned, on the call of the returned source.
 pub fn dropbox_token_source(app_key: String, refresh_token: String) -> TokenSource {
     let cache: Mutex<Option<(String, i64)>> = Mutex::new(None);
     Box::new(move || {
         let now = chrono::Utc::now().timestamp();
-        if let Some((token, expires)) = cache.lock().expect("lock").clone() {
+        let cached = cache.lock().expect("lock").clone();
+        if let Some((token, expires)) = cached {
             if expires > now + 120 {
                 return Ok(token);
             }

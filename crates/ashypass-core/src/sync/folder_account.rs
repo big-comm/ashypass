@@ -75,6 +75,9 @@ impl FolderSyncAccount {
     }
 
     /// The WebDAV folder of a WebDAV (or Nextcloud) account.
+    ///
+    /// # Errors
+    /// As [`WebdavFolder::new`].
     pub fn webdav(&self) -> Result<WebdavFolder> {
         let base_url = if self.nextcloud {
             // The user's files, without needing the user id (which differs
@@ -105,6 +108,11 @@ impl FolderSyncAccount {
 
     /// The folder of this account. Google Drive needs `google` (an access
     /// token source); without one the desktop's Google sign-in is used.
+    ///
+    /// # Errors
+    /// `InvalidInput` when a Dropbox account is not signed in or no local
+    /// folder is chosen, `Other` when this build has no Dropbox app key or the
+    /// Google sign-in is missing, otherwise as [`Self::webdav`].
     pub fn remote_with(&self, google: Option<TokenSource>) -> Result<Box<dyn Remote>> {
         Ok(match self.provider() {
             PROVIDER_DROPBOX => Box::new(DropboxFolder::new(
@@ -131,12 +139,21 @@ impl FolderSyncAccount {
         })
     }
 
+    /// The folder of this account, using the desktop's Google sign-in.
+    ///
+    /// # Errors
+    /// As [`Self::remote_with`].
     pub fn remote(&self) -> Result<Box<dyn Remote>> {
         self.remote_with(None)
     }
 
     /// Check the address and sign-in. Returns the account name to show
     /// (e-mail for the cloud drives), when the service tells it.
+    ///
+    /// # Errors
+    /// `InvalidInput` when the local folder does not exist, as
+    /// [`Self::remote_with`] for a missing sign-in, otherwise the error the
+    /// service reports for the address or credentials.
     pub fn probe_with(&self, google: Option<TokenSource>) -> Result<String> {
         match self.provider() {
             PROVIDER_DROPBOX => DropboxFolder::new(self.dropbox_tokens()?, "/").probe(),
@@ -165,6 +182,10 @@ impl FolderSyncAccount {
         }
     }
 
+    /// Check the address and sign-in, using the desktop's Google sign-in.
+    ///
+    /// # Errors
+    /// As [`Self::probe_with`].
     pub fn probe(&self) -> Result<String> {
         self.probe_with(None)
     }
@@ -202,6 +223,11 @@ impl FolderSyncAccount {
 
     /// Save the account: the password goes to the keyring, or stays in the
     /// 0600 file on sessions without one.
+    ///
+    /// # Errors
+    /// `Json` when the account cannot be serialized, `Io` when the file cannot
+    /// be written. A keyring failure is not an error: the password stays in the
+    /// file.
     pub fn save(&self) -> Result<()> {
         let mut disk = self.clone();
         match crate::keyring::store_named_secret(
@@ -217,6 +243,10 @@ impl FolderSyncAccount {
         Ok(())
     }
 
+    /// Remove the saved account and its keyring password.
+    ///
+    /// # Errors
+    /// `Io` when the account file cannot be removed.
     pub fn delete() -> Result<()> {
         let path = Self::path();
         if path.exists() {

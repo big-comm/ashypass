@@ -66,7 +66,7 @@ pub fn present(parent: &impl IsA<gtk::Window>, drive: Drive, toast: adw::ToastOv
         });
     }
 
-    let confirm = build_confirm_page(&nav, drive_rc.clone(), state.clone());
+    let confirm = build_confirm_page(&nav, drive_rc, state);
     nav.add(&confirm);
     nav.push_by_tag("confirm");
 
@@ -164,7 +164,7 @@ fn build_confirm_page(
     }
     content.append(&info);
 
-    // Safety pre-flight check — same `safety::inspect` the CLI uses — plus a
+    // Pre-flight drive check (the `inspect` the CLI uses) plus a
     // check that the device behind the path is still the one listed above.
     // It runs `lsblk` and walks sysfs, so it runs off the main loop; the
     // confirmation entry stays disabled until it passes.
@@ -216,8 +216,6 @@ fn build_confirm_page(
     }
     {
         let snapshot = (*drive).clone();
-        let safety_group = safety_group.clone();
-        let confirm_entry = confirm_entry.clone();
         let state = state.clone();
         super::settings_dialog::run_background(
             move || inspect_confirmed(&snapshot),
@@ -251,10 +249,8 @@ fn build_confirm_page(
     }
     {
         let nav_cl = nav.clone();
-        let drive_cl = drive.clone();
-        let state_cl = state.clone();
         next.connect_clicked(move |_| {
-            let key_page = build_key_page(&nav_cl, drive_cl.clone(), state_cl.clone());
+            let key_page = build_key_page(&nav_cl, drive.clone(), state.clone());
             nav_cl.push(&key_page);
         });
     }
@@ -470,15 +466,14 @@ fn build_key_page(
             let s = pw_cl.text();
             let s2 = pw2_cl.text();
             let (score_u8, word) = legacy_score(s.as_str());
-            bar_cl.set_value(score_u8 as f64);
+            bar_cl.set_value(f64::from(score_u8));
             lbl_cl.set_label(crate::ui::i18n::localized_strength_label(word));
             let valid = s.len() >= 8 && s == s2;
             next_cl.set_sensitive(valid);
         });
         let u1 = update.clone();
         pw.connect_changed(move |_| u1());
-        let u2 = update.clone();
-        pw2.connect_changed(move |_| u2());
+        pw2.connect_changed(move |_| update());
     }
 
     {
@@ -489,12 +484,9 @@ fn build_key_page(
     }
     {
         let nav_cl = nav.clone();
-        let drive_cl = drive.clone();
-        let state_cl = state.clone();
-        let pw_cl = pw.clone();
         next.connect_clicked(move |_| {
-            state_cl.borrow_mut().passphrase = Some(Passphrase::from_text(pw_cl.text().as_str()));
-            let opts_page = build_options_page(&nav_cl, drive_cl.clone(), state_cl.clone());
+            state.borrow_mut().passphrase = Some(Passphrase::from_text(pw.text().as_str()));
+            let opts_page = build_options_page(&nav_cl, drive.clone(), state.clone());
             nav_cl.push(&opts_page);
         });
     }
@@ -605,8 +597,7 @@ fn build_options_page(
         validate();
         let v1 = validate.clone();
         label_row.connect_changed(move |_| v1());
-        let v2 = validate.clone();
-        fs_row.connect_selected_notify(move |_| v2());
+        fs_row.connect_selected_notify(move |_| validate());
     }
 
     toolbar.set_content(Some(&content));
@@ -620,8 +611,6 @@ fn build_options_page(
     }
     {
         let nav_cl = nav.clone();
-        let state_cl = state.clone();
-        let drive_cl = drive.clone();
         go.connect_clicked(move |button| {
             // A double click must not start two destructive pipelines on
             // the same drive.
@@ -629,7 +618,7 @@ fn build_options_page(
                 return;
             }
             button.set_sensitive(false);
-            let mut st = state_cl.borrow_mut();
+            let mut st = state.borrow_mut();
             st.filesystem = selected_filesystem(&fs_row);
             st.wipe_mode = Some(match wipe_row.selected() {
                 1 => WipeMode::SecureDiscard,
@@ -641,12 +630,11 @@ fn build_options_page(
             st.label = label_row.text().to_string();
             drop(st);
 
-            let run = build_run_page(&nav_cl, drive_cl.clone(), state_cl.clone());
+            let run = build_run_page(&nav_cl, drive.clone(), state.clone());
             nav_cl.push(&run);
         });
     }
     {
-        let go = go.clone();
         page.connect_shown(move |_| go.set_sensitive(true));
     }
 
@@ -804,14 +792,12 @@ fn build_run_page(
     // and we tear down (and allow closing the window again, even if the
     // worker died without reporting).
     let row_map = Rc::new(row_map);
-    let status_label_cl = status_label.clone();
-    let progress_cl = progress.clone();
     let close_btn_cl = close_btn.clone();
     glib::timeout_add_local(std::time::Duration::from_millis(80), move || {
         let mut alive = true;
         loop {
             match receiver.try_recv() {
-                Ok(ev) => handle_event(ev, &row_map, &status_label_cl, &progress_cl, &close_btn_cl),
+                Ok(ev) => handle_event(ev, &row_map, &status_label, &progress, &close_btn_cl),
                 Err(std::sync::mpsc::TryRecvError::Empty) => break,
                 Err(std::sync::mpsc::TryRecvError::Disconnected) => {
                     alive = false;
@@ -985,17 +971,14 @@ pub fn present_unlock(
 
     {
         let win_cl = win.downgrade();
-        let status_cl = status.clone();
-        let pw_cl = pw.clone();
-        let toast_cl = toast.clone();
         unlock.connect_clicked(move |btn| {
-            let pp_text = pw_cl.text();
+            let pp_text = pw.text();
             if pp_text.is_empty() {
-                status_cl.set_label(tr!("Empty passphrase"));
+                status.set_label(tr!("Empty passphrase"));
                 return;
             }
             btn.set_sensitive(false);
-            status_cl.set_label(tr!("Unlocking…"));
+            status.set_label(tr!("Unlocking…"));
 
             let (sender, receiver) = std::sync::mpsc::channel::<ashypass_drives::Result<String>>();
             let device = device_path.clone();
@@ -1010,8 +993,8 @@ pub fn present_unlock(
             });
 
             let win_done = win_cl.clone();
-            let status_done = status_cl.clone();
-            let toast_done = toast_cl.clone();
+            let status_done = status.clone();
+            let toast_done = toast.clone();
             let btn_done = btn.clone();
             glib::timeout_add_local(
                 std::time::Duration::from_millis(120),
@@ -1129,17 +1112,14 @@ pub fn present_enroll_fido2(
 
     {
         let win_cl = win.downgrade();
-        let status_cl = status.clone();
-        let pw_cl = pw.clone();
-        let toast_cl = toast.clone();
         go.connect_clicked(move |btn| {
-            let text = pw_cl.text();
+            let text = pw.text();
             if text.is_empty() {
-                status_cl.set_label(tr!("Empty passphrase"));
+                status.set_label(tr!("Empty passphrase"));
                 return;
             }
             btn.set_sensitive(false);
-            status_cl.set_label(tr!(
+            status.set_label(tr!(
                 "Talking to your token… check the device for a touch prompt."
             ));
 
@@ -1156,8 +1136,8 @@ pub fn present_enroll_fido2(
             });
 
             let win_done = win_cl.clone();
-            let status_done = status_cl.clone();
-            let toast_done = toast_cl.clone();
+            let status_done = status.clone();
+            let toast_done = toast.clone();
             let btn_done = btn.clone();
             glib::timeout_add_local(
                 std::time::Duration::from_millis(120),

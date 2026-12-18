@@ -22,6 +22,7 @@ impl Drop for Cleanup {
 #[test]
 #[ignore = "requires root, cryptsetup, losetup, and ASHYPASS_LOOPBACK_TEST=1"]
 fn luks_roundtrip_on_temporary_loop_device() {
+    // SAFETY: geteuid takes no arguments, touches no memory and cannot fail.
     if unsafe { libc::geteuid() } != 0 || std::env::var_os("ASHYPASS_LOOPBACK_TEST").is_none() {
         eprintln!("skipped: run as root with ASHYPASS_LOOPBACK_TEST=1");
         return;

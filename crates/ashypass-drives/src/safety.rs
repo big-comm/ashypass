@@ -65,6 +65,11 @@ impl DeviceIdentity {
     /// device" just because every field is empty. A matching by-id link only
     /// counts when it embeds the serial or WWN, since it is derived from the
     /// very path the caller asked for.
+    ///
+    /// # Errors
+    /// `Refused` when a field differs as in [`Self::check_unchanged`], or when
+    /// no serial, WWN, partition table UUID, disk sequence number or
+    /// hardware-derived by-id link matches on both sides.
     pub fn verify(&self, actual: &DeviceIdentity) -> Result<()> {
         self.check_unchanged(actual)?;
         let positive = |a: &Option<String>, b: &Option<String>| a.is_some() && a == b;
@@ -107,6 +112,10 @@ impl DeviceIdentity {
     /// inspection against the `lsblk` snapshot the UI displayed, which never
     /// carries a by-id link; anything destructive must use [`Self::verify`]
     /// with an identity taken from a [`SafetyReport`].
+    ///
+    /// # Errors
+    /// `Refused` naming each field (by-id link, WWN, partition table UUID, disk
+    /// sequence number, serial, size, model) that differs from `self`.
     pub fn check_unchanged(&self, actual: &DeviceIdentity) -> Result<()> {
         let none = "(none)";
         let mut diffs = Vec::new();
@@ -201,6 +210,10 @@ impl SafetyReport {
         by_id_name(&self.canonical_path).is_some()
     }
 
+    /// Fail unless the inspection allows destructive operations.
+    ///
+    /// # Errors
+    /// `Refused` with the reasons the inspection collected.
     pub fn assert_safe(&self) -> Result<()> {
         if self.allow_destructive {
             Ok(())
@@ -222,6 +235,11 @@ pub struct SafetyPolicy {
 /// Inspect `device` against every guard we know about. `device` is either a
 /// whole-disk kernel node (`/dev/sda`) or a stable link under `/dev/disk/`
 /// (`/dev/disk/by-id/usb-...`) that resolves to one.
+///
+/// # Errors
+/// `Refused` when `device` does not exist or is not a detected whole disk (see
+/// [`locate_disk`]), `Io` when `/proc/mounts` cannot be read, otherwise as
+/// [`list_all`].
 pub fn inspect(device: &Path, policy: SafetyPolicy) -> Result<SafetyReport> {
     let drives = list_all()?;
     let resolved = fs::canonicalize(device)
@@ -315,6 +333,10 @@ pub fn is_stable_link(path: &Path) -> bool {
 /// mapper devices never match) and `requested` is either that node itself or
 /// a stable `/dev/disk/...` link to it. Any other symlink is refused so a
 /// user-writable link cannot redirect a destructive operation.
+///
+/// # Errors
+/// `Refused` when `resolved` is not a detected whole disk, or `requested` is a
+/// symlink outside `/dev/disk`.
 pub fn locate_disk<'a>(
     drives: &'a [Drive],
     requested: &Path,
@@ -357,6 +379,11 @@ fn first_active_mapping(drive: &Drive) -> Option<String> {
 /// enrolment): `node` (canonical kernel node) must be a `crypto_LUKS` volume
 /// (whole disk or partition) of a detected removable / hotplug drive. With
 /// `require_locked`, the volume must not already have an open mapping.
+///
+/// # Errors
+/// `Refused` when `node` is not a volume of a detected removable or hotplug
+/// drive, is not a `crypto_LUKS` volume, or (with `require_locked`) is already
+/// unlocked.
 pub fn check_luks_volume<'a>(
     drives: &'a [Drive],
     node: &Path,
@@ -397,6 +424,11 @@ pub fn check_luks_volume<'a>(
 /// Check that `mapper_name` may be locked: an Ashy Pass mapping (by name)
 /// of a volume on a detected removable / hotplug drive, and no longer
 /// mounted. Returns the backing volume.
+///
+/// # Errors
+/// `Refused` when `mapper_name` is not a valid Ashy Pass mapper name, is not
+/// open on a detected removable or hotplug drive, or its volume is still
+/// mounted.
 pub fn check_lock_target<'a>(drives: &'a [Drive], mapper_name: &str) -> Result<&'a Partition> {
     crate::validate::validate_mapper_name(mapper_name)?;
     let (drive, volume) = drives
@@ -606,7 +638,7 @@ fn pick_by_id(names: impl IntoIterator<Item = String>) -> Option<String> {
 }
 
 /// Walk `/dev/disk/by-id/` looking for a hardware-derived symlink (see
-/// [`HARDWARE_BY_ID_PREFIXES`]) whose target is `device`. Such a name encodes
+/// `HARDWARE_BY_ID_PREFIXES`) whose target is `device`. Such a name encodes
 /// the WWN or vendor/model/serial and survives reboots, re-plugs and wipes,
 /// which makes it the right handle to pin between the safety check and the
 /// destructive call.
@@ -773,7 +805,7 @@ mod tests {
         current.wwn = None;
         assert!(confirmed.verify(&current).is_ok());
         // A link that does not carry the WWN does not count.
-        let mut other = confirmed.clone();
+        let mut other = confirmed;
         other.by_id = Some("usb-Generic_Flash_Disk-0:0".into());
         let mut other_current = other.clone();
         other_current.wwn = None;
@@ -903,7 +935,7 @@ mod tests {
         // Not open anywhere.
         assert!(check_lock_target(&drives, "ashypass_nothing").is_err());
 
-        let mut unmounted = drives.clone();
+        let mut unmounted = drives;
         let sdd = unmounted.iter_mut().find(|d| d.name == "sdd").unwrap();
         sdd.whole_disk.as_mut().unwrap().inner_mountpoint = None;
         let volume = check_lock_target(&unmounted, "ashypass_vault").unwrap();

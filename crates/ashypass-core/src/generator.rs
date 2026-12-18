@@ -187,6 +187,15 @@ impl Default for PasswordConfig {
     }
 }
 
+/// Generate a random password for `cfg`, with at least one character of every selected set.
+///
+/// # Errors
+/// `InvalidInput` when `cfg.length` is outside the allowed range, no character
+/// set is selected, a selected set is empty after filtering, or the length is
+/// shorter than the number of selected sets.
+///
+/// # Panics
+/// Never: every character set is checked to be non-empty before it is sampled.
 pub fn generate_password(cfg: &PasswordConfig) -> Result<String> {
     if cfg.length < MIN_PASSWORD_LENGTH || cfg.length > MAX_PASSWORD_LENGTH {
         return Err(Error::InvalidInput(format!(
@@ -251,6 +260,11 @@ fn filtered_class(class: &str, exclude_ambiguous: bool) -> Vec<char> {
         .collect()
 }
 
+/// A passphrase of `num_words` random BIP39 English words joined by `separator`, optionally
+/// capitalized and followed by a four-digit number.
+///
+/// # Panics
+/// Never: the BIP39 English word list is not empty.
 pub fn generate_passphrase(
     num_words: usize,
     separator: &str,

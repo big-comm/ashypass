@@ -356,10 +356,10 @@ impl MainWindow {
         let inner = Rc::new(MainWindowInner {
             state: state.clone(),
             window: window.clone(),
-            toast_overlay: toast_overlay.clone(),
+            toast_overlay,
             split,
             nav_list,
-            lock_button: lock_button.clone(),
+            lock_button,
             lock_banner,
             gate,
             pages,
@@ -369,9 +369,9 @@ impl MainWindow {
             pending_password: RefCell::new(None),
             pending_folder: RefCell::new(None),
             banner_timer: RefCell::new(None),
-            unlock_view: unlock_view.clone(),
-            vault_view: vault_view.clone(),
-            totp_view: totp_view.clone(),
+            unlock_view,
+            vault_view,
+            totp_view,
             generator_view,
             protected_folders,
             folders_view,
@@ -607,12 +607,6 @@ fn wire(inner: &Rc<MainWindowInner>, app: &adw::Application) {
         let cb: Rc<dyn Fn(u64)> = Rc::new(move |remaining| {
             if let Some(inner) = weak.upgrade() {
                 inner.show_lock_warning(remaining);
-                inner
-                    .state
-                    .events
-                    .emit(crate::events::AppEvent::SessionWarning {
-                        seconds_left: remaining,
-                    });
             }
         });
         inner.state.session.borrow_mut().set_warning_callback(cb);
@@ -1000,9 +994,6 @@ impl MainWindowInner {
             self.gate.set_visible_child_name("unlock");
             self.unlock_view.focus();
         }
-        self.state
-            .events
-            .emit(crate::events::AppEvent::SessionLocked);
         if closed > 0 {
             self.toast(
                 tr!("Vault locked. Open windows were closed; unsaved changes were discarded."),

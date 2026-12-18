@@ -1,6 +1,8 @@
 //! External drive encryption view — dysk-inspired dense listing.
 //!
 //! Each drive is one `adw::ExpanderRow`:
+//!
+//! ```text
 //!   ┌───────────────────────────────────────────────────────────────┐
 //!   │ [icon] Kingston DataTraveler 3.0                              │
 //!   │        USB · 57.7 GiB · /dev/sda          [ Encrypt… ]  [▾]   │
@@ -8,6 +10,7 @@
 //!   │   sda1   Ventoy        ████████░░ 12%   exfat   /run/media…   │
 //!   │   sda2                                  vfat    not mounted   │
 //!   └───────────────────────────────────────────────────────────────┘
+//! ```
 //!
 //! Visual primitives:
 //!   - drive icon chosen by transport × rotational (USB stick vs HDD vs SSD)

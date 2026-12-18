@@ -4,6 +4,10 @@
 //! `tests/fixtures/v3_0_1/passwords.db` and `quick_unlock.json` were produced
 //! by `make_fixture.rs.txt` (same folder) compiled against commit 9043f07.
 //! Every test works on a copy: opening a vault may upgrade it in place.
+#![expect(
+    clippy::unwrap_used,
+    reason = "the fixture helpers run only inside tests, where a failure is the test failing"
+)]
 
 use ashypass_core::db::vault::Vault;
 use ashypass_core::settings::QuickUnlockPrefs;

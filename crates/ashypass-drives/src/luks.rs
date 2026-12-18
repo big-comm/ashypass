@@ -117,6 +117,14 @@ pub fn build_close_spec(mapper_name: &str) -> CommandSpec {
 /// `device` must already have passed [`crate::safety::inspect`]. This
 /// function does not re-check — the caller is responsible for not racing
 /// hotplug events between safety check and format.
+///
+/// # Errors
+/// `Refused` when `passphrase` is empty or `opts.label` is invalid, otherwise
+/// as [`Runner::run`].
+#[allow(
+    clippy::unnecessary_safety_comment,
+    reason = "the doc links `crate::safety`, which the lint reads as a SAFETY note"
+)]
 pub fn luks_format(
     runner: &dyn Runner,
     device: &Path,
@@ -131,6 +139,11 @@ pub fn luks_format(
     runner.run(spec).map(|_| ())
 }
 
+/// Open `device` as the mapping `mapper_name` and return its `/dev/mapper` path.
+///
+/// # Errors
+/// `Refused` when `mapper_name` is not a valid Ashy Pass mapper name, otherwise
+/// as [`Runner::run`].
 pub fn luks_open(
     runner: &dyn Runner,
     device: &Path,
@@ -147,6 +160,10 @@ pub fn luks_open(
 /// Close an Ashy Pass mapping. Names without the `ashypass_` prefix are
 /// refused so this can never tear down another tool's (or the system's)
 /// dm-crypt device.
+///
+/// # Errors
+/// `Refused` when `mapper_name` is not a valid Ashy Pass mapper name, otherwise
+/// as [`Runner::run`].
 pub fn luks_close(runner: &dyn Runner, mapper_name: &str) -> Result<()> {
     crate::validate::validate_mapper_name(mapper_name)?;
     runner.run(build_close_spec(mapper_name)).map(|_| ())
@@ -162,6 +179,9 @@ const CLOSE_BACKOFF: std::time::Duration = std::time::Duration::from_millis(300)
 /// udisks on desktops), which briefly holds it open; `cryptsetup close` then
 /// fails with "device is still in use". Wait for the udev queue first (best
 /// effort) and retry a few times with a growing backoff while it is busy.
+///
+/// # Errors
+/// As [`luks_close`], returned once the retries on a busy device are used up.
 pub fn luks_close_settled(runner: &dyn Runner, mapper_name: &str) -> Result<()> {
     close_settled_with(runner, mapper_name, CLOSE_BACKOFF)
 }
@@ -215,6 +235,9 @@ fn is_busy(error: &Error) -> bool {
 /// itself; we just dispatch the call. The existing passphrase is consumed
 /// via stdin because systemd-cryptenroll reads the unlock secret from there
 /// when `--unlock-key-file=/dev/stdin` is supplied.
+///
+/// # Errors
+/// `Refused` when `unlock` is empty, otherwise as [`Runner::run`].
 pub fn enroll_fido2(
     runner: &dyn Runner,
     device: &Path,
@@ -244,6 +267,9 @@ pub fn enroll_fido2(
 /// List currently-active keyslots / tokens on a LUKS2 device by parsing
 /// `cryptsetup luksDump --dump-json-metadata`. Returns the raw JSON for
 /// the UI to render.
+///
+/// # Errors
+/// As [`Runner::run`].
 pub fn dump_json(runner: &dyn Runner, device: &Path) -> Result<String> {
     let out = runner.run(
         crate::runner::CommandSpec::new("cryptsetup")

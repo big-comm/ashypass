@@ -19,18 +19,10 @@ impl Passphrase {
         Self(s.as_bytes().to_vec())
     }
 
-    /// Consume a `String`, copy its bytes, and overwrite the original buffer.
-    pub fn from_string_zeroizing(mut s: String) -> Self {
-        let p = Self(s.as_bytes().to_vec());
-        // Best-effort: overwrite then drop. We can't truly zeroize a `String`
-        // capacity-side because `String::clear()` only sets len, but writing
-        // the same length of zero bytes covers the visible region.
-        unsafe {
-            let v = s.as_mut_vec();
-            v.iter_mut().for_each(|b| *b = 0);
-            v.clear();
-        }
-        p
+    /// Take over a `String`'s buffer without copying it, so the only copy is
+    /// the one wiped on drop.
+    pub fn from_string_zeroizing(s: String) -> Self {
+        Self(s.into_bytes())
     }
 
     pub fn as_bytes(&self) -> &[u8] {

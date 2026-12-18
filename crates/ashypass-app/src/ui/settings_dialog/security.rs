@@ -326,7 +326,6 @@ fn reset_master_page(
             show(tr!("Encrypting the vault again…"));
             let state = state.clone();
             let toast = toast.clone();
-            let dialog = dialog.clone();
             let status = status.clone();
             let button = button.clone();
             let worker_new = new.clone();
@@ -454,7 +453,6 @@ fn change_master_page(
     page.add(&actions);
 
     let show = {
-        let status = status.clone();
         move |message: &str, ok: bool| {
             status.set_label(message);
             status.set_visible(true);
@@ -518,7 +516,6 @@ fn change_master_page(
             show(tr!("Encrypting the vault again…"), true);
             let state = state.clone();
             let toast = toast.clone();
-            let dialog = dialog.clone();
             let show = show.clone();
             let button = button.clone();
             let worker_new = new.clone();
@@ -701,7 +698,6 @@ fn pin_group(state: &SharedState, toast: &Toaster) -> adw::PreferencesGroup {
     };
     {
         let state = state.clone();
-        let pin_row = pin_row.clone();
         let notify = notify.clone();
         let layout = layout.clone();
         let editing = editing.clone();
@@ -796,7 +792,6 @@ fn pin_group(state: &SharedState, toast: &Toaster) -> adw::PreferencesGroup {
     }
     {
         let state = state.clone();
-        let editing = editing.clone();
         disable.connect_clicked(move |_| {
             if let Err(error) = ashypass_core::keyring::delete_quick_unlock() {
                 notify(&format!(
@@ -885,7 +880,6 @@ fn keyring_group(state: &SharedState, toast: &Toaster) -> adw::PreferencesGroup 
     {
         let state = state.clone();
         let toast = toast.clone();
-        let master_row = master_row.clone();
         let layout = layout.clone();
         store.connect_clicked(move |button| {
             let pw = Zeroizing::new(master_row.text().to_string());

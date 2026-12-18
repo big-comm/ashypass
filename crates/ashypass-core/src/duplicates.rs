@@ -59,6 +59,10 @@ fn site_of(url: &str, title: &str) -> String {
 }
 
 /// Every group of two or more duplicate items.
+///
+/// # Errors
+/// `Locked` when the vault is locked, `Crypto` when an entry does not decrypt,
+/// `Sqlite` when the vault cannot be read.
 pub fn find_duplicates(vault: &Vault) -> Result<Vec<DuplicateGroup>> {
     let list = vault.list(None)?;
     // Full entries: passwords and codes are needed to compare.
@@ -147,6 +151,12 @@ pub fn find_duplicates(vault: &Vault) -> Result<Vec<DuplicateGroup>> {
 /// - a two-step code it lacks, notes it does not already contain, other
 ///   websites, groups (tags), the favorite mark;
 /// - another password goes to its password history, so none is lost.
+///
+/// # Errors
+/// `InvalidInput` when `keep` or one of `others` no longer exists; `Locked`,
+/// `Crypto` or `Sqlite` when reading or updating an entry fails. The steps are
+/// not one transaction: the kept item is complete before any other one goes to
+/// the trash.
 pub fn merge_duplicates(vault: &Vault, keep: i64, others: &[i64]) -> Result<()> {
     let kept = vault
         .get_without_touch(keep)?

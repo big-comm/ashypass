@@ -270,23 +270,21 @@ fn capture_screen(anchor: &gtk::Button, done: Done) {
 
     let window_hidden = anchor.root().and_then(|r| r.downcast::<gtk::Window>().ok());
     // Subscribe before calling, so a fast response is not missed.
-    let subscription: Rc<std::cell::RefCell<Option<gio::SignalSubscriptionId>>> = Rc::default();
+    // Taking the subscription out and dropping it unsubscribes.
+    let subscription: Rc<std::cell::RefCell<Option<gio::SignalSubscription>>> = Rc::default();
     let handled = Rc::new(std::cell::Cell::new(false));
     {
-        let connection_cl = connection.clone();
         let subscription_cl = subscription.clone();
         let done = done.clone();
-        let handled = handled.clone();
         let window_back = window_hidden.clone();
-        #[allow(deprecated)]
-        let id = connection.signal_subscribe(
+        let signal_subscription = connection.subscribe_to_signal(
             Some("org.freedesktop.portal.Desktop"),
             Some("org.freedesktop.portal.Request"),
             Some("Response"),
             Some(&request_path),
             None,
             gio::DBusSignalFlags::NONE,
-            move |_, _, _, _, _, params| {
+            move |signal| {
                 if handled.replace(true) {
                     return;
                 }
@@ -294,11 +292,9 @@ fn capture_screen(anchor: &gtk::Button, done: Done) {
                 if let Some(window) = window_back.as_ref() {
                     window.present();
                 }
-                if let Some(id) = subscription_cl.borrow_mut().take() {
-                    #[allow(deprecated)]
-                    connection_cl.signal_unsubscribe(id);
-                }
-                let Some((response, results)) = params.get::<(u32, glib::VariantDict)>() else {
+                subscription_cl.take();
+                let Some((response, results)) = signal.parameters.get::<(u32, glib::VariantDict)>()
+                else {
                     done(ScanResult::NotFound);
                     return;
                 };
@@ -332,7 +328,7 @@ fn capture_screen(anchor: &gtk::Button, done: Done) {
                 );
             },
         );
-        *subscription.borrow_mut() = Some(id);
+        *subscription.borrow_mut() = Some(signal_subscription);
     }
 
     let options = glib::VariantDict::new(None);
@@ -344,8 +340,6 @@ fn capture_screen(anchor: &gtk::Button, done: Done) {
     if let Some(window) = window_hidden.as_ref() {
         window.minimize();
     }
-    let subscription_err = subscription.clone();
-    let connection_err = connection.clone();
     connection.call(
         Some("org.freedesktop.portal.Desktop"),
         "/org/freedesktop/portal/desktop",
@@ -364,10 +358,7 @@ fn capture_screen(anchor: &gtk::Button, done: Done) {
                 if let Some(window) = window_hidden.as_ref() {
                     window.present();
                 }
-                if let Some(id) = subscription_err.borrow_mut().take() {
-                    #[allow(deprecated)]
-                    connection_err.signal_unsubscribe(id);
-                }
+                subscription.take();
                 fail(e.to_string());
             }
         },

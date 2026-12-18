@@ -108,6 +108,10 @@ pub fn fido2_file() -> PathBuf {
     config_dir().join("fido2.json")
 }
 
+/// Create the configuration, data and favicon directories with private permissions.
+///
+/// # Errors
+/// As [`ensure_private_dir`].
 pub fn ensure_directories() -> std::io::Result<()> {
     ensure_private_dir(&config_dir())?;
     ensure_private_dir(&data_dir())?;
@@ -115,11 +119,20 @@ pub fn ensure_directories() -> std::io::Result<()> {
     Ok(())
 }
 
+/// Create `path` and its parents, then restrict `path` to its owner (mode 0700).
+///
+/// # Errors
+/// An I/O error when a directory cannot be created or its permissions cannot be
+/// set.
 pub fn ensure_private_dir(path: &Path) -> io::Result<()> {
     fs::create_dir_all(path)?;
     fs::set_permissions(path, fs::Permissions::from_mode(0o700))
 }
 
+/// Restrict `path` to its owner (mode 0600) when it exists.
+///
+/// # Errors
+/// An I/O error when the permissions of an existing file cannot be set.
 pub fn ensure_private_file(path: &Path) -> io::Result<()> {
     if path.exists() {
         fs::set_permissions(path, fs::Permissions::from_mode(0o600))?;
@@ -129,6 +142,11 @@ pub fn ensure_private_file(path: &Path) -> io::Result<()> {
 
 /// Replace a private file atomically without following an attacker-controlled
 /// temporary symlink. Existing contents remain intact if any step fails.
+///
+/// # Errors
+/// `InvalidInput` when `path` has no parent or no UTF-8 file name, otherwise an
+/// I/O error when the temporary file cannot be written, synced or renamed over
+/// `path`.
 pub fn atomic_write_private(path: &Path, data: &[u8]) -> io::Result<()> {
     let parent = path
         .parent()

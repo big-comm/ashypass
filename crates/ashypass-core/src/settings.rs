@@ -190,6 +190,10 @@ impl Settings {
         Self::load_from(&settings_file())
     }
 
+    /// Write the settings to the default settings file.
+    ///
+    /// # Errors
+    /// As [`Self::save_to`].
     pub fn save(&self) -> Result<()> {
         self.save_to(&settings_file())
     }
@@ -235,6 +239,11 @@ impl Settings {
     /// Write settings to `path` atomically. If the file currently on disk
     /// cannot be parsed (or read), it is preserved first; when that fails the
     /// save is refused rather than destroying the only copy.
+    ///
+    /// # Errors
+    /// `Io` when the existing file cannot be preserved or moved aside, or the
+    /// new one cannot be written; `Json` when the settings cannot be
+    /// serialized.
     pub fn save_to(&self, path: &Path) -> Result<()> {
         match fs::read(path) {
             Ok(bytes) => {

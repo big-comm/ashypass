@@ -41,9 +41,20 @@ const MASS_DELETE_MIN: usize = 5;
 /// sync folder.
 pub trait Remote {
     /// File names in `dir` (not recursive); empty when `dir` is missing.
+    ///
+    /// # Errors
+    /// When the folder cannot be read: `Io` for a [`LocalFolder`], `Other` for
+    /// the remote ones.
     fn list(&self, dir: &str) -> Result<Vec<String>>;
+    /// The contents of `path`, or `None` when it does not exist.
+    ///
+    /// # Errors
+    /// As [`Remote::list`].
     fn get(&self, path: &str) -> Result<Option<Vec<u8>>>;
     /// Create or replace `path`, creating its folders.
+    ///
+    /// # Errors
+    /// When the folder cannot be written: as [`Remote::list`].
     fn put(&self, path: &str, data: &[u8]) -> Result<()>;
 }
 
@@ -171,6 +182,9 @@ fn random_hex(bytes: usize) -> String {
 
 /// Forget the sync state of this vault (disconnecting the folder). Entries
 /// stay; connecting again re-sends them and merges.
+///
+/// # Errors
+/// `Sqlite` when the sync tables cannot be written.
 pub fn forget(vault: &Vault) -> Result<()> {
     vault.sync_conn().execute_batch(&format!(
         "{SETUP}
@@ -224,6 +238,10 @@ fn unwrap_header(header: &Header, master: &str) -> Result<DerivedKey> {
 
 /// Whether the next sync of this vault needs the master password (it has
 /// not joined a sync folder yet, or the folder was emptied).
+///
+/// # Errors
+/// `Sqlite` when the sync tables cannot be read, `Base64`, `Crypto` or `Other`
+/// when the stored sync key is damaged.
 pub fn needs_master_password(vault: &Vault) -> Result<bool> {
     vault.sync_conn().execute_batch(SETUP)?;
     Ok(cached_key(vault)?.is_none())
@@ -305,6 +323,14 @@ fn sync_key(vault: &Vault, remote: &dyn Remote, master: Option<&str>) -> Result<
 /// Pull the other devices' batches, then push this device's changes. The
 /// vault must be unlocked. `master` (the same on every device of the vault)
 /// is needed only when [`needs_master_password`] says so.
+///
+/// # Errors
+/// `InvalidMasterPassword` when the folder needs joining or creating and
+/// `master` is missing or wrong; `MassDelete` when the pull deletes more
+/// entries than `options.approve_deletes` allows; `Other` when the folder holds
+/// another vault, was written by a newer Ashy Pass or has a damaged header or
+/// batch; `Sqlite`, `Crypto` and `Json` for the vault and the batches;
+/// otherwise the errors of the [`Remote`].
 pub fn sync(
     vault: &Vault,
     remote: &dyn Remote,
@@ -442,7 +468,7 @@ pub fn sync(
             vault.sync_conn().execute(
                 "INSERT OR REPLACE INTO folder_sync_versions (uid, updated_at, device, deleted)
                  VALUES (?, ?, ?, ?)",
-                params![r.uid, r.updated_at, dev, r.item.is_none() as i64],
+                params![r.uid, r.updated_at, dev, i64::from(r.item.is_none())],
             )?;
         }
         for (dev, seq) in &seen_updates {
@@ -510,7 +536,7 @@ pub fn sync(
                 vault.sync_conn().execute(
                     "INSERT OR REPLACE INTO folder_sync_versions (uid, updated_at, device, deleted)
                      VALUES (?, ?, ?, ?)",
-                    params![r.uid, r.updated_at, device, r.item.is_none() as i64],
+                    params![r.uid, r.updated_at, device, i64::from(r.item.is_none())],
                 )?;
                 if r.item.is_some() {
                     report.sent += 1;

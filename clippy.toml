@@ -1,3 +1,5 @@
+allow-unwrap-in-tests = true
+
 # GTK and libadwaita calls that leak (measured by big-gtk-kit), and the
 # big-gtk-kit function to use instead. Copied from big-gtk-kit's clippy.toml
 # (Clippy has no include): keep it in step with the kit when updating it.

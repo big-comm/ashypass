@@ -45,7 +45,7 @@ pub(super) fn build_nextcloud_passwords_group(
     {
         let state = state.clone();
         let toast = toast.clone();
-        let status = status_row.clone();
+        let status = status_row;
         let action_rows = nextcloud_action_rows.clone();
         configure_row.connect_activated(move |row| {
             // From the argument: a captured copy would make the row hold itself.
@@ -99,7 +99,6 @@ pub(super) fn build_nextcloud_passwords_group(
             let parent = row.root().and_then(|r| r.downcast::<gtk::Window>().ok());
             show_nextcloud_dialog(parent.as_ref(), state.clone(), toast.clone(), {
                 let status = status.clone();
-                let configure = configure.clone();
                 let action_rows = action_rows.clone();
                 move || {
                     status.set_subtitle(tr!("Configured"));
@@ -125,7 +124,6 @@ pub(super) fn build_nextcloud_passwords_group(
     nextcloud_action_rows.borrow_mut().push(sync_row.clone());
     {
         let state = state.clone();
-        let toast = toast.clone();
         sync_row.connect_activated(move |row| {
             let parent = row.root().and_then(|r| r.downcast::<gtk::Window>().ok());
             run_nextcloud_sync(
@@ -287,13 +285,6 @@ pub(super) fn show_nextcloud_dialog<F>(
 
     let on_saved = Rc::new(on_saved);
     {
-        let state = state.clone();
-        let toast = toast.clone();
-        let url_row = url_row.clone();
-        let user_row = user_row.clone();
-        let pass_row = pass_row.clone();
-        let on_saved = on_saved.clone();
-        let parent_window = parent_window.clone();
         dialog.connect_response(None, move |_dlg, resp| {
             if resp != "save" {
                 return;
@@ -443,10 +434,15 @@ pub(super) fn run_nextcloud_sync(
                     }
                     progress_ui.spinner.stop();
                     progress_ui.dialog.close();
-                    let msg = tr!("Sync failed").to_string();
-                    show_toast(&toast, &msg);
-                    show_message_dialog(parent_window.as_ref(), tr!("Sync failed"), &msg);
-                    state.events.emit(crate::events::AppEvent::SyncFailed(msg));
+                    state.set_sync_status(crate::state::SyncStatus::Failed {
+                        at: chrono::Utc::now().timestamp(),
+                    });
+                    show_toast(&toast, tr!("Sync failed"));
+                    show_message_dialog(
+                        parent_window.as_ref(),
+                        tr!("Sync failed"),
+                        tr!("Sync failed"),
+                    );
                     return glib::ControlFlow::Break;
                 }
             }
@@ -501,9 +497,7 @@ pub(super) fn finish_nextcloud_sync(
             } else {
                 crate::state::SyncStatus::Failed { at }
             });
-            state.events.emit(crate::events::AppEvent::SyncCompleted {
-                filename: "nextcloud".into(),
-            });
+            state.events.emit(crate::events::AppEvent::SyncCompleted);
         }
         Err(ashypass_core::Error::MassDelete { count, .. }) => {
             // Not a failure to report: a question for the user, asked by the
@@ -521,9 +515,6 @@ pub(super) fn finish_nextcloud_sync(
                 at: chrono::Utc::now().timestamp(),
             });
             present_sync_failure_dialog(parent, &e);
-            state
-                .events
-                .emit(crate::events::AppEvent::SyncFailed(e.to_string()));
         }
     }
 }

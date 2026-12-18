@@ -57,10 +57,20 @@ const MAX_ATTACHMENT_BYTES: u64 = 64 * 1024 * 1024;
 const MAX_TOTAL_ATTACHMENT_BYTES: u64 = 512 * 1024 * 1024;
 
 /// Open a `.1pux` file (zip) and parse every item.
+///
+/// # Errors
+/// `Io` when `path` cannot be opened, otherwise as [`parse_archive`].
 pub fn parse_file(path: impl AsRef<Path>) -> Result<ParsedImport> {
     parse_archive(File::open(&path)?)
 }
 
+/// Parse a `.1pux` archive read from `reader`.
+///
+/// # Errors
+/// `Other` when `reader` is not a zip archive or has no `export.data`,
+/// `InvalidInput` or `Io` when `export.data` is too large or cannot be read,
+/// otherwise as [`parse_str`]. An unreadable attachment is a warning, not an
+/// error.
 pub fn parse_archive(reader: impl Read + Seek) -> Result<ParsedImport> {
     let mut zip = zip::ZipArchive::new(reader)
         .map_err(|e| Error::Other(format!("1pux: not a valid zip: {e}")))?;
@@ -132,6 +142,9 @@ fn read_attachment<R: Read + Seek>(
 
 /// Parse `export.data`. Attachment references are resolved only when
 /// parsing a whole archive.
+///
+/// # Errors
+/// `Json` when `text` is not valid JSON.
 pub fn parse_str(text: &str) -> Result<ParsedImport> {
     Ok(parse_document(text)?.0)
 }
@@ -347,10 +360,19 @@ fn render_value(value: &Value) -> Option<String> {
     }
 }
 
+/// Preview importing the `.1pux` file at `path` into `vault`.
+///
+/// # Errors
+/// As [`parse_file`], then `Locked`, `Crypto` or `Sqlite` when `vault` cannot
+/// be read.
 pub fn preview_file(vault: &Vault, path: impl AsRef<Path>) -> Result<ImportPreview> {
     report::preview(vault, &parse_file(path)?)
 }
 
+/// Import the `.1pux` file at `path` into `vault`, skipping exact duplicates.
+///
+/// # Errors
+/// As [`parse_file`], then as [`crate::importers::apply_with`].
 pub fn import_into_vault(vault: &Vault, path: impl AsRef<Path>) -> Result<ImportReport> {
     report::apply(vault, parse_file(path)?)
 }

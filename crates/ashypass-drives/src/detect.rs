@@ -134,6 +134,9 @@ struct LsblkNode {
 }
 
 /// List candidate drives for encryption (removable or hotplug only).
+///
+/// # Errors
+/// As [`list_all`].
 pub fn list_removable() -> Result<Vec<Drive>> {
     let all = list_all()?;
     Ok(all
@@ -148,6 +151,11 @@ const LSBLK_COLUMNS: &str =
     "NAME,PATH,SIZE,TYPE,RM,HOTPLUG,RO,ROTA,TRAN,VENDOR,MODEL,SERIAL,WWN,PTUUID,FSTYPE,FSUSED,FSSIZE,MOUNTPOINT,LABEL,PTTYPE,UUID";
 
 /// List every disk-type block device. Caller is responsible for filtering.
+///
+/// # Errors
+/// `MissingTool` when `lsblk` is not installed, `Io` when it cannot be started,
+/// `CommandFailed` when it exits non-zero, `LsblkParse` when its output is not
+/// the expected JSON.
 pub fn list_all() -> Result<Vec<Drive>> {
     let output = Command::new("lsblk")
         .args(["-J", "-b", "-o", LSBLK_COLUMNS])
@@ -186,6 +194,9 @@ fn read_diskseq(sys_block: &std::path::Path, name: &str) -> Option<u64> {
 
 /// Parse `lsblk -J -b -o LSBLK_COLUMNS` output into disks. Pure — no I/O —
 /// so detection can be tested against captured fixtures.
+///
+/// # Errors
+/// `LsblkParse` when `json` is not valid `lsblk` JSON of the expected shape.
 pub fn parse_lsblk(json: &[u8]) -> Result<Vec<Drive>> {
     let parsed: LsblkRoot = serde_json::from_slice(json)?;
 

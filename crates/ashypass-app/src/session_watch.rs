@@ -20,7 +20,6 @@ const SCREENSAVERS: &[(&str, &str)] = &[
 
 pub fn install(state: SharedState, lock: Rc<dyn Fn()>) {
     let trigger: Rc<dyn Fn()> = {
-        let state = state.clone();
         Rc::new(move || {
             if state.settings().lock_on_screen_lock && state.vault.borrow().is_unlocked() {
                 lock();
@@ -31,42 +30,41 @@ pub fn install(state: SharedState, lock: Rc<dyn Fn()>) {
     if let Ok(session) = gio::bus_get_sync(gio::BusType::Session, gio::Cancellable::NONE) {
         for (interface, path) in SCREENSAVERS {
             let trigger = trigger.clone();
-            // The subscription lives as long as the connection, which lives
-            // as long as the process.
-            #[allow(deprecated)]
-            let _id = session.signal_subscribe(
+            let subscription = session.subscribe_to_signal(
                 None,
                 Some(interface),
                 Some("ActiveChanged"),
                 Some(path),
                 None,
                 gio::DBusSignalFlags::NONE,
-                move |_, _, _, _, _, params| {
-                    if params.get::<(bool,)>().is_some_and(|(active,)| active) {
+                move |signal| {
+                    let active = signal.parameters.get::<(bool,)>();
+                    if active.is_some_and(|(active,)| active) {
                         trigger();
                     }
                 },
             );
+            // Dropping it would unsubscribe; it lasts as long as the process.
+            std::mem::forget(subscription);
         }
-        std::mem::forget(session);
     }
 
     if let Ok(system) = gio::bus_get_sync(gio::BusType::System, gio::Cancellable::NONE) {
         let trigger = trigger.clone();
-        #[allow(deprecated)]
-        let _id = system.signal_subscribe(
+        let subscription = system.subscribe_to_signal(
             Some("org.freedesktop.login1"),
             Some("org.freedesktop.login1.Manager"),
             Some("PrepareForSleep"),
             Some("/org/freedesktop/login1"),
             None,
             gio::DBusSignalFlags::NONE,
-            move |_, _, _, _, _, params| {
-                if params.get::<(bool,)>().is_some_and(|(starting,)| starting) {
+            move |signal| {
+                let starting = signal.parameters.get::<(bool,)>();
+                if starting.is_some_and(|(starting,)| starting) {
                     trigger();
                 }
             },
         );
-        std::mem::forget(system);
+        std::mem::forget(subscription);
     }
 }

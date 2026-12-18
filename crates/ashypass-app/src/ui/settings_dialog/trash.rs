@@ -22,9 +22,8 @@ pub(super) fn populate_trash(
         .build();
     let retention_row = adw::SpinRow::with_range(0.0, 365.0, 1.0);
     retention_row.set_title(tr!("Keep deleted entries for (days)"));
-    retention_row.set_value(settings.borrow().trash_retention_days as f64);
+    retention_row.set_value(f64::from(settings.borrow().trash_retention_days));
     {
-        let settings = settings.clone();
         let state_s = state.clone();
         retention_row.connect_value_notify(move |row| {
             let value = row.value() as u32;
@@ -45,17 +44,16 @@ pub(super) fn populate_trash(
         .build();
     page.add(&list_group);
 
-    let list_holder = Rc::new(RefCell::new(list_group.clone()));
+    let list_holder = Rc::new(RefCell::new(list_group));
     let trash_rows: Rc<RefCell<Vec<gtk::Widget>>> = Rc::new(RefCell::new(Vec::new()));
     // Self-referential render closure: stored in a RefCell so button handlers
     // built during rendering can re-invoke it once it's installed.
     let render_slot: RenderSlot = Rc::new(RefCell::new(None));
     let render: Rc<dyn Fn()> = {
         let state = state.clone();
-        let holder = list_holder.clone();
+        let holder = list_holder;
         let toast = toast.clone();
         let render_slot = render_slot.clone();
-        let trash_rows = trash_rows.clone();
         Rc::new(move || {
             let group = holder.borrow().clone();
             for row in trash_rows.borrow_mut().drain(..) {
@@ -156,7 +154,7 @@ pub(super) fn populate_trash(
                     let toast = toast.clone();
                     let trash_id = t.trash_id;
                     let render_slot = render_slot.clone();
-                    let title = t.title.clone();
+                    let title = t.title;
                     purge_btn.connect_clicked(move |button| {
                         let state = state.clone();
                         let toast = toast.clone();
@@ -225,8 +223,6 @@ pub(super) fn populate_trash(
         .activatable(true)
         .build();
     {
-        let state = state.clone();
-        let toast = toast.clone();
         let render = render.clone();
         empty_row.connect_activated(move |row| {
             let count = state

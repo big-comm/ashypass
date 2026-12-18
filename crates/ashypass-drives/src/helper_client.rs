@@ -98,8 +98,6 @@ enum HelperResponse {
 #[derive(Debug, Deserialize)]
 struct ProgressPayload {
     copied: u64,
-    #[allow(dead_code)]
-    total: u64,
 }
 
 pub struct HelperClient {
@@ -110,6 +108,14 @@ pub struct HelperClient {
 
 impl HelperClient {
     /// Spawn the helper via `pkexec`. Triggers exactly one polkit prompt.
+    ///
+    /// # Errors
+    /// `MissingTool` when the helper binary or `pkexec` is not installed, `Io`
+    /// when `pkexec` cannot be started.
+    ///
+    /// # Panics
+    /// Never: stdin and stdout are configured as pipes just before they are
+    /// taken.
     pub fn spawn() -> Result<Self> {
         let path = helper_path();
         // pkexec reports a missing program with the same exit code (127) as
@@ -180,6 +186,13 @@ impl HelperClient {
         }
     }
 
+    /// Format `device` as a LUKS2 volume after the helper checks it against `expected`.
+    ///
+    /// # Errors
+    /// `AuthCancelled` when the helper exited because the polkit prompt was
+    /// dismissed or authorization failed, `Refused` when the helper rejects the
+    /// request, exits or sends an unreadable reply, `Io` when its reply cannot
+    /// be read.
     pub fn luks_format(
         &mut self,
         device: &Path,
@@ -200,6 +213,11 @@ impl HelperClient {
         )
     }
 
+    /// Open `device` as `mapper_name` for the helper session; see [`Self::luks_unlock`] for a
+    /// mapping that outlives it.
+    ///
+    /// # Errors
+    /// As [`Self::luks_format`].
     pub fn luks_open(
         &mut self,
         device: &Path,
@@ -224,6 +242,9 @@ impl HelperClient {
 
     /// Unlock an existing LUKS volume for the user. Unlike [`Self::luks_open`]
     /// the mapping stays open after the helper exits.
+    ///
+    /// # Errors
+    /// As [`Self::luks_format`].
     pub fn luks_unlock(
         &mut self,
         device: &Path,
@@ -245,6 +266,10 @@ impl HelperClient {
         Ok(PathBuf::from(format!("/dev/mapper/{mapper_name}")))
     }
 
+    /// Close the mapping `mapper_name`.
+    ///
+    /// # Errors
+    /// As [`Self::luks_format`].
     pub fn luks_close(&mut self, mapper_name: &str) -> Result<()> {
         self.round_trip(&HelperRequest::LuksClose { mapper_name }, &mut |_| {})
     }
@@ -252,12 +277,18 @@ impl HelperClient {
     /// Lock an Ashy Pass mapping on a removable drive (opened earlier by
     /// [`Self::luks_unlock`], the CLI, or a previous session). The mapping
     /// must already be unmounted.
+    ///
+    /// # Errors
+    /// As [`Self::luks_format`].
     pub fn luks_lock(&mut self, mapper_name: &str) -> Result<()> {
         self.round_trip(&HelperRequest::LuksLock { mapper_name }, &mut |_| {})
     }
 
     /// Add a FIDO2 keyslot with `systemd-cryptenroll`, authorised by the
     /// current passphrase.
+    ///
+    /// # Errors
+    /// As [`Self::luks_format`].
     pub fn enroll_fido2(
         &mut self,
         device: &Path,
@@ -276,6 +307,10 @@ impl HelperClient {
         )
     }
 
+    /// Wipe `device` as `mode` names, reporting the bytes written to `on_progress`.
+    ///
+    /// # Errors
+    /// As [`Self::luks_format`].
     pub fn wipe(
         &mut self,
         device: &Path,
@@ -293,6 +328,10 @@ impl HelperClient {
         )
     }
 
+    /// Make the filesystem `fs` (`ext4`, `btrfs` or `xfs`) labelled `label` on `mapped`.
+    ///
+    /// # Errors
+    /// As [`Self::luks_format`].
     pub fn mkfs(&mut self, mapped: &Path, fs: &str, label: &str) -> Result<()> {
         self.round_trip(&HelperRequest::Mkfs { mapped, fs, label }, &mut |_| {})
     }
@@ -328,7 +367,8 @@ fn b64_encode(bytes: &[u8]) -> String {
     let mut out = String::with_capacity(bytes.len().div_ceil(3) * 4);
     let mut i = 0;
     while i + 3 <= bytes.len() {
-        let b = ((bytes[i] as u32) << 16) | ((bytes[i + 1] as u32) << 8) | (bytes[i + 2] as u32);
+        let b =
+            (u32::from(bytes[i]) << 16) | (u32::from(bytes[i + 1]) << 8) | u32::from(bytes[i + 2]);
         out.push(T[((b >> 18) & 0x3f) as usize] as char);
         out.push(T[((b >> 12) & 0x3f) as usize] as char);
         out.push(T[((b >> 6) & 0x3f) as usize] as char);
@@ -337,14 +377,14 @@ fn b64_encode(bytes: &[u8]) -> String {
     }
     match bytes.len() - i {
         2 => {
-            let b = ((bytes[i] as u32) << 16) | ((bytes[i + 1] as u32) << 8);
+            let b = (u32::from(bytes[i]) << 16) | (u32::from(bytes[i + 1]) << 8);
             out.push(T[((b >> 18) & 0x3f) as usize] as char);
             out.push(T[((b >> 12) & 0x3f) as usize] as char);
             out.push(T[((b >> 6) & 0x3f) as usize] as char);
             out.push('=');
         }
         1 => {
-            let b = (bytes[i] as u32) << 16;
+            let b = u32::from(bytes[i]) << 16;
             out.push(T[((b >> 18) & 0x3f) as usize] as char);
             out.push(T[((b >> 12) & 0x3f) as usize] as char);
             out.push_str("==");

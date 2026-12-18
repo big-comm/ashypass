@@ -39,6 +39,9 @@ impl KeyStatus {
 }
 
 /// Encrypt the verifier constant with `key`.
+///
+/// # Errors
+/// `Crypto` when encryption fails.
 pub fn seal(key: &DerivedKey) -> Result<Vec<u8>> {
     aes_gcm_v2::encrypt(key, PLAINTEXT)
 }
@@ -49,6 +52,9 @@ pub fn opens(key: &DerivedKey, blob: &[u8]) -> bool {
 }
 
 /// Return the verifier blob if one exists *and* belongs to `salt`.
+///
+/// # Errors
+/// `Sqlite` when the `key_check` table cannot be queried.
 pub fn read_for_salt(conn: &Connection, salt: &str) -> Result<Option<Vec<u8>>> {
     let exists: bool = conn.query_row(
         "SELECT EXISTS (SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'key_check')",
@@ -67,6 +73,9 @@ pub fn read_for_salt(conn: &Connection, salt: &str) -> Result<Option<Vec<u8>>> {
 }
 
 /// Insert or replace the verifier for `key` derived from `salt`.
+///
+/// # Errors
+/// `Sqlite` when the verifier cannot be written, `Crypto` as [`seal`].
 pub fn write(conn: &Connection, key: &DerivedKey, salt: &str) -> Result<()> {
     conn.execute(schema::CREATE_KEY_CHECK, [])?;
     conn.execute(
@@ -79,6 +88,9 @@ pub fn write(conn: &Connection, key: &DerivedKey, salt: &str) -> Result<()> {
 
 /// Classify `key` against the vault behind `conn`, using `salt` (the current
 /// `master.salt`) to decide whether the stored verifier is still current.
+///
+/// # Errors
+/// `Sqlite` when the vault cannot be queried.
 pub fn check(conn: &Connection, key: &DerivedKey, salt: &str) -> Result<KeyStatus> {
     if let Some(blob) = read_for_salt(conn, salt)? {
         if opens(key, &blob) {

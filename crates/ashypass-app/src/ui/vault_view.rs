@@ -324,7 +324,7 @@ impl VaultView {
             tr!("Select an access"),
             tr!("Its user, password and other details appear here."),
         );
-        let placeholder_widget: gtk::Widget = placeholder.root.clone().upcast();
+        let placeholder_widget: gtk::Widget = placeholder.root.upcast();
         // The access name is already the page heading below.
         details_toolbar.add_top_bar(&adw::HeaderBar::builder().show_title(false).build());
         details_toolbar.set_content(Some(&placeholder_widget));
@@ -359,7 +359,7 @@ impl VaultView {
             sync_label,
             store,
             list_view: list_view.clone(),
-            list_body: list_body.clone(),
+            list_body,
             content_stack,
             empty,
             cache: RefCell::new(None),
@@ -948,7 +948,7 @@ fn wire(inner: &Rc<Inner>, list_view: &gtk::ListView, add_button: &gtk::Button) 
             crate::events::AppEvent::VaultChanged
             | crate::events::AppEvent::DisplayChanged
             | crate::events::AppEvent::VaultChangedBySync
-            | crate::events::AppEvent::SyncCompleted { .. }
+            | crate::events::AppEvent::SyncCompleted
                 if inner.can_show_vault_data() =>
             {
                 inner.invalidate_caches();
@@ -1601,7 +1601,6 @@ impl Inner {
                     confirm.set_response_appearance("clear", adw::ResponseAppearance::Destructive);
                     inner.state.track_sensitive_dialog(&confirm);
                     let inner = inner.clone();
-                    let dialog = dialog.clone();
                     confirm.connect_response(Some("clear"), move |_, _| {
                         match inner.state.vault.borrow().clear_password_history(id) {
                             Ok(_) => {
@@ -2087,7 +2086,6 @@ fn build_details(inner: &Rc<Inner>, entry: &PasswordEntry) -> gtk::Widget {
             // Weak: the button sits in the row, which shows the password.
             let row = row.downgrade();
             let weak = Rc::downgrade(inner);
-            let hidden_subtitle = hidden_subtitle.clone();
             reveal.connect_toggled(move |button| {
                 let (Some(inner), Some(row)) = (weak.upgrade(), row.upgrade()) else {
                     return;
@@ -2154,7 +2152,7 @@ fn build_details(inner: &Rc<Inner>, entry: &PasswordEntry) -> gtk::Widget {
             let secret = secret.clone();
             move || {
                 let now = chrono::Utc::now().timestamp().max(0) as u64;
-                let remaining = period as u64 - (now % period as u64);
+                let remaining = u64::from(period) - (now % u64::from(period));
                 match generate_totp(&secret, algo, digits, period, now) {
                     Ok(code) => row.set_subtitle(&format!(
                         "{}   ·   {}",
@@ -2174,7 +2172,6 @@ fn build_details(inner: &Rc<Inner>, entry: &PasswordEntry) -> gtk::Widget {
         let copy = copy_button(tr!("Copy code"));
         {
             let weak = Rc::downgrade(inner);
-            let secret = secret.clone();
             copy.connect_clicked(move |_| {
                 let Some(inner) = weak.upgrade() else { return };
                 // Computed at the moment of the click, never refreshed in the

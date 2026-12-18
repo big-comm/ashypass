@@ -27,6 +27,10 @@ const NONCE_LEN: usize = 12;
 /// without decrypting it.
 pub const EMPTY_BLOB_LEN: usize = 1 + NONCE_LEN + 16;
 
+/// Seal `plaintext` as version byte, random nonce and AES-256-GCM ciphertext with its tag.
+///
+/// # Errors
+/// `Crypto` when AES-GCM encryption fails.
 pub fn encrypt(key: &DerivedKey, plaintext: &[u8]) -> Result<Vec<u8>> {
     let cipher = Aes256Gcm::new(Key::<Aes256Gcm>::from_slice(key.as_bytes()));
     let nonce = Aes256Gcm::generate_nonce(&mut OsRng);
@@ -41,6 +45,11 @@ pub fn encrypt(key: &DerivedKey, plaintext: &[u8]) -> Result<Vec<u8>> {
     Ok(out)
 }
 
+/// Open a blob made by [`encrypt`].
+///
+/// # Errors
+/// `Crypto` when `blob` is too short, carries another version byte, or fails
+/// authentication (wrong key or altered data).
 pub fn decrypt(key: &DerivedKey, blob: &[u8]) -> Result<Vec<u8>> {
     if blob.len() < 1 + NONCE_LEN + 16 {
         return Err(Error::Crypto("v2 blob too short".into()));

@@ -74,7 +74,6 @@ pub fn start(
                     let state = state.clone();
                     let toast = toast.clone();
                     let anchor = anchor.clone();
-                    let path = path.clone();
                     move |password| {
                         let core = if source == ImportSource::Keepass {
                             CoreSource::KeePass {
@@ -103,7 +102,7 @@ pub fn start(
                     ImportSource::Andotp => CoreSource::Andotp,
                     _ => CoreSource::Csv,
                 };
-                analyse(state.clone(), toast.clone(), anchor.clone(), core, path);
+                analyse(state.clone(), toast.clone(), anchor, core, path);
             }
         }
     });
@@ -346,7 +345,6 @@ fn show_preview(
         dialog.set_response_appearance("import", adw::ResponseAppearance::Suggested);
     }
     let parsed = std::cell::RefCell::new(Some(parsed));
-    let anchor_cl = anchor.clone();
     dialog.connect_response(None, move |_, response| {
         if response != "import" {
             return;
@@ -354,7 +352,7 @@ fn show_preview(
         let Some(parsed) = parsed.borrow_mut().take() else {
             return;
         };
-        apply(state.clone(), toast.clone(), anchor_cl.clone(), parsed);
+        apply(state.clone(), toast.clone(), anchor.clone(), parsed);
     });
     dialog.present();
 }

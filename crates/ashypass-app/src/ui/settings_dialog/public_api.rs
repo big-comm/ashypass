@@ -68,7 +68,6 @@ pub fn export_csv_with_warning(state: SharedState, toast: adw::ToastOverlay, anc
             }
         });
     }
-    let anchor_cl = anchor.clone();
     let tracked_state = Rc::downgrade(&state);
     dialog.connect_response(None, move |_, response| {
         if response != "export" {
@@ -76,7 +75,7 @@ pub fn export_csv_with_warning(state: SharedState, toast: adw::ToastOverlay, anc
         }
         let state = state.clone();
         let toast = toast.clone();
-        let anchor = anchor_cl.clone();
+        let anchor = anchor.clone();
         verify_master_in_background(&state.clone(), &password.text(), move |ok| {
             if !ok {
                 show_toast(

@@ -179,6 +179,10 @@ fn prepare_wipe_mapper(runner: &dyn Runner, device: &Path) -> Result<String> {
     Ok(name)
 }
 
+/// Wipe `device` as `mode` names, without progress reporting.
+///
+/// # Errors
+/// As [`wipe_with_progress`].
 pub fn wipe(runner: &dyn Runner, device: &Path, mode: WipeMode) -> Result<()> {
     wipe_with_progress(runner, device, mode, &mut |_| {})
 }
@@ -187,6 +191,11 @@ pub fn wipe(runner: &dyn Runner, device: &Path, mode: WipeMode) -> Result<()> {
 /// count of bytes that have been written. Use for live progress reporting.
 /// `on_bytes` is called on the same thread that drives the wipe — keep it
 /// fast (no blocking work).
+///
+/// # Errors
+/// `Refused` when the device size cannot be read or every wipe mapper name is
+/// held by another device, `Io` when `device` cannot be resolved, otherwise as
+/// [`Runner::run`] for the commands of `mode`.
 pub fn wipe_with_progress(
     runner: &dyn Runner,
     device: &Path,

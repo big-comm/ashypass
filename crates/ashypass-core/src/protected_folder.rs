@@ -1264,6 +1264,23 @@ mod tests {
         drop((first, second));
     }
 
+    /// Wait until no process holds the socket at `path`: a child another test
+    /// forks keeps a copy of every descriptor until it execs.
+    fn wait_until_closed(path: &Path) {
+        let deadline = std::time::Instant::now() + std::time::Duration::from_secs(10);
+        while !matches!(
+            std::os::unix::net::UnixStream::connect(path),
+            Err(error) if error.kind() == std::io::ErrorKind::ConnectionRefused
+        ) {
+            assert!(
+                std::time::Instant::now() < deadline,
+                "{} stays open",
+                path.display()
+            );
+            std::thread::sleep(std::time::Duration::from_millis(10));
+        }
+    }
+
     #[test]
     fn only_unused_sockets_and_pipes_are_leftovers() {
         let dir = tempfile::tempdir().unwrap();
@@ -1272,6 +1289,7 @@ mod tests {
         let listener = std::os::unix::net::UnixListener::bind(&live).unwrap();
         // Dropping a listener leaves its socket file behind.
         drop(std::os::unix::net::UnixListener::bind(&stale).unwrap());
+        wait_until_closed(&stale);
         assert!(!is_leftover(&live));
         assert!(is_leftover(&stale));
 
@@ -1306,6 +1324,7 @@ mod tests {
         let stale = folder.join("stale");
         let live = folder.join("live");
         drop(std::os::unix::net::UnixListener::bind(&stale).unwrap());
+        wait_until_closed(&stale);
         let listener = std::os::unix::net::UnixListener::bind(&live).unwrap();
 
         assert!(remove_leftovers(&folder, &[stale.clone(), live.clone()]).is_err());
@@ -1319,6 +1338,7 @@ mod tests {
         remove_leftovers(&folder, std::slice::from_ref(&stale)).unwrap();
         assert!(!stale.exists());
         drop(listener);
+        wait_until_closed(&live);
         remove_leftovers(&folder, std::slice::from_ref(&live)).unwrap();
         assert_eq!(measure(&folder).unwrap(), (0, 0));
     }

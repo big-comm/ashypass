@@ -50,10 +50,20 @@ impl Token {
         load_token(&token_file(), &SystemKeyring)
     }
 
+    /// Write the token to the token file, keeping its secrets in the keyring when one is available.
+    ///
+    /// # Errors
+    /// `Json` when the data cannot be serialized, `Io` when the file cannot be
+    /// written. A keyring failure is not an error: the secrets stay in the 0600
+    /// file.
     pub fn save(&self) -> Result<()> {
         save_token(&token_file(), self, &SystemKeyring)
     }
 
+    /// Remove the token file and its keyring secrets.
+    ///
+    /// # Errors
+    /// `Io` when the token file cannot be removed.
     pub fn delete() -> Result<()> {
         delete_token(&token_file(), &SystemKeyring)
     }
@@ -283,6 +293,13 @@ impl ClientCredentials {
         })
     }
 
+    /// Write the credentials to the credentials file, keeping the secret in the keyring when one is
+    /// available.
+    ///
+    /// # Errors
+    /// `Json` when the data cannot be serialized, `Io` when the file cannot be
+    /// written. A keyring failure is not an error: the secrets stay in the 0600
+    /// file.
     pub fn save(&self) -> Result<()> {
         save_credentials(&credentials_file(), self, &SystemKeyring)
     }
@@ -388,6 +405,11 @@ pub fn pkce_pair() -> (String, String) {
 /// Run the loopback OAuth2 PKCE flow. Blocks until the user finishes (or
 /// timeout). On success, the resulting `Token` is persisted to disk before
 /// being returned.
+///
+/// # Errors
+/// `Other` when the loopback listener cannot start, the browser cannot be
+/// opened, the user denies access or does not answer within two minutes, or the
+/// token exchange fails; as [`Token::save`] when the token cannot be stored.
 pub fn login(creds: &ClientCredentials) -> Result<Token> {
     let (verifier, challenge) = pkce_pair();
     let mut state_bytes = [0u8; 32];
@@ -481,6 +503,10 @@ pub fn login(creds: &ClientCredentials) -> Result<Token> {
 }
 
 /// Renew `access_token` using the persisted refresh token, if available.
+///
+/// # Errors
+/// `Other` when `token` has no refresh token or the refresh request fails; as
+/// [`Token::save`] when the renewed token cannot be stored.
 pub fn refresh(token: &mut Token) -> Result<()> {
     let refresh_token = token
         .refresh_token

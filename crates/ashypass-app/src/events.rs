@@ -1,9 +1,3 @@
-// The fields of `AppEvent` variants and the public `subscribe` API are part of
-// the bus surface even when not yet consumed by every view. Suppress the
-// "never read" lint here so the foundation stays warning-free as views migrate
-// over from the legacy callback wiring.
-#![allow(dead_code)]
-
 //! In-process event bus for cross-cutting UI signals.
 //!
 //! Historically, components reached into shared state via `Rc<RefCell<...>>`
@@ -46,14 +40,9 @@ pub enum AppEvent {
     MassDeletePending { count: usize },
     /// The Nextcloud auto-sync preferences were changed in Settings.
     SyncSettingsChanged,
-    /// Session auto-locked due to inactivity. Views must hide secrets.
-    SessionLocked,
-    /// Session is about to lock — `seconds_left` is the countdown.
-    SessionWarning { seconds_left: u64 },
-    /// A WebDAV sync push completed successfully.
-    SyncCompleted { filename: String },
-    /// A WebDAV sync push failed; the payload is a human-readable reason.
-    SyncFailed(String),
+    /// A WebDAV push or a Nextcloud sync finished; a Nextcloud sync may
+    /// still report errors for single entries.
+    SyncCompleted,
     /// The Nextcloud Passwords sync state changed (see `AppState::sync_status`).
     SyncStatusChanged,
     /// The encrypted sync folder was connected or disconnected in Settings.
@@ -62,11 +51,6 @@ pub enum AppEvent {
     FolderSyncRequested,
     /// The encrypted folder sync state changed (`AppState::folder_status`).
     FolderSyncStatusChanged,
-    /// A remote conflict was detected during a sync attempt.
-    SyncConflict {
-        local_generation: u64,
-        remote_generation: u64,
-    },
 }
 
 type Subscriber = Rc<dyn Fn(&AppEvent)>;
@@ -239,25 +223,18 @@ mod tests {
     #[test]
     fn payload_round_trips() {
         let bus = EventBus::new();
-        let seen = Rc::new(RefCell::new(Vec::<String>::new()));
+        let seen = Rc::new(RefCell::new(Vec::<usize>::new()));
         {
             let seen = seen.clone();
             let _ = bus.subscribe(move |e| {
-                if let AppEvent::SyncCompleted { filename } = e {
-                    seen.borrow_mut().push(filename.clone());
+                if let AppEvent::MassDeletePending { count } = e {
+                    seen.borrow_mut().push(*count);
                 }
             });
         }
-        bus.emit(AppEvent::SyncCompleted {
-            filename: "snap-1.ashy".into(),
-        });
+        bus.emit(AppEvent::MassDeletePending { count: 3 });
         bus.emit(AppEvent::VaultChanged); // should be ignored
-        bus.emit(AppEvent::SyncCompleted {
-            filename: "snap-2.ashy".into(),
-        });
-        assert_eq!(
-            &*seen.borrow(),
-            &["snap-1.ashy", "snap-2.ashy"].map(String::from)
-        );
+        bus.emit(AppEvent::MassDeletePending { count: 7 });
+        assert_eq!(&*seen.borrow(), &[3, 7]);
     }
 }

@@ -12,9 +12,6 @@ pub(super) fn run_export_kdbx(state: SharedState, toast: Toaster, anchor: gtk::W
         tr!("Pick a password for the .kdbx file. You will need it to open the database."),
         true,
         {
-            let state = state.clone();
-            let toast = toast.clone();
-            let anchor = anchor.clone();
             move |password| {
                 let dialog = gtk::FileDialog::builder()
                     .title(tr!("Save KeePass export"))
@@ -24,7 +21,6 @@ pub(super) fn run_export_kdbx(state: SharedState, toast: Toaster, anchor: gtk::W
                 let parent = anchor.root().and_then(|r| r.downcast::<gtk::Window>().ok());
                 let state = state.clone();
                 let toast = toast.clone();
-                let password = password.clone();
                 // The file chooser is the desktop's window: no activity here.
                 let hold = SessionManager::hold(&state.session);
                 dialog.save(parent.as_ref(), None::<&gio::Cancellable>, move |result| {
@@ -112,9 +108,6 @@ pub(super) fn prompt_password<F>(
 
     let on_ok = Rc::new(on_ok);
     {
-        let pw = pw.clone();
-        let confirm_row = confirm_row.clone();
-        let on_ok = on_ok.clone();
         dialog.connect_response(None, move |dlg, resp| {
             if resp != "ok" {
                 return;

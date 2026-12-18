@@ -58,6 +58,12 @@ pub enum ImportSource {
 
 /// Parse `path` without touching the vault. Feed the result to [`preview`]
 /// and then [`apply`] so the file is read only once.
+///
+/// # Errors
+/// `Io` when `path` cannot be read, `InvalidInput` when it exceeds the size
+/// limit, `Other`, `Json` or `Crypto` when it is not a valid export of the
+/// chosen format or the password is wrong (an Aegis vault reports
+/// `InvalidMasterPassword`).
 pub fn parse_source(source: &ImportSource, path: impl AsRef<Path>) -> Result<ParsedImport> {
     let path = path.as_ref();
     match source {
@@ -75,6 +81,9 @@ pub fn parse_source(source: &ImportSource, path: impl AsRef<Path>) -> Result<Par
 }
 
 /// Parse and preview in one call.
+///
+/// # Errors
+/// As [`parse_source`] and [`preview`].
 pub fn preview_source(
     vault: &Vault,
     source: &ImportSource,
@@ -84,6 +93,9 @@ pub fn preview_source(
 }
 
 /// Parse and import in one call (exact duplicates are skipped).
+///
+/// # Errors
+/// As [`parse_source`] and [`apply`].
 pub fn import_source(
     vault: &Vault,
     source: &ImportSource,

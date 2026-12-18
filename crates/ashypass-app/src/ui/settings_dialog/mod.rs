@@ -26,7 +26,10 @@ mod nextcloud;
 mod public_api;
 mod security;
 mod trash;
-#[allow(dead_code)]
+#[expect(
+    dead_code,
+    reason = "FIDO2 settings page, not yet offered in the dialog"
+)]
 mod two_factor;
 
 pub(crate) use appearance::apply_color_scheme;
@@ -103,7 +106,7 @@ pub fn present(
         .title(tr!("Browser"))
         .icon_name("web-browser-symbolic")
         .build();
-    populate_browser(&browser, state.clone(), toast.clone());
+    populate_browser(&browser, state.clone(), toast);
 
     let appearance = adw::PreferencesPage::builder()
         .title(tr!("Appearance"))

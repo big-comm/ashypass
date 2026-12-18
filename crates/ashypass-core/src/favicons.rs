@@ -96,6 +96,9 @@ pub fn lookup(host: &str) -> Option<PathBuf> {
 
 /// Fetch `host`'s favicon and store it under `favicons_dir()`. Blocking.
 /// The Google fallback follows `Settings::favicon_third_party_fallback`.
+///
+/// # Errors
+/// As [`fetch_blocking_with`].
 pub fn fetch_blocking(host: &str) -> Result<PathBuf> {
     fetch_blocking_with(
         host,
@@ -105,6 +108,11 @@ pub fn fetch_blocking(host: &str) -> Result<PathBuf> {
 
 /// Like [`fetch_blocking`], with the Google fallback chosen by the caller
 /// (apps that keep their own settings).
+///
+/// # Errors
+/// `Other` when `host` is not a public site, the HTTP client cannot be built,
+/// or no source returns a usable image; `Io` when the cache directory cannot be
+/// created.
 pub fn fetch_blocking_with(host: &str, third_party_fallback: bool) -> Result<PathBuf> {
     if !is_public_host(host) {
         return Err(Error::Other(format!(

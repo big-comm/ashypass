@@ -45,6 +45,9 @@ impl Vault {
     }
 
     /// `(uid, updated_at)` of every entry.
+    ///
+    /// # Errors
+    /// `Sqlite` when the vault cannot be read.
     pub fn sync_inventory(&self) -> Result<Vec<(String, i64)>> {
         let mut stmt = self
             .conn
@@ -55,6 +58,11 @@ impl Vault {
         Ok(rows)
     }
 
+    /// The syncable content of the entry `uid`, or `None` when there is no such entry.
+    ///
+    /// # Errors
+    /// `Locked` when the vault is locked, `Crypto` when an entry does not
+    /// decrypt, `Sqlite` when the vault cannot be read.
     pub fn sync_item(&self, uid: &str) -> Result<Option<SyncItem>> {
         let Some(id) = self.id_by_uid(uid)? else {
             return Ok(None);
@@ -82,6 +90,11 @@ impl Vault {
 
     /// Create or replace the entry `uid` with `item`, stamped `updated_at`.
     /// A replaced password goes to the password history, as with any edit.
+    ///
+    /// # Errors
+    /// `InvalidInput` when `item.totp_algorithm` is unsupported, `Locked` when
+    /// the vault is locked, `Crypto` when a field cannot be encrypted or the
+    /// replaced password cannot be decrypted, `Sqlite` when the write fails.
     pub fn sync_apply(&self, uid: &str, item: &SyncItem, updated_at: i64) -> Result<()> {
         crate::totp::Algorithm::parse(&item.totp_algorithm)?;
         let opt = |v: &Option<String>| -> Result<Value> {
@@ -132,10 +145,10 @@ impl Vault {
                         item.url,
                         totp,
                         item.totp_algorithm,
-                        item.totp_digits as i64,
-                        item.totp_period as i64,
+                        i64::from(item.totp_digits),
+                        i64::from(item.totp_period),
                         item.category,
-                        item.favorite as i64,
+                        i64::from(item.favorite),
                         item_type,
                         extra,
                         updated_at,
@@ -160,10 +173,10 @@ impl Vault {
                         item.url,
                         totp,
                         item.totp_algorithm,
-                        item.totp_digits as i64,
-                        item.totp_period as i64,
+                        i64::from(item.totp_digits),
+                        i64::from(item.totp_period),
                         item.category,
-                        item.favorite as i64,
+                        i64::from(item.favorite),
                         item_type,
                         extra,
                         updated_at,
@@ -180,6 +193,9 @@ impl Vault {
     }
 
     /// Move the entry `uid` to the trash (a deletion made on another device).
+    ///
+    /// # Errors
+    /// `Sqlite` when the lookup fails, otherwise as [`Vault::delete`].
     pub fn sync_remove(&self, uid: &str) -> Result<bool> {
         match self.id_by_uid(uid)? {
             Some(id) => self.delete(id),
@@ -188,6 +204,9 @@ impl Vault {
     }
 
     /// Reject a `uid` that is not 32 lower-case hex characters.
+    ///
+    /// # Errors
+    /// `InvalidInput` when `uid` is malformed.
     pub fn check_uid(uid: &str) -> Result<()> {
         if uid.len() == 32
             && uid

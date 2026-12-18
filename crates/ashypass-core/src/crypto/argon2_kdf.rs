@@ -108,6 +108,10 @@ fn salt_params(salt: &str) -> Result<Option<Params>> {
 /// Derive the vault key for the master `salt` text: the costs in a format 3
 /// salt, the fixed defaults otherwise. The whole salt text is the Argon2
 /// salt, as in format 2.
+///
+/// # Errors
+/// `Argon2` when a format 3 salt is malformed or its costs are out of range, or
+/// when the derivation fails.
 pub fn derive_vault_key(password: &str, salt: &str) -> Result<DerivedKey> {
     match salt_params(salt)? {
         None => derive_key_v2(password, salt.as_bytes()),
@@ -126,6 +130,9 @@ pub fn derive_vault_key(password: &str, salt: &str) -> Result<DerivedKey> {
 /// Hash a master password to PHC-format string. Stored in `master.password_hash`.
 /// Uses tuned parameters from settings so PHC string records the actual costs
 /// used; verification reads them back from the hash regardless of current tune.
+///
+/// # Errors
+/// `Argon2` when hashing fails.
 pub fn hash_master(password: &str) -> Result<String> {
     let salt = SaltString::generate(&mut rand::thread_rng());
     let hash = argon2_tuned()
@@ -167,6 +174,9 @@ fn check_phc_params(parsed: &PasswordHash<'_>) -> Result<()> {
 ///
 /// The cost parameters embedded in the hash are bounds-checked first; an
 /// out-of-range hash is an error, never a silent `false`.
+///
+/// # Errors
+/// `Argon2` when `phc_hash` does not parse or its costs are out of range.
 pub fn verify_master(password: &str, phc_hash: &str) -> Result<bool> {
     let phc_hash = phc_hash
         .strip_prefix(STRONG_HASH_PREFIX)
@@ -181,6 +191,9 @@ pub fn verify_master(password: &str, phc_hash: &str) -> Result<bool> {
 /// Hash a short secret with the fixed default parameters (never the tuned
 /// ones). Used for the in-memory session PIN verifier, which is never
 /// written to disk and must stay cheap enough to check on every quick unlock.
+///
+/// # Errors
+/// `Argon2` when hashing fails.
 pub fn hash_session_secret(secret: &str) -> Result<String> {
     let salt = SaltString::generate(&mut rand::thread_rng());
     let hash = argon2()
@@ -202,6 +215,10 @@ fn params_pin() -> Params {
 }
 
 /// Derive a wrapping key from a short secret (PIN). See `params_pin`.
+///
+/// # Errors
+/// `Argon2` when the derivation fails, for example when `salt` is shorter than
+/// 8 bytes.
 pub fn derive_key_pin(pin: &str, salt: &[u8]) -> Result<DerivedKey> {
     let mut out = [0u8; 32];
     Argon2::new(Algorithm::Argon2id, Version::V0x13, params_pin())
@@ -214,6 +231,10 @@ pub fn derive_key_pin(pin: &str, salt: &[u8]) -> Result<DerivedKey> {
 ///
 /// This is the v2 KDF. v1 used PBKDF2-HMAC-SHA256(100k); the legacy code path
 /// remains in `fernet_legacy` for backward read.
+///
+/// # Errors
+/// `Argon2` when the derivation fails, for example when `salt` is shorter than
+/// 8 bytes.
 pub fn derive_key_v2(password: &str, salt: &[u8]) -> Result<DerivedKey> {
     let mut out = [0u8; 32];
     argon2()
